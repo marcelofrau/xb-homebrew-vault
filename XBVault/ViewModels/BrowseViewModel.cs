@@ -38,6 +38,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     private readonly IXboxPackageService _packageService;
     private readonly PackageOverrideService _overrideService;
     private readonly VersionCheckerService _versionChecker;
+    private readonly PackageMigrationService? _migrationService;
     public Action<string> OpenUrlAction { get; set; } = OpenUrl;
     private List<CatalogItem> _allItems = [];
 
@@ -47,6 +48,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     public Func<string, Task>? OpenCustomInstallWithFileAction { get; set; }
     public Action? OnCatalogLoaded { get; set; }
     public Func<InstalledPackage, Task<bool>>? ConfirmUninstallAsync { get; set; }
+    public Func<CatalogItem, InstalledPackage, Task<(bool Confirmed, bool CopyExistingData, bool AllowSwap)>>? ConfirmMigrationAsync { get; set; }
     public Func<InstalledPackage, Task>? ReinstallFromDetailAction { get; set; }
     public Func<InstalledPackage, Task<(CatalogItem? match, bool isOutdated)>>? ResolveInstalledCatalogItem { get; set; }
     public Func<Task<bool>>? ShowConnectAction { get; set; }
@@ -130,7 +132,14 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     private CancellationTokenSource? _thumbnailCts;
     private CancellationTokenSource? _installCts;
 
-    public BrowseViewModel(PackageInstallService installService, IXboxAuthService authService, IXboxPackageService packageService, CatalogApiService catalogService, PackageOverrideService overrideService, VersionCheckerService versionChecker)
+    public BrowseViewModel(
+        PackageInstallService installService,
+        IXboxAuthService authService,
+        IXboxPackageService packageService,
+        CatalogApiService catalogService,
+        PackageOverrideService overrideService,
+        VersionCheckerService versionChecker,
+        PackageMigrationService? migrationService = null)
     {
         _catalogService = catalogService;
         _installService = installService;
@@ -138,6 +147,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         _packageService = packageService;
         _overrideService = overrideService;
         _versionChecker = versionChecker;
+        _migrationService = migrationService;
         _authService.ConnectionChanged += OnConnectionChanged;
         IsConnected = _authService.IsConnected;
         Logger.Debug("BrowseViewModel created");
@@ -258,6 +268,17 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         => SelectedItem is { } item && SelectedInstalledPackage is { } package
             ? _versionChecker.HasUpdate(item, package)
             : SelectedItem?.IsOutdatedOnXbox == true;
+
+    public bool NeedsSelectedMigration
+    {
+        get
+        {
+            if (SelectedItem is not { } item) return false;
+            var installed = SelectedInstalledPackage ?? item.MatchedInstalledPackage;
+            return installed is not null &&
+                   PackageIdentityComparer.NeedsIdentityMigration(item, installed, _versionChecker);
+        }
+    }
 
     public string? DetailStatusText
     {
@@ -402,6 +423,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ShowDetailUninstallButton));
         OnPropertyChanged(nameof(ShowFinishButton));
         OnPropertyChanged(nameof(DetailStatusText));
+        OnPropertyChanged(nameof(NeedsSelectedMigration));
         OnPropertyChanged(nameof(CanInstallXboxItem));
         OnPropertyChanged(nameof(ShowUninstallOverlay));
     }
@@ -663,8 +685,48 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
                 InstallStatus = info.Status;
             });
 
-            Logger.Debug("Calling DownloadAndInstallAsync");
-            var result = await _installService.DownloadAndInstallAsync(SelectedItem!, downloadUrl, progress, _installCts?.Token ?? CancellationToken.None);
+            var oldPkgForMigration = SelectedInstalledPackage ?? SelectedItem?.MatchedInstalledPackage;
+            InstallResult result;
+            if (_migrationService is not null &&
+                oldPkgForMigration is not null &&
+                PackageIdentityComparer.NeedsIdentityMigration(SelectedItem!, oldPkgForMigration, _versionChecker))
+            {
+                var copyData = true;
+                var allowSwap = false;
+                if (ConfirmMigrationAsync is not null)
+                {
+                    var decision = await ConfirmMigrationAsync(SelectedItem!, oldPkgForMigration);
+                    if (!decision.Confirmed)
+                    {
+                        IsInstalling = false;
+                        return;
+                    }
+                    copyData = decision.CopyExistingData;
+                    allowSwap = decision.AllowSwap;
+                }
+
+                Logger.Info($"Routing update of '{itemName}' through PackageMigrationService (copyData={copyData}, allowSwap={allowSwap})");
+                var migration = await _migrationService.MigrateAsync(
+                    new PackageMigrationRequest
+                    {
+                        Item = SelectedItem!,
+                        OldPackage = oldPkgForMigration,
+                        DownloadUrl = downloadUrl,
+                        CopyExistingData = copyData,
+                        AllowSwap = allowSwap
+                    },
+                    progress,
+                    _installCts?.Token ?? CancellationToken.None);
+
+                result = migration.Success
+                    ? InstallResult.Ok()
+                    : InstallResult.Fail(InstallFailureStage.Install, migration.Message ?? "Migration failed.");
+            }
+            else
+            {
+                Logger.Debug("Calling DownloadAndInstallAsync");
+                result = await _installService.DownloadAndInstallAsync(SelectedItem!, downloadUrl, progress, _installCts?.Token ?? CancellationToken.None);
+            }
 
             if (_installCts is { IsCancellationRequested: true })
             {

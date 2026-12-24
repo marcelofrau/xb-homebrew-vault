@@ -828,7 +828,7 @@ public sealed class MobileUiActions
         Logger.Debug("ShowMobileCustomInstall: creating view and VM");
         try
         {
-            var vm = new CustomInstallViewModel(Package, _s.Install);
+            var vm = new CustomInstallViewModel(Package, _s.Install, _s.VersionChecker);
             Logger.Debug("ShowMobileCustomInstall: VM created, setting up delegates");
             var pickFileFilter = new List<FilePickerFileType>
             {
@@ -931,7 +931,7 @@ public sealed class MobileUiActions
     {
         try
         {
-            var vm = new CustomInstallViewModel(Package, _s.Install);
+            var vm = new CustomInstallViewModel(Package, _s.Install, _s.VersionChecker);
             vm.PickFileAsync = () => Task.FromResult<string?>(filePath);
             vm.PickDependencyFilesAsync = () => Task.FromResult<string[]?>(null);
             vm.CloseAction = () => { _main.CloseOverlay(); vm.Dispose(); };

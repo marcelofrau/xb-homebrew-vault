@@ -12,6 +12,7 @@ using System.Xml.Linq;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using XBVault.Helpers;
 using XBVault.Models;
 using XBVault.Services;
 
@@ -59,6 +60,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
 
     private readonly IXboxPackageService _packageService;
     private readonly PackageInstallService _installService;
+    private readonly VersionCheckerService? _versionChecker;
     private static readonly HttpClient _http = new();
 
     private AnalyzeResult? _analysis;
@@ -70,10 +72,35 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
     public Action? CloseAction { get; set; }
     public Action? OnInstallComplete { get; set; }
 
-    public CustomInstallViewModel(IXboxPackageService packageService, PackageInstallService installService)
+    public CustomInstallViewModel(
+        IXboxPackageService packageService,
+        PackageInstallService installService,
+        VersionCheckerService? versionChecker = null)
     {
         _packageService = packageService;
         _installService = installService;
+        _versionChecker = versionChecker;
+    }
+
+    /// <summary>
+    /// Clean install must never silently uninstall an existing package that
+    /// belongs to a catalog item via an identity alias whose identity differs
+    /// from the incoming manifest — that path requires data migration instead.
+    /// </summary>
+    internal static bool ShouldSkipCleanUninstallForMigration(
+        InstalledPackage existing,
+        PackageManifestIdentity? newManifest,
+        VersionCheckerService? versionChecker)
+    {
+        if (versionChecker is null) return false;
+        var resolved = versionChecker.ResolveCatalogMatch(existing);
+        if (resolved is not { IsAliasMatch: true }) return false;
+
+        if (resolved.Value.IsLegacyIdentityAlias)
+            return true;
+
+        return newManifest is not null &&
+               !PackageIdentityComparer.IsSameIdentity(newManifest, existing);
     }
 
     public void Dispose()
@@ -592,10 +619,12 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
 
         var startTime = DateTime.UtcNow;
 
-        // Clean install: uninstall existing version first
+        // Clean install: uninstall existing version first (never silently wipe an
+        // identity-alias package whose data requires migration).
         if (PerformCleanInstall)
         {
-            var identityName = ExtractPackageIdentity(analysis.MainPackage);
+            var newManifest = XboxResponseParser.ParseMsixIdentity(analysis.MainPackage);
+            var identityName = newManifest?.Name ?? ExtractPackageIdentity(analysis.MainPackage);
             Logger.Info($"InstallAsync: cleanInstall identity={identityName ?? "null"}");
             if (!string.IsNullOrEmpty(identityName))
             {
@@ -608,18 +637,26 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
 
                     if (existing is not null)
                     {
-                        Logger.Info($"InstallAsync: found existing version — {existing.Name} v{existing.Version}, uninstalling...");
-                        InstallStatus = $"Uninstalling {existing.DisplayName ?? existing.Name}...";
-                        var uninstalled = await _packageService.UninstallPackageAsync(existing.FullName);
-                        if (!uninstalled)
+                        if (ShouldSkipCleanUninstallForMigration(existing, newManifest, _versionChecker))
                         {
-                            Logger.Warn("InstallAsync: uninstall returned false, continuing anyway");
-                            InstallStatus = "Warning: uninstall failed, continuing anyway...";
-                            await Task.Delay(UninstallRetryDelayMs);
+                            Logger.Warn($"InstallAsync: skipping clean-install uninstall of '{existing.FullName}' — package matches via identity alias and requires migration to preserve LocalState");
+                            InstallStatus = $"Preserving {existing.DisplayName ?? existing.Name} (migration required)...";
                         }
                         else
                         {
-                            Logger.Debug("InstallAsync: uninstall succeeded");
+                            Logger.Info($"InstallAsync: found existing version — {existing.Name} v{existing.Version}, uninstalling...");
+                            InstallStatus = $"Uninstalling {existing.DisplayName ?? existing.Name}...";
+                            var uninstalled = await _packageService.UninstallPackageAsync(existing.FullName);
+                            if (!uninstalled)
+                            {
+                                Logger.Warn("InstallAsync: uninstall returned false, continuing anyway");
+                                InstallStatus = "Warning: uninstall failed, continuing anyway...";
+                                await Task.Delay(UninstallRetryDelayMs);
+                            }
+                            else
+                            {
+                                Logger.Debug("InstallAsync: uninstall succeeded");
+                            }
                         }
                     }
                     else

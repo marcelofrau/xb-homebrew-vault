@@ -29,6 +29,8 @@ public sealed class AppServices
 
     public PackageInstallService Install { get; }
 
+    public PackageMigrationService Migration { get; }
+
     public SftpService Sftp { get; }
 
     public SftpTransferService SftpTransfer { get; }
@@ -71,6 +73,7 @@ public sealed class AppServices
         CacheService cache,
         LocalOverrideService localOverride,
         PackageInstallService install,
+        PackageMigrationService migration,
         SftpService sftp,
         SftpTransferService sftpTransfer,
         PortalAppFilesService portal,
@@ -97,6 +100,7 @@ public sealed class AppServices
         Cache = cache;
         LocalOverride = localOverride;
         Install = install;
+        Migration = migration;
         Sftp = sftp;
         SftpTransfer = sftpTransfer;
         Portal = portal;
@@ -131,13 +135,14 @@ public sealed class AppServices
         var sftpService = new SftpService();
         var sftpTransferService = new SftpTransferService(sftpService);
         var portalService = new PortalAppFilesService(authService, packageService);
+        var migrationService = new PackageMigrationService(installService, packageService, portalService, versionChecker, localOverride);
         var catalogService = new CatalogApiService();
         var backgroundTaskService = new BackgroundTaskService();
         var notificationCenter = new NotificationCenterService();
         var taskCenterViewModel = new TaskCenterViewModel(backgroundTaskService);
 
         var mainViewModel = new MainViewModel(authService);
-        var browseViewModel = new BrowseViewModel(installService, authService, packageService, catalogService, overrideService, versionChecker);
+        var browseViewModel = new BrowseViewModel(installService, authService, packageService, catalogService, overrideService, versionChecker, migrationService);
         var installedViewModel = new InstalledViewModel(authService, packageService);
         var fileExplorerViewModel = new FileExplorerViewModel(authService, sftpService, sftpTransferService, portalService);
         var toolsViewModel = new ToolsViewModel(authService, systemService);
@@ -147,7 +152,7 @@ public sealed class AppServices
 
         return new AppServices(
             authService, packageService, systemService, networkService, processService, performanceService,
-            cacheService, localOverride, installService, sftpService, sftpTransferService, portalService,
+            cacheService, localOverride, installService, migrationService, sftpService, sftpTransferService, portalService,
             catalogService, overrideService, versionChecker, backgroundTaskService, notificationCenter,
             updateService, mainViewModel, browseViewModel, installedViewModel, fileExplorerViewModel,
             toolsViewModel, settingsViewModel, taskCenterViewModel);

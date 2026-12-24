@@ -579,7 +579,7 @@ public sealed class DesktopUiActions
             errDlg.ShowDialog(_main);
             return;
         }
-        var vm = new CustomInstallViewModel(Package, _s.Install);
+        var vm = new CustomInstallViewModel(Package, _s.Install, _s.VersionChecker);
         vm.OnInstallComplete = () => _s.Installed.RefreshPackagesCommand.Execute(null);
         vm.PickFileAsync = PickMainPackageAsync;
         vm.PickDependencyFilesAsync = PickDependencyFilesAsync;
@@ -602,7 +602,7 @@ public sealed class DesktopUiActions
             await errDlg.ShowDialog(_main);
             return;
         }
-        var vm = new CustomInstallViewModel(Package, _s.Install);
+        var vm = new CustomInstallViewModel(Package, _s.Install, _s.VersionChecker);
         vm.PickFileAsync = () => Task.FromResult<string?>(null);
         vm.PickDependencyFilesAsync = PickDependencyFilesAsync;
         vm.SourcePath = filePath;

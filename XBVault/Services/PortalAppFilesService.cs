@@ -19,12 +19,18 @@ namespace XBVault.Services;
 /// (<c>/api/filesystem/apps/*</c>). Exposes app LocalAppData / DevelopmentFiles
 /// as a read-only virtual tree rooted at <c>UserFiles:\</c>.
 /// </summary>
-public class PortalAppFilesService : IDisposable
+public class PortalAppFilesService : IPortalAppFilesService, IDisposable
 {
     public const string RootName = "User Files";
     public const string RootPath = "UserFiles:\\";
     public const string DevelopmentFiles = "DevelopmentFiles";
     public const string LocalAppData = "LocalAppData";
+
+    public static string BuildPackageDataPath(string packageFullName)
+        => $"{RootPath}{LocalAppData}\\{packageFullName}";
+
+    public static string BuildLocalStatePath(string packageFullName)
+        => $"{RootPath}{LocalAppData}\\{packageFullName}\\LocalState";
 
     private static readonly string[] FallbackKnownFolders = [DevelopmentFiles, LocalAppData];
 
@@ -286,8 +292,28 @@ public class PortalAppFilesService : IDisposable
         {
             var fileProgress = new Progress<double>(f =>
                 progress?.Report((getUploaded() + f) / totalFiles));
-            await UploadFileAsync(targetPath, file, fileProgress);
+            await UploadFileWithRetryAsync(targetPath, file, fileProgress);
             setUploaded(getUploaded() + 1);
+        }
+    }
+
+    private async Task UploadFileWithRetryAsync(string targetPath, string file, IProgress<double>? progress)
+    {
+        // Known Dev Portal quirk: uploading immediately after creating a folder can
+        // transiently fail before the filesystem settles. Retry briefly before failing.
+        const int maxAttempts = 3;
+        for (var attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            try
+            {
+                await UploadFileAsync(targetPath, file, progress);
+                return;
+            }
+            catch (HttpRequestException ex) when (attempt < maxAttempts)
+            {
+                Logger.Debug($"PortalAppFiles: upload retry {attempt}/{maxAttempts - 1} for '{Path.GetFileName(file)}' — {ex.Message}");
+                await Task.Delay(250 * attempt);
+            }
         }
     }
 

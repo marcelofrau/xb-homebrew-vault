@@ -155,7 +155,7 @@ public class PackageInstallService
         _http.DefaultRequestHeaders.Add("User-Agent", $"XB Homebrew Vault/{BuildInfo.Version}");
     }
 
-    public async Task<InstallResult> DownloadAndInstallAsync(
+    public async Task<(PreparedPackageArtifact? Artifact, InstallResult? Failure)> PreparePackageAsync(
         CatalogItem item,
         string? downloadUrl = null,
         IProgress<InstallProgressInfo>? progress = null,
@@ -165,7 +165,7 @@ public class PackageInstallService
         if (string.IsNullOrWhiteSpace(url))
         {
             _log.LogError($"No download URL for {item.Name}");
-            return InstallResult.Fail(InstallFailureStage.Download, "No download URL available for this item.");
+            return (null, InstallResult.Fail(InstallFailureStage.Download, "No download URL available for this item."));
         }
 
         progress?.Report(new InstallProgressInfo { Status = $"Starting install of {item.Name}..." });
@@ -247,8 +247,8 @@ public class PackageInstallService
             if (lastError is not null)
             {
                 _log.LogError(lastError, $"Download failed for {url} after {maxAttempts} attempts");
-                return InstallResult.Fail(InstallFailureStage.Download,
-                    $"Download failed after {maxAttempts} attempts ({lastError.Message}). The source may be down or your network blocked it.");
+                return (null, InstallResult.Fail(InstallFailureStage.Download,
+                    $"Download failed after {maxAttempts} attempts ({lastError.Message}). The source may be down or your network blocked it."));
             }
         }
 
@@ -268,11 +268,11 @@ public class PackageInstallService
                 if (ContainsInstallerScripts(extractDir))
                 {
                     var guide = string.IsNullOrWhiteSpace(item.SetupGuideUrl) ? "" : $" Setup guide: {item.SetupGuideUrl}";
-                    return InstallResult.Fail(InstallFailureStage.Extraction,
-                        $"This download is an installer bundle, not an Xbox app package. Use the publisher's setup instead.{guide}");
+                    return (null, InstallResult.Fail(InstallFailureStage.Extraction,
+                        $"This download is an installer bundle, not an Xbox app package. Use the publisher's setup instead.{guide}"));
                 }
-                return InstallResult.Fail(InstallFailureStage.Extraction,
-                    "No installable package found after extraction. The download may be corrupt or unsupported.");
+                return (null, InstallResult.Fail(InstallFailureStage.Extraction,
+                    "No installable package found after extraction. The download may be corrupt or unsupported."));
             }
             _log.Info($"Found {packages.Length} installable file(s):");
             foreach (var p in packages)
@@ -281,8 +281,8 @@ public class PackageInstallService
         catch (Exception ex)
         {
             _log.LogError(ex, $"Extraction failed for {localPath}");
-            return InstallResult.Fail(InstallFailureStage.Extraction,
-                $"Extraction failed: {ex.Message}");
+            return (null, InstallResult.Fail(InstallFailureStage.Extraction,
+                $"Extraction failed: {ex.Message}"));
         }
 
         // Phase 3: Classify main vs dependencies by name patterns
@@ -292,12 +292,33 @@ public class PackageInstallService
         if (mainPackage is null)
         {
             Logger.Error($"No installable main package found in {localPath}");
-            return InstallResult.Fail(InstallFailureStage.Extraction,
-                "No main package identified after extraction. The download may be corrupt.");
+            return (null, InstallResult.Fail(InstallFailureStage.Extraction,
+                "No main package identified after extraction. The download may be corrupt."));
         }
         _log.Info($"  Main: {Path.GetFileName(mainPackage)}");
         for (int i = 0; i < dependencies.Length; i++)
             _log.Info($"  Dep {i + 1}/{dependencies.Length}: {Path.GetFileName(dependencies[i])}");
+
+        var manifestIdentity = XboxResponseParser.ParseMsixIdentity(mainPackage);
+        if (manifestIdentity is not null)
+            _log.Debug($"Artifact manifest identity: Name='{manifestIdentity.Name}', Publisher='{manifestIdentity.Publisher ?? ""}', Version='{manifestIdentity.Version ?? ""}'");
+
+        return (new PreparedPackageArtifact(mainPackage, dependencies, manifestIdentity), null);
+    }
+
+    public async Task<InstallResult> DownloadAndInstallAsync(
+        CatalogItem item,
+        string? downloadUrl = null,
+        IProgress<InstallProgressInfo>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        var (artifact, failure) = await PreparePackageAsync(item, downloadUrl, progress, cancellationToken);
+        if (failure is not null || artifact is null)
+            return failure ?? InstallResult.Fail(InstallFailureStage.Extraction, "Failed to prepare package.");
+
+        var mainPackage = artifact.MainPackage;
+        var dependencies = artifact.Dependencies;
+        var manifestIdentity = artifact.ManifestIdentity;
 
         // Phase 4: Manifest-based identity check + collision guard — NEVER auto-uninstall.
         // Compares the downloaded artifact's real manifest identity (Name + Publisher)
@@ -305,10 +326,6 @@ public class PackageInstallService
         // blocked before deployment; same-app legacy identities warn (Phase 3 migration).
         _log.Info("Checking installed packages for identity conflicts...");
         progress?.Report(new InstallProgressInfo { Total = 0.55, Status = "Checking for conflicts..." });
-
-        var manifestIdentity = XboxResponseParser.ParseMsixIdentity(mainPackage);
-        if (manifestIdentity is not null)
-            _log.Debug($"Artifact manifest identity: Name='{manifestIdentity.Name}', Publisher='{manifestIdentity.Publisher ?? ""}', Version='{manifestIdentity.Version ?? ""}'");
 
         var preInstall = new List<XBVault.Models.InstalledPackage>();
         InstallCompatibilityCheck? compatibility = null;
