@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.1.0] — 2026-12-24
+
+### Added
+
+- **Nostalgic Xbox effects on About** — desktop `AboutWindow` and mobile `MobileAboutView` keep their classic layout and gain an interactive `NostalgicRippleLayer`: Xbox-green concentric ripples on click/tap, a golden-green burst & emblem pulse when tapping the app icon, soft ambient orb pulses, floating emerald bokeh motes, and a periodic diagonal Blades sheen sweep (runs only while About is open; Splash stays clean)
+- **Package identity aliases (Phase 1)** — `PackageOverrideService` and `LocalOverrideService` now support `packageIdentityAliases` (matching by PFN and/or package name, with duplicate-ownership ambiguity rejection, non-Store/System origin guard, and full backward compatibility with legacy local overrides); `CatalogItem` supports optional `packageIdentity` metadata; design spec documented in `docs/feature-package-identity-migration.md`
+- **Direct release ZIP download in update dialog** — the self-update alert now resolves the matching platform `-<rid>.zip` asset directly from GitHub releases (validated against the repository's `/releases/download/` URL base) and labels the button **Download ZIP**
+- **Auto-dial connect from detail views** — clicking **Connect** inside an item detail view opens the connection dialog and starts dialing immediately (one-shot `AutoStartOnOpen`, never auto-dialing when opened normally)
+- **Installer bundle hint on extraction failure** — when an archive contains setup scripts (`.bat`/`.ps1`/`.sh`/`.command`) instead of an Xbox package, XBVault now explains that it's an installer bundle and includes the publisher's setup guide link when available
+
+### Changed
+
+- **Faster startup (desktop & Android)** — replaced the fixed 2-second splash delay with a `Dispatcher.Yield` pass so the main window builds as soon as the splash renders (desktop startup median reduced from ~4.0 s to ~2.0 s)
+- **Batched File Explorer entries** — directory navigation and refresh now apply entries via `AddRange` instead of per-item adds, cutting 10,000-entry UI notifications from 10,002 down to 3 (median 61 ms → 27 ms)
+- **Explorer & catalog SRP extractions** — extracted `ExplorerListingBuilder`, `TransferResultPresenter`, and `CatalogBadgeUpdater` with focused unit tests and `ISftpService`-based ViewModel testability
+- **Clearer update tooltip** — Installed tab update button tooltip now names the selected app and installed version; tooltip padding/width refined in `BladesTheme`
+
+### Fixed
+
+- **Version comparison & unknown version display** — new `VersionComparison` helper normalizes 1–4 part versions (treating missing components as `0`, so `1.2` equals `1.2.0.0`); unparseable catalog versions (`"latest"`, dates) display as `version unknown` instead of triggering false update signals
+- **Unified catalog matching & duplicate-install resolution** — `BrowseViewModel` and `InstalledViewModel` now share `VersionCheckerService.ResolveInstalledPackages`, keeping the highest installed version when old + new builds coexist, prioritizing exact identity matches over looser heuristics, restricting subtitle matching to `:` / ` (`, and filtering out non-package web URLs (e.g. `default.php`) from token matching
+- **Explorer tree recovery & stale navigation guards** — failed folder expansions reset `HasLoaded` so retrying works; repeated expansions share the in-flight load; out-of-order navigation responses and returning to the drive list cancel stale requests cleanly; `RefreshAsync` now preserves the `..` entry at drive roots
+- **Shared `HttpClient` disposal bug** — `GitHubReleaseCheckerService.Dispose()` no longer disposes the process-wide static `HttpClient`
+
 ## [2.0.7] — 2026-09-10
 
 ### Added
