@@ -601,18 +601,11 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             target.Children.Clear();
 
             var children = await ListDirectoryForAsync(path);
-            var folders = children.Where(c => c.IsDirectory).ToList();
-            Logger.Debug($"ExpandFolderAsync: '{path}' got {children.Count} children, {folders.Count} folders");
-            if (folders.Count == 0)
+            var folderCount = ExplorerListingBuilder.ApplyExpandedChildren(target, children);
+            Logger.Debug($"ExpandFolderAsync: '{path}' got {children.Count} children, {folderCount} folders");
+            if (folderCount == 0)
             {
                 Logger.Trace($"ExpandFolderAsync: '{path}' no folders found, collapsing");
-                target.IsExpanded = false;
-                return;
-            }
-            for (int i = 0; i < folders.Count; i++)
-            {
-                folders[i].IsLastChild = i >= folders.Count - 1;
-                target.Children.Add(folders[i]);
             }
         }
         catch (Exception ex)
@@ -621,14 +614,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
                 target.HasLoaded = false;
 
             Logger.Warn($"ExpandFolderAsync: could not list '{path}' — {ex.Message}");
-            target?.Children.Add(new SftpEntry
-            {
-                Name = "<unavailable>",
-                FullPath = "",
-                IsDirectory = false,
-                IsPlaceholder = true,
-                IsLastChild = true
-            });
+            target?.Children.Add(ExplorerListingBuilder.CreateUnavailablePlaceholder());
         }
     }
 
@@ -726,30 +712,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
 
             IsNavigating = false;
             CurrentEntries.Clear();
-            var parentDir = GetParentPath(path);
-            if (parentDir is not null)
-            {
-                CurrentEntries.Add(new SftpEntry
-                {
-                    Name = "..",
-                    FullPath = parentDir,
-                    IsDirectory = true,
-                    IsPlaceholder = true,
-                    IsLastChild = true
-                });
-            }
-            else if (TreeRoots.Any(r => string.Equals(r.FullPath, path, StringComparison.OrdinalIgnoreCase)))
-            {
-                CurrentEntries.Add(new SftpEntry
-                {
-                    Name = "..",
-                    FullPath = string.Empty,
-                    IsDirectory = true,
-                    IsPlaceholder = true,
-                    IsLastChild = true
-                });
-            }
-            CurrentEntries.AddRange(entries);
+            CurrentEntries.AddRange(ExplorerListingBuilder.BuildDirectoryEntries(path, entries, TreeRoots));
             Logger.Debug($"NavigateToPathAsync: loaded {entries.Count} entries for '{path}'");
             OnPropertyChanged(nameof(CanRefresh));
             FocusFileList?.Invoke();
@@ -853,19 +816,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             XBVault.Helpers.UIHelpers.RunOnUI(() =>
             {
                 CurrentEntries.Clear();
-                var parentDir = GetParentPath(CurrentPath);
-                if (parentDir is not null)
-                {
-                    CurrentEntries.Add(new SftpEntry
-                    {
-                        Name = "..",
-                        FullPath = parentDir,
-                        IsDirectory = true,
-                        IsPlaceholder = true,
-                        IsLastChild = true
-                    });
-                }
-                CurrentEntries.AddRange(entries);
+                CurrentEntries.AddRange(ExplorerListingBuilder.BuildDirectoryEntries(CurrentPath, entries, TreeRoots));
                 Logger.Debug($"RefreshAsync: reloaded {entries.Count} entries");
                 OnPropertyChanged(nameof(CanRefresh));
                 OnPropertyChanged(nameof(CanRefreshLocation));
@@ -1074,22 +1025,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             return;
         }
         Logger.Trace($"AddToCurrentAndTree: '{newEntry.FullPath}' (IsDir={newEntry.IsDirectory})");
-        var existing = CurrentEntries.FirstOrDefault(e => !e.IsPlaceholder && e.Name == newEntry.Name && e.IsDirectory == newEntry.IsDirectory);
-        if (existing is not null) { CurrentEntries.Remove(existing); Logger.Trace($"AddToCurrentAndTree: removed existing '{existing.FullPath}' from CurrentEntries"); }
-        InsertSorted(CurrentEntries, newEntry);
-
-        if (newEntry.IsDirectory)
-        {
-            var parentNode = FindEntry(TreeRoots, CurrentPath);
-            if (parentNode is not null && parentNode.HasLoaded)
-            {
-                var existing2 = parentNode.Children.FirstOrDefault(e => !e.IsPlaceholder && e.Name == newEntry.Name && e.IsDirectory == newEntry.IsDirectory);
-                if (existing2 is not null) { parentNode.Children.Remove(existing2); Logger.Trace($"AddToCurrentAndTree: removed existing '{existing2.FullPath}' from tree children"); }
-                var ph2 = parentNode.Children.FirstOrDefault(e => e.IsPlaceholder);
-                if (ph2 is not null) { parentNode.Children.Remove(ph2); Logger.Trace("AddToCurrentAndTree: removed placeholder from tree children"); }
-                InsertSorted(parentNode.Children, newEntry);
-            }
-        }
+        ExplorerListingBuilder.InsertIntoListingAndTree(CurrentEntries, TreeRoots, CurrentPath, newEntry);
         Logger.Trace($"AddToCurrentAndTree: '{newEntry.FullPath}' inserted");
     }
 
@@ -1097,53 +1033,18 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         new(apply);
 
     private void ApplyUploadResult(TransferResult result)
-    {
-        if (result.Cancelled)
-        {
-            StatusSeverity = ToolbarStatusSeverity.None;
-            StatusMessage = result.StatusMessage ?? "Upload cancelled";
-            return;
-        }
-        if (result.IsEmptyResult)
-        {
-            StatusSeverity = ToolbarStatusSeverity.Info;
-            StatusMessage = result.StatusMessage ?? string.Empty;
-            return;
-        }
-        if (result.Success)
-        {
-            StatusSeverity = ToolbarStatusSeverity.Success;
-            StatusMessage = result.StatusMessage ?? string.Empty;
-            foreach (var e in result.NewEntries)
-                AddToCurrentAndTree(e);
-            return;
-        }
-        StatusSeverity = ToolbarStatusSeverity.Error;
-        StatusMessage = result.StatusMessage ?? "Upload failed";
-    }
+        => ApplyTransferResult(result, TransferDirection.Upload);
 
     private void ApplyDownloadResult(TransferResult result)
+        => ApplyTransferResult(result, TransferDirection.Download);
+
+    private void ApplyTransferResult(TransferResult result, TransferDirection direction)
     {
-        if (result.Cancelled)
-        {
-            StatusSeverity = ToolbarStatusSeverity.None;
-            StatusMessage = result.StatusMessage ?? "Download cancelled";
-            return;
-        }
-        if (result.IsEmptyResult)
-        {
-            StatusSeverity = ToolbarStatusSeverity.Info;
-            StatusMessage = result.StatusMessage ?? string.Empty;
-            return;
-        }
-        if (result.Success)
-        {
-            StatusSeverity = ToolbarStatusSeverity.Success;
-            StatusMessage = result.StatusMessage ?? string.Empty;
-            return;
-        }
-        StatusSeverity = ToolbarStatusSeverity.Error;
-        StatusMessage = result.StatusMessage ?? "Download failed";
+        var presentation = TransferResultPresenter.Present(result, direction);
+        StatusSeverity = presentation.Severity;
+        StatusMessage = presentation.Message;
+        foreach (var entry in presentation.EntriesToInsert)
+            AddToCurrentAndTree(entry);
     }
 
     public async Task UploadZipExtractAsync(string zipPath)
