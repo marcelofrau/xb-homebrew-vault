@@ -1,6 +1,8 @@
 using System;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using XBVault.Helpers;
 using XBVault.Services;
@@ -21,6 +23,23 @@ public partial class MobileAboutView : UserControl
         VersionText.Text = BuildInfo.DisplayVersion;
         TitleBar.BackClicked += (_, _) => _onBack?.Invoke();
         AttachedToVisualTree += OnAttached;
+        RootSurface.AddHandler(PointerPressedEvent, OnSurfacePointerPressed, RoutingStrategies.Tunnel);
+    }
+
+    private void OnSurfacePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        RippleLayer.TriggerRipple(e.GetPosition(RippleLayer));
+    }
+
+    private async void OnEmblemPressed(object? sender, PointerPressedEventArgs e)
+    {
+        var center = EmblemIcon.TranslatePoint(new Point(EmblemIcon.Bounds.Width * 0.5, EmblemIcon.Bounds.Height * 0.5), RippleLayer)
+                     ?? e.GetPosition(RippleLayer);
+        RippleLayer.TriggerBurst(center);
+
+        EmblemIcon.Classes.Add("pulse");
+        await Task.Delay(180);
+        EmblemIcon.Classes.Remove("pulse");
     }
 
     private void OnAttached(object? sender, VisualTreeAttachmentEventArgs e)

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:XBVault.Views"
+             xmlns:controls="using:XBVault.Controls"
              x:Class="XBVault.Views.MobileAboutView">
 
   <UserControl.Styles>
@@ -79,13 +80,26 @@
       <Setter Property="Padding" Value="0"/>
       <Setter Property="CornerRadius" Value="10"/>
     </Style>
+    <Style Selector="Image.emblem">
+      <Setter Property="RenderTransform" Value="scale(1)"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Image.emblem.pulse">
+      <Setter Property="RenderTransform" Value="scale(1.14)"/>
+    </Style>
   </UserControl.Styles>
 
   <!-- Fullscreen with bokeh background -->
-  <Panel>
+  <Panel x:Name="RootSurface">
     <Image Source="avares://XBVault/Assets/Themes/about-hero-bg.png"
            Stretch="UniformToFill" Opacity="0.9"/>
     <Border Background="{StaticResource BgBrush}" Opacity="0.6"/>
+    <controls:NostalgicRippleLayer x:Name="RippleLayer"
+                                   PulseOriginYFraction="0.22"/>
 
     <Grid RowDefinitions="Auto,*">
       <!-- Title Bar with back button -->
@@ -101,11 +115,15 @@
                     Margin="24,0" MaxWidth="380">
 
           <!-- App Icon -->
-          <Image Source="avares://XBVault/Assets/Views/AboutWindow/about-appicon-80.png"
+          <Image x:Name="EmblemIcon"
+                 Classes="emblem"
+                 Source="avares://XBVault/Assets/Views/AboutWindow/about-appicon-80.png"
                  Width="100" Height="100"
                  Stretch="Uniform"
                  HorizontalAlignment="Center"
-                 Margin="0,0,0,12"/>
+                 RenderTransformOrigin="0.5,0.5"
+                 Margin="0,0,0,12"
+                 PointerPressed="OnEmblemPressed"/>
 
           <!-- Title -->
           <TextBlock Text="XB HOMEBREW"

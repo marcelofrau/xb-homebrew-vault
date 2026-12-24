@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:XBVault.Controls"
         x:Class="XBVault.Views.AboutWindow"
         Classes="dialogWindow"
         Title="XBVault - About"
@@ -10,20 +11,45 @@
         ShowInTaskbar="False"
         WindowDecorations="None">
 
+  <Window.Styles>
+    <Style Selector="Image.emblem">
+      <Setter Property="RenderTransform" Value="scale(1)"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Image.emblem:pointerover">
+      <Setter Property="RenderTransform" Value="scale(1.05)"/>
+    </Style>
+    <Style Selector="Image.emblem.pulse">
+      <Setter Property="RenderTransform" Value="scale(1.14)"/>
+    </Style>
+  </Window.Styles>
+
   <Border BorderBrush="#9ACA3C" BorderThickness="2" Margin="1">
-    <Grid RowDefinitions="*,Auto">
+    <Grid x:Name="RootSurface" RowDefinitions="*,Auto">
       <Grid.Background>
         <ImageBrush Source="avares://XBVault/Assets/Views/AboutWindow/about-bg.png"
                     Stretch="UniformToFill"/>
       </Grid.Background>
+      <controls:NostalgicRippleLayer x:Name="RippleLayer"
+                                     Grid.RowSpan="2"
+                                     PulseOriginYFraction="0.21"/>
       <StackPanel VerticalAlignment="Center"
                   HorizontalAlignment="Center"
                   Spacing="2">
-        <Image Source="avares://XBVault/Assets/Views/AboutWindow/about-appicon-80.png"
+        <Image x:Name="EmblemIcon"
+               Classes="emblem"
+               Source="avares://XBVault/Assets/Views/AboutWindow/about-appicon-80.png"
                Width="80" Height="80"
                Stretch="Uniform"
                HorizontalAlignment="Center"
-               Margin="0,0,0,6"/>
+               Cursor="Hand"
+               RenderTransformOrigin="0.5,0.5"
+               Margin="0,0,0,6"
+               PointerPressed="OnEmblemPressed"/>
         <TextBlock Text="XB HOMEBREW"
                    FontSize="14"
                    FontWeight="Bold"
