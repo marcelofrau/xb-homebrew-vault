@@ -4,6 +4,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using XBVault.Models;
 
 namespace XBVault.Services;
 
@@ -26,6 +27,14 @@ public static class XboxResponseParser
     }
 
     public static string? ParseMsixPackageName(string msixPath)
+        => ParseMsixIdentity(msixPath)?.Name;
+
+    /// <summary>
+    /// Parses the <c>&lt;Identity&gt;</c> element (Name, Publisher, Version) from
+    /// an MSIX/APPX package (<c>AppxManifest.xml</c>) or bundle
+    /// (<c>AppxMetadata/AppxBundleManifest.xml</c>).
+    /// </summary>
+    public static PackageManifestIdentity? ParseMsixIdentity(string msixPath)
     {
         try
         {
@@ -34,8 +43,8 @@ public static class XboxResponseParser
             // A package (or bundle-internal fragment) carries its identity in the root
             // AppxManifest.xml. Bundles (*.msixbundle / *.appxbundle) instead have no root
             // manifest — their identity lives in AppxMetadata/AppxBundleManifest.xml.
-            var identity = ReadIdentityEntry(archive, "AppxManifest.xml");
-            return identity ?? ReadIdentityEntry(archive, "AppxMetadata/AppxBundleManifest.xml");
+            return ReadIdentityEntry(archive, "AppxManifest.xml")
+                ?? ReadIdentityEntry(archive, "AppxMetadata/AppxBundleManifest.xml");
         }
         catch (Exception ex)
         {
@@ -44,7 +53,7 @@ public static class XboxResponseParser
         }
     }
 
-    private static string? ReadIdentityEntry(ZipArchive archive, string entryPath)
+    private static PackageManifestIdentity? ReadIdentityEntry(ZipArchive archive, string entryPath)
     {
         var entry = archive.GetEntry(entryPath);
         if (entry is null) return null;
@@ -52,8 +61,24 @@ public static class XboxResponseParser
         using var reader = new StreamReader(entry.Open());
         var xml = reader.ReadToEnd();
 
-        var match = Regex.Match(xml, @"<Identity\s[^>]*\bName\s*=\s*""([^""]+)""");
-        return match.Success ? match.Groups[1].Value : null;
+        var tagMatch = Regex.Match(xml, @"<Identity\s+([^>]+)>", RegexOptions.Singleline);
+        if (!tagMatch.Success) return null;
+
+        var attrs = tagMatch.Groups[1].Value;
+        var name = ReadXmlAttr(attrs, "Name");
+        if (string.IsNullOrWhiteSpace(name)) return null;
+
+        var publisher = ReadXmlAttr(attrs, "Publisher");
+        var version = ReadXmlAttr(attrs, "Version");
+        return new PackageManifestIdentity(name, publisher, version);
+    }
+
+    private static string? ReadXmlAttr(string attrs, string attrName)
+    {
+        var match = Regex.Match(attrs, $@"\b{attrName}\s*=\s*""([^""]*)""");
+        if (!match.Success) return null;
+        var decoded = WebUtility.HtmlDecode(match.Groups[1].Value).Trim();
+        return string.IsNullOrEmpty(decoded) ? null : decoded;
     }
 
     public static bool IsIdleCode(HttpStatusCode code) =>

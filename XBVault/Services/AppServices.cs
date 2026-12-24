@@ -125,13 +125,13 @@ public sealed class AppServices
         var performanceService = new XboxPerformanceService(authService);
         var cacheService = new CacheService();
         var localOverride = new LocalOverrideService();
-        var installService = new PackageInstallService(cacheService, packageService, http: null, log: null, localOverride);
+        var overrideService = new PackageOverrideService();
+        var versionChecker = new VersionCheckerService(overrideService, cache: null, localOverrideService: localOverride);
+        var installService = new PackageInstallService(cacheService, packageService, http: null, log: null, localOverride, versionChecker);
         var sftpService = new SftpService();
         var sftpTransferService = new SftpTransferService(sftpService);
         var portalService = new PortalAppFilesService(authService, packageService);
         var catalogService = new CatalogApiService();
-        var overrideService = new PackageOverrideService();
-        var versionChecker = new VersionCheckerService(overrideService, cache: null, localOverrideService: localOverride);
         var backgroundTaskService = new BackgroundTaskService();
         var notificationCenter = new NotificationCenterService();
         var taskCenterViewModel = new TaskCenterViewModel(backgroundTaskService);

@@ -480,4 +480,151 @@ public class PackageInstallServiceTests : IDisposable
 
         Assert.False(PackageInstallService.ContainsInstallerScripts(dir));
     }
+
+    private byte[] CreateMsixPayload(string identityName, string publisher = "CN=Microsoft Corporation")
+    {
+        using var ms = new MemoryStream();
+        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var entry = zip.CreateEntry("AppxManifest.xml", CompressionLevel.NoCompression);
+            using var sw = new StreamWriter(entry.Open());
+            sw.Write($"""<Package><Identity Name="{identityName}" Publisher="{publisher}" Version="1.0.0.0"/></Package>""");
+        }
+        return ms.ToArray();
+    }
+
+    [Fact]
+    public async Task DownloadAndInstall_SameIdentityDifferentCatalogApp_BlocksBeforeInstall()
+    {
+        var msixBytes = CreateMsixPayload("Microsoft.MicrosoftEdge");
+        var handler = new FlakyHandler(0, () =>
+        {
+            var resp = new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(msixBytes)
+            };
+            resp.Content.Headers.ContentLength = msixBytes.Length;
+            return resp;
+        });
+
+        using var overrides = new PackageOverrideService();
+        overrides.ParseAndMerge("""
+            {
+              "packageIdentityAliases": [
+                {
+                  "catalogId": "scummvm",
+                  "packageName": "Microsoft.MicrosoftEdge",
+                  "packageFamilyName": "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+                  "current": true
+                }
+              ]
+            }
+            """);
+
+        var scummvm = new CatalogItem { Id = "scummvm", Name = "ScummVM", Version = "2.9.0" };
+        var dosbox = new CatalogItem
+        {
+            Id = "dosbox",
+            Name = "DOSBox Pure",
+            Version = "1.0.0",
+            DownloadUrl = "https://example.com/dosbox.msix"
+        };
+        var checker = new VersionCheckerService(overrides);
+        checker.SetCatalog([scummvm, dosbox]);
+
+        var pkg = new FakePackageService
+        {
+            PreInstalled =
+            [
+                new InstalledPackage
+                {
+                    Name = "Microsoft.MicrosoftEdge",
+                    PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+                    Publisher = "CN=Microsoft Corporation",
+                    Origin = 3
+                }
+            ]
+        };
+
+        var service = new PackageInstallService(
+            new CacheService(Path.Combine(_dir, "cache")),
+            pkg,
+            new HttpClient(handler),
+            log: null,
+            localOverride: null,
+            versionChecker: checker);
+
+        var result = await service.DownloadAndInstallAsync(dosbox);
+
+        Assert.False(result.Success);
+        Assert.Equal(InstallFailureStage.Conflict, result.Stage);
+        Assert.Contains("ScummVM", result.Message);
+        Assert.Empty(pkg.Installed);
+    }
+
+    [Fact]
+    public async Task DownloadAndInstall_SameIdentitySameCatalogApp_AllowsInPlaceUpdate()
+    {
+        var msixBytes = CreateMsixPayload("Microsoft.MicrosoftEdge.ScummVM");
+        var handler = new FlakyHandler(0, () =>
+        {
+            var resp = new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(msixBytes)
+            };
+            resp.Content.Headers.ContentLength = msixBytes.Length;
+            return resp;
+        });
+
+        using var overrides = new PackageOverrideService();
+        overrides.ParseAndMerge("""
+            {
+              "packageIdentityAliases": [
+                {
+                  "catalogId": "scummvm",
+                  "packageName": "Microsoft.MicrosoftEdge.ScummVM",
+                  "packageFamilyName": "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
+                  "current": true
+                }
+              ]
+            }
+            """);
+
+        var scummvm = new CatalogItem
+        {
+            Id = "scummvm",
+            Name = "ScummVM",
+            Version = "2.9.1",
+            DownloadUrl = "https://example.com/scummvm.msix"
+        };
+        var checker = new VersionCheckerService(overrides);
+        checker.SetCatalog([scummvm]);
+
+        var pkg = new FakePackageService
+        {
+            PreInstalled =
+            [
+                new InstalledPackage
+                {
+                    Name = "Microsoft.MicrosoftEdge.ScummVM",
+                    PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
+                    Publisher = "CN=Microsoft Corporation",
+                    Origin = 3
+                }
+            ]
+        };
+
+        var service = new PackageInstallService(
+            new CacheService(Path.Combine(_dir, "cache")),
+            pkg,
+            new HttpClient(handler),
+            log: null,
+            localOverride: null,
+            versionChecker: checker);
+
+        var result = await service.DownloadAndInstallAsync(scummvm);
+
+        Assert.True(result.Success);
+        Assert.Single(pkg.Installed);
+    }
 }

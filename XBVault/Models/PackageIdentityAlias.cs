@@ -40,6 +40,15 @@ public sealed class CatalogPackageIdentity
 }
 
 /// <summary>
+/// Package identity parsed from an MSIX/APPX/Bundle manifest
+/// (<c>&lt;Identity Name="..." Publisher="..." Version="..." /&gt;</c>).
+/// </summary>
+public sealed record PackageManifestIdentity(
+    string Name,
+    string? Publisher = null,
+    string? Version = null);
+
+/// <summary>
 /// Outcome of resolving an installed Xbox package against the catalog,
 /// preserving whether the match came from an identity alias.
 /// </summary>

@@ -6,6 +6,7 @@ public enum InstallFailureStage
     None,
     Download,
     Extraction,
+    Conflict,
     Install
 }
 

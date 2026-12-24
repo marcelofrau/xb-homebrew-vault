@@ -129,6 +129,41 @@ public class VersionCheckerService
     private CatalogItem? FindCatalogItemById(string catalogId)
         => _catalog.FirstOrDefault(c => c.Id.Equals(catalogId, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// Returns the identity alias explicitly marked <c>current: true</c> for
+    /// <paramref name="catalogId"/> (local aliases take priority over shipped).
+    /// </summary>
+    public bool TryGetCurrentIdentityAlias(string catalogId, out PackageIdentityAlias? alias)
+    {
+        if (string.IsNullOrWhiteSpace(catalogId))
+        {
+            alias = null;
+            return false;
+        }
+
+        if (_localOverrideService is not null)
+        {
+            var local = _localOverrideService.Aliases.FirstOrDefault(a =>
+                a.Current == true && a.CatalogId.Equals(catalogId, StringComparison.OrdinalIgnoreCase));
+            if (local is not null)
+            {
+                alias = local;
+                return true;
+            }
+        }
+
+        var shipped = _overrideService.GetAliasesForCatalog(catalogId)
+            .FirstOrDefault(a => a.Current == true);
+        if (shipped is not null)
+        {
+            alias = shipped;
+            return true;
+        }
+
+        alias = null;
+        return false;
+    }
+
     private bool IsJustUpdated(CatalogItem item)
         => item.Name.Equals(_justUpdatedItemName, StringComparison.OrdinalIgnoreCase);
 

@@ -30,6 +30,7 @@ public class PackageInstallService
     private readonly CacheService _cache;
     private readonly IXboxPackageService _packageService;
     private readonly LocalOverrideService? _localOverride;
+    private readonly VersionCheckerService? _versionChecker;
     private readonly IAppLogger _log;
 
     private static readonly HashSet<string> DepFolderNames = new(
@@ -121,12 +122,19 @@ public class PackageInstallService
     {
     }
 
-    public PackageInstallService(CacheService cache, IXboxPackageService packageService, HttpClient? http, IAppLogger? log, LocalOverrideService? localOverride)
+    public PackageInstallService(
+        CacheService cache,
+        IXboxPackageService packageService,
+        HttpClient? http,
+        IAppLogger? log,
+        LocalOverrideService? localOverride,
+        VersionCheckerService? versionChecker = null)
     {
         _cache = cache;
         _packageService = packageService;
         _log = log ?? new SerilogAdapter();
         _localOverride = localOverride;
+        _versionChecker = versionChecker;
 
         if (http is not null)
         {
@@ -291,40 +299,59 @@ public class PackageInstallService
         for (int i = 0; i < dependencies.Length; i++)
             _log.Info($"  Dep {i + 1}/{dependencies.Length}: {Path.GetFileName(dependencies[i])}");
 
-        // Phase 4: Check for overlapping packages — NEVER auto-uninstall.
-        // A false-positive match (e.g. doom64ex → DOOM GZDoom mod) would silently
-        // wipe local state.  Instead, log a warning and let the user decide.
-        _log.Info("Checking for overlapping installed packages...");
+        // Phase 4: Manifest-based identity check + collision guard — NEVER auto-uninstall.
+        // Compares the downloaded artifact's real manifest identity (Name + Publisher)
+        // against every installed package. Same-PFN collisions with a different app are
+        // blocked before deployment; same-app legacy identities warn (Phase 3 migration).
+        _log.Info("Checking installed packages for identity conflicts...");
         progress?.Report(new InstallProgressInfo { Total = 0.55, Status = "Checking for conflicts..." });
 
+        var manifestIdentity = XboxResponseParser.ParseMsixIdentity(mainPackage);
+        if (manifestIdentity is not null)
+            _log.Debug($"Artifact manifest identity: Name='{manifestIdentity.Name}', Publisher='{manifestIdentity.Publisher ?? ""}', Version='{manifestIdentity.Version ?? ""}'");
+
         var preInstall = new List<XBVault.Models.InstalledPackage>();
+        InstallCompatibilityCheck? compatibility = null;
         try
         {
             var installed = await _packageService.GetInstalledPackagesAsync();
             preInstall.AddRange(installed);
-            var conflicting = installed.FirstOrDefault(p => VersionCheckerService.IsPackageMatchBasic(item, p));
-            if (conflicting is not null)
-            {
-                var installedPfn = conflicting.PackageFamilyName ?? "unknown";
-                var catalogPfn = item.AppId ?? item.Id ?? "unknown";
-                if (!string.Equals(installedPfn, catalogPfn, StringComparison.OrdinalIgnoreCase))
-                {
-                    _log.Warn($"Overlap detected: '{conflicting.Name}' (PFN: {installedPfn}) may overlap with '{item.Name}' (PFN: {catalogPfn}). No automatic uninstall — install will proceed; check Installed tab for duplicates.");
-                    progress?.Report(new InstallProgressInfo { Total = 0.55, Status = $"Similar package detected ({conflicting.Name}) — no uninstall performed" });
-                }
-                else
-                {
-                    _log.Info($"Same PFN ({installedPfn}) — in-place update, no conflict");
-                }
-            }
-            else
-            {
-                _log.Info("No overlapping package found — fresh install");
-            }
+            compatibility = PackageIdentityComparer.EvaluateInstallCompatibility(
+                item, manifestIdentity, installed, _versionChecker);
         }
         catch (Exception ex)
         {
             _log.LogError(ex, "Overlap detection failed — proceeding with install anyway");
+        }
+
+        if (compatibility is not null)
+        {
+            switch (compatibility.Outcome)
+            {
+                case InstallCompatibilityOutcome.IdentityCollision:
+                    _log.LogError($"Identity collision blocked install of '{item.Name}': {compatibility.Reason}");
+                    progress?.Report(new InstallProgressInfo { Total = 0.55, Status = "Blocked: package identity collision" });
+                    return InstallResult.Fail(InstallFailureStage.Conflict,
+                        compatibility.Reason ?? $"Package identity collision with '{compatibility.InstalledPackage?.Name}'.");
+
+                case InstallCompatibilityOutcome.InPlaceUpdate:
+                    _log.Info(compatibility.Reason ?? "Same package identity — in-place update, no conflict");
+                    break;
+
+                case InstallCompatibilityOutcome.IdentityMigration:
+                    _log.Warn($"Identity change detected for '{item.Name}': {compatibility.Reason}. No automatic uninstall — install will proceed; check Installed tab for the previous version.");
+                    progress?.Report(new InstallProgressInfo { Total = 0.55, Status = $"Previous identity detected ({compatibility.InstalledPackage?.Name}) — no uninstall performed" });
+                    break;
+
+                case InstallCompatibilityOutcome.HeuristicOverlap:
+                    _log.Warn($"{compatibility.Reason}. No automatic uninstall — install will proceed; check Installed tab for duplicates.");
+                    progress?.Report(new InstallProgressInfo { Total = 0.55, Status = $"Similar package detected ({compatibility.InstalledPackage?.Name}) — no uninstall performed" });
+                    break;
+
+                case InstallCompatibilityOutcome.FreshInstall:
+                    _log.Info("No overlapping package found — fresh install");
+                    break;
+            }
         }
 
         // Phase 5: Install on Xbox
