@@ -81,6 +81,7 @@ The Android app (v2.0.0+) is a portrait-first port that reuses the desktop servi
 |----------|-------------|
 | [File Explorer](feature-file-explorer) | Browse the Xbox filesystem, transfer files via SFTP, USB drive access |
 | [Loopback Exempt](feature-loopback-exempt) | Allow development-mode packages to reach the network via loopback exemption |
+| [Package Identity Changes & Migration](feature-package-identity-migration) | Xbox mouse-allowlist identity spoof, catalog aliases, LocalState migration, collision handling |
 
 ---
 
