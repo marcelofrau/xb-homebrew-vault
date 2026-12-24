@@ -36,6 +36,8 @@ public partial class ConnectionWindow : Window
     private void OnLoaded(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         ConnectBtn?.Focus();
+        if (DataContext is ConnectionViewModel { AutoStartOnOpen: true } vm && vm.IsActive)
+            vm.ConnectCommand.Execute(null);
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)

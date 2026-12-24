@@ -459,4 +459,25 @@ public class PackageInstallServiceTests : IDisposable
         Assert.True(result.Success);
         Assert.Equal(0, local.Count);
     }
+
+    [Fact]
+    public void ContainsInstallerScripts_SetupBundle_ReturnsTrue()
+    {
+        var dir = Path.Combine(_dir, "setup");
+        Directory.CreateDirectory(Path.Combine(dir, "Setup Files"));
+        File.WriteAllText(Path.Combine(dir, "Setup Files", "install.ps1"), "");
+        File.WriteAllText(Path.Combine(dir, "Install.bat"), "");
+
+        Assert.True(PackageInstallService.ContainsInstallerScripts(dir));
+    }
+
+    [Fact]
+    public void ContainsInstallerScripts_PackageOnly_ReturnsFalse()
+    {
+        var dir = Path.Combine(_dir, "pkg");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "Game.appx"), "");
+
+        Assert.False(PackageInstallService.ContainsInstallerScripts(dir));
+    }
 }

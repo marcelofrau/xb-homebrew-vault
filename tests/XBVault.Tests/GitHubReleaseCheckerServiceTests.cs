@@ -46,6 +46,40 @@ public class GitHubReleaseCheckerServiceTests
     }
 
     [Fact]
+    public async Task CheckLatestReleaseAsync_ParsesAssets()
+    {
+        var handler = StubHttpMessageHandler.Json(
+            """{"tag_name":"v2.0.4","html_url":"https://github.com/x/releases/tag/v2.0.4","assets":[{"name":"XBVault-v2.0.4-win-x64.zip","browser_download_url":"https://github.com/x/releases/download/v2.0.4/XBVault-v2.0.4-win-x64.zip"},{"name":"android-arm64.apk","browser_download_url":"https://github.com/x/releases/download/v2.0.4/android-arm64.apk"}]}""");
+        using var http = new HttpClient(handler);
+        using var service = new GitHubReleaseCheckerService(http);
+
+        var release = await service.CheckLatestReleaseAsync();
+
+        Assert.NotNull(release);
+        Assert.Equal(2, release!.Assets.Count);
+        Assert.Equal("XBVault-v2.0.4-win-x64.zip", release.Assets[0].Name);
+        Assert.Equal("https://github.com/x/releases/download/v2.0.4/XBVault-v2.0.4-win-x64.zip", release.Assets[0].Url);
+    }
+
+    [Fact]
+    public void GetZipDownloadUrl_SelectsTheOfficialAssetForThisRuntime()
+    {
+        var url = AppUrls.GitHubReleases + "/download/v2.0.8/XBVault-v2.0.8-win-x64.zip";
+        var release = new GitHubReleaseCheckerService.GitHubRelease
+        {
+            Assets =
+            [
+                new() { Name = "XBVault-v2.0.8-win-x64.zip", Url = "https://example.com/update.zip" },
+                new() { Name = "XBVault-v2.0.8-win-x64.zip", Url = url },
+                new() { Name = "android-arm64.apk", Url = AppUrls.GitHubReleases + "/download/v2.0.8/android-arm64.apk" }
+            ]
+        };
+
+        Assert.Equal(url, GitHubReleaseCheckerService.GetZipDownloadUrl(release, "win-x64"));
+        Assert.Null(GitHubReleaseCheckerService.GetZipDownloadUrl(release, "linux-x64"));
+    }
+
+    [Fact]
     public async Task CheckLatestReleaseAsync_OnHttpError_ReturnsNull()
     {
         var handler = StubHttpMessageHandler.Json("", HttpStatusCode.NotFound);

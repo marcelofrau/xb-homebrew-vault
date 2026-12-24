@@ -100,6 +100,13 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
     public event Action<bool>? Completed;
     public Action? CloseAction { get; set; }
 
+    /// <summary>
+    /// When true the dialog starts dialing as soon as it opens. Only detail
+    /// views set it after the user clicked Connect; opening the dialog
+    /// normally must never auto-connect.
+    /// </summary>
+    public bool AutoStartOnOpen { get; init; }
+
     private void AddLine(string text)
     {
         OutputLines.Add(text);

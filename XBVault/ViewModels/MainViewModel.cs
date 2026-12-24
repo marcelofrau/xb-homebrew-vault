@@ -28,6 +28,12 @@ public partial class MainViewModel : ObservableObject
 
     public Action? ShowAboutAction { get; set; }
     public Func<Task<bool>>? ShowConnectAction { get; set; }
+
+    /// <summary>
+    /// One-shot flag: the next connect dialog starts dialing immediately.
+    /// Set by detail views that already asked the user to connect.
+    /// </summary>
+    public bool AutoStartNextConnect { get; set; }
     public Action<int>? OnTabChanged { get; set; }
 
     [ObservableProperty]

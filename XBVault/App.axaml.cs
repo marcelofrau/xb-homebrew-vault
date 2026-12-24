@@ -14,8 +14,6 @@ namespace XBVault;
 
 public partial class App : Application
 {
-    private const int SplashMinDelayMs = 2000;
-
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -92,7 +90,6 @@ public partial class App : Application
             var services = AppServices.Create();
             services.Initialize();
 
-            // splash first, main after delay
             var splash = new SplashWindow();
             desktop.MainWindow = splash;
             splash.Show();
@@ -186,9 +183,9 @@ public partial class App : Application
         SplashWindow splash,
         AppServices services)
     {
-        Logger.Debug("Splash delay starting (2s)");
-        await Task.Delay(SplashMinDelayMs);
-        Logger.Debug("Splash delay complete, building main window");
+        // Let the splash render before constructing the main window.
+        await Dispatcher.Yield(DispatcherPriority.Background);
+        Logger.Debug("Building main window after splash");
 
         await UIHelpers.RunOnUIAsync(async () =>
         {
@@ -210,7 +207,6 @@ public partial class App : Application
 
             // File explorer: manual init via Browse button
 
-            Logger.Debug("Main window loaded, closing splash");
             splash.Close();
 
             // First-run wizard, undecryptable-password prompt and autoconnect
@@ -229,13 +225,10 @@ public partial class App : Application
     {
         try
         {
-            // Wait for splash to actually render before starting countdown
-            var splashRendered = new TaskCompletionSource();
-            splash.Loaded += (_, _) => splashRendered.TrySetResult();
-            await splashRendered.Task;
-            Logger.Debug($"Android splash delay starting ({SplashMinDelayMs}ms) @ {DateTime.Now:HH:mm:ss.fff}");
-            await Task.Delay(SplashMinDelayMs);
-            Logger.Debug($"Android splash delay complete @ {DateTime.Now:HH:mm:ss.fff}");
+            var splashLoaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            splash.Loaded += (_, _) => splashLoaded.TrySetResult();
+            await splashLoaded.Task;
+            await Dispatcher.Yield(DispatcherPriority.Background);
 
             Logger.Debug($"Android services initialized, switching to MobileMainWindow @ {DateTime.Now:HH:mm:ss.fff}");
 
@@ -313,8 +306,7 @@ public partial class App : Application
             if (!GitHubReleaseCheckerService.IsNewerVersion(release.TagName, BuildInfo.Version))
                 return;
 
-            var releaseUrl =
-                                      release.HtmlUrl ?? AppUrls.GitHubReleases;
+            var releaseUrl = release.HtmlUrl ?? AppUrls.GitHubReleases;
             Logger.Info($"Update available: {release.TagName} (current: {BuildInfo.Version})");
 
             if (Application.Current?.ApplicationLifetime is IActivityApplicationLifetime)
@@ -344,14 +336,21 @@ public partial class App : Application
                 return;
             }
 
+            var downloadUrl = GitHubReleaseCheckerService.GetZipDownloadUrl(
+                release, System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier);
             var dlg = new ErrorDialog(
                 "Update Available",
                 $"XB Homebrew Vault {release.TagName} is available. You are currently running {BuildInfo.DisplayVersion}.",
-                "Visit the releases page to download the latest version.",
-                ErrorDialogType.Info);
+                downloadUrl is null
+                    ? "Visit the releases page to download the latest version."
+                    : "Download the ZIP and extract it to a new folder to use the latest version.",
+                ErrorDialogType.Info)
+            {
+                DownloadLabel = downloadUrl is null ? "Open releases" : "Download ZIP"
+            };
             dlg.DownloadAction = () =>
             {
-                PlatformHelper.OpenUrl(releaseUrl);
+                PlatformHelper.OpenUrl(downloadUrl ?? releaseUrl);
                 dlg.Close();
                 return Task.CompletedTask;
             };

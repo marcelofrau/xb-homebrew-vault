@@ -362,6 +362,8 @@
     <Setter Property="CornerRadius" Value="4"/>
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+    <Setter Property="Padding" Value="10,6"/>
+    <Setter Property="MaxWidth" Value="360"/>
   </Style>
 
   <!-- Button -->

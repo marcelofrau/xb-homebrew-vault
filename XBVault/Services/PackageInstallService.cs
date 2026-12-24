@@ -257,6 +257,12 @@ public class PackageInstallService
             if (packages.Length == 0)
             {
                 Logger.Error($"No installable packages found in {localPath}");
+                if (ContainsInstallerScripts(extractDir))
+                {
+                    var guide = string.IsNullOrWhiteSpace(item.SetupGuideUrl) ? "" : $" Setup guide: {item.SetupGuideUrl}";
+                    return InstallResult.Fail(InstallFailureStage.Extraction,
+                        $"This download is an installer bundle, not an Xbox app package. Use the publisher's setup instead.{guide}");
+                }
                 return InstallResult.Fail(InstallFailureStage.Extraction,
                     "No installable package found after extraction. The download may be corrupt or unsupported.");
             }
@@ -503,6 +509,28 @@ public class PackageInstallService
             Logger.Debug($"  {Path.GetFileName(p)}");
 
         return allPackages;
+    }
+
+    /// <summary>
+    /// True when an extracted archive looks like a setup bundle (installer
+    /// scripts) instead of an Xbox package. Only used to explain a failed
+    /// extraction, never to decide what to install.
+    /// </summary>
+    internal static bool ContainsInstallerScripts(string directory)
+    {
+        try
+        {
+            return Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories)
+                .Any(f => f.EndsWith(".bat", StringComparison.OrdinalIgnoreCase) ||
+                          f.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase) ||
+                          f.EndsWith(".sh", StringComparison.OrdinalIgnoreCase) ||
+                          f.EndsWith(".command", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception ex)
+        {
+            Logger.Debug($"ContainsInstallerScripts: scan failed: {ex.Message}");
+            return false;
+        }
     }
 
     private static string[] FindInstallablePackages(string directory)

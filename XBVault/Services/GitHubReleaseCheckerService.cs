@@ -12,12 +12,10 @@ public sealed class GitHubReleaseCheckerService : IDisposable
     private static readonly Version ZeroVersion = new(0, 0, 0);
 
     private readonly HttpClient _http;
-    private readonly bool _ownsHttp;
 
     public GitHubReleaseCheckerService(HttpClient? http = null)
     {
         _http = http ?? _defaultHttp;
-        _ownsHttp = http is null;
     }
 
     public sealed class GitHubRelease
@@ -27,6 +25,18 @@ public sealed class GitHubReleaseCheckerService : IDisposable
 
         [JsonPropertyName("html_url")]
         public string? HtmlUrl { get; set; }
+
+        [JsonPropertyName("assets")]
+        public List<GitHubReleaseAsset> Assets { get; set; } = [];
+    }
+
+    public sealed class GitHubReleaseAsset
+    {
+        [JsonPropertyName("name")]
+        public string Name { get; set; } = string.Empty;
+
+        [JsonPropertyName("browser_download_url")]
+        public string Url { get; set; } = string.Empty;
     }
 
     public async Task<GitHubRelease?> CheckLatestReleaseAsync()
@@ -45,6 +55,15 @@ public sealed class GitHubReleaseCheckerService : IDisposable
             Logger.Warn($"GitHub release check failed: {ex.Message}");
             return null;
         }
+    }
+
+    internal static string? GetZipDownloadUrl(GitHubRelease release, string rid)
+    {
+        var downloads = new Uri(AppUrls.GitHubReleases + "/download/");
+        return release.Assets?.FirstOrDefault(asset =>
+            asset.Name.EndsWith($"-{rid}.zip", StringComparison.OrdinalIgnoreCase) &&
+            Uri.TryCreate(asset.Url, UriKind.Absolute, out var url) &&
+            downloads.IsBaseOf(url))?.Url;
     }
 
     public static bool IsNewerVersion(string? tagName, string currentVersion)
@@ -68,6 +87,7 @@ public sealed class GitHubReleaseCheckerService : IDisposable
 
     public void Dispose()
     {
-        if (_ownsHttp) _http.Dispose();
+        // The shared default client is process-wide and caller-supplied
+        // clients are owned by the caller, so there is nothing to dispose.
     }
 }

@@ -36,6 +36,12 @@ public partial class ErrorDialog : Window
         }
     }
 
+    public string DownloadLabel
+    {
+        get => DownloadText.Text ?? "Download";
+        set => DownloadText.Text = value;
+    }
+
     public ErrorDialog()
     {
         InitializeComponent();

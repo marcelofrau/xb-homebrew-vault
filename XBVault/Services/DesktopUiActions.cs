@@ -246,7 +246,8 @@ public sealed class DesktopUiActions
 
         _s.Main.ShowConnectAction = async () =>
         {
-            var connVm = new ConnectionViewModel(Auth, Network);
+            var connVm = new ConnectionViewModel(Auth, Network) { AutoStartOnOpen = _s.Main.AutoStartNextConnect };
+            _s.Main.AutoStartNextConnect = false;
             var connWindow = new ConnectionWindow { DataContext = connVm };
             await connWindow.ShowDialog(_main);
 
@@ -414,7 +415,17 @@ public sealed class DesktopUiActions
                 if (!Auth.IsConfigured)
                     return false;
             }
-            return await (_s.Main.ShowConnectAction?.Invoke() ?? Task.FromResult(false));
+            // The user already clicked Connect in the detail view: open the
+            // dialog and start dialing right away (one-shot flag).
+            _s.Main.AutoStartNextConnect = true;
+            try
+            {
+                return await (_s.Main.ShowConnectAction?.Invoke() ?? Task.FromResult(false));
+            }
+            finally
+            {
+                _s.Main.AutoStartNextConnect = false;
+            }
         };
         _s.Installed.ConfirmReinstallAsync = async pkg =>
         {

@@ -122,7 +122,7 @@ Width="20" Height="20"
                 <Image Source="avares://XBVault/Assets/Views/ErrorDialog/errordialog-download-20.png"
 Width="20" Height="20"
                         Stretch="Uniform"/>
-                <TextBlock Grid.Column="1" Text="Download" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="DownloadText" Grid.Column="1" Text="Download" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </Grid>
             </Button>
             <Button x:Name="RestartBtn"
