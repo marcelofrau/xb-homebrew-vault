@@ -444,28 +444,9 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             // installs of one app (old + new build) keep the highest version,
             // so a stale leftover never makes the catalog item look outdated.
             var resolved = _versionChecker.ResolveInstalledPackages(packages);
-            var matched = 0;
-            var outdated = 0;
+            var summary = CatalogBadgeUpdater.Apply(_allItems, resolved);
 
-            foreach (var item in _allItems)
-            {
-                if (resolved.TryGetValue(item.Id, out var best))
-                {
-                    item.IsInstalledOnXbox = true;
-                    item.IsOutdatedOnXbox = best.IsOutdated;
-                    item.MatchedInstalledPackage = best.Package;
-                    matched++;
-                    if (best.IsOutdated) outdated++;
-                }
-                else
-                {
-                    item.IsInstalledOnXbox = false;
-                    item.IsOutdatedOnXbox = false;
-                    item.MatchedInstalledPackage = null;
-                }
-            }
-
-            Logger.Info($"Badge update: {matched} installed, {outdated} outdated of {_allItems.Count} catalog items");
+            Logger.Info($"Badge update: {summary.Matched} installed, {summary.Outdated} outdated of {_allItems.Count} catalog items");
         }
         catch (Exception ex)
         {
