@@ -62,8 +62,72 @@ public class VersionCheckerService
         return (match, HasUpdate(match, pkg, ignoreSuppression));
     }
 
+    public CatalogMatchResult? ResolveCatalogMatch(InstalledPackage pkg)
+    {
+        // 1. Exact catalog Name match wins over aliases (unless a local override
+        //    explicitly remapped the package name, handled below when no exact name matches).
+        var exactNameMatch = FindExactCatalogNameMatch(pkg);
+        if (exactNameMatch is not null)
+            return new CatalogMatchResult(exactNameMatch, MatchedAlias: null, IsAliasMatch: false);
+
+        // 2. Explicit identity aliases (local before shipped) — only for non-Store/System packages.
+        var aliasMatch = FindAliasMatch(pkg);
+        if (aliasMatch is not null)
+            return aliasMatch;
+
+        // 3. Legacy local/shipped overrides.
+        var overrideMatch = FindOverrideMatch(pkg);
+        if (overrideMatch is not null)
+            return new CatalogMatchResult(overrideMatch, MatchedAlias: null, IsAliasMatch: false);
+
+        // 4. Algorithmic heuristics.
+        var heuristicMatch = FindHeuristicMatch(pkg);
+        if (heuristicMatch is not null)
+            return new CatalogMatchResult(heuristicMatch, MatchedAlias: null, IsAliasMatch: false);
+
+        return null;
+    }
+
     private CatalogItem? FindInstalledCatalogItem(InstalledPackage pkg)
-        => FindOverrideMatch(pkg) ?? FindHeuristicMatch(pkg);
+        => ResolveCatalogMatch(pkg)?.Item;
+
+    private CatalogItem? FindExactCatalogNameMatch(InstalledPackage pkg)
+    {
+        if (string.IsNullOrWhiteSpace(pkg.Name))
+            return null;
+
+        return _catalog.FirstOrDefault(c => c.Name.Equals(pkg.Name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private CatalogMatchResult? FindAliasMatch(InstalledPackage pkg)
+    {
+        // Reject Store (1) and System (2) origins so spoofed identities like
+        // Microsoft.MicrosoftEdge_8wekyb3d8bbwe never claim a genuine Store/OS app.
+        if (pkg.Origin is 1 or 2)
+            return null;
+
+        if (_localOverrideService is not null &&
+            _localOverrideService.TryGetIdentityAlias(pkg.PackageFamilyName, pkg.Name, out var localAlias) &&
+            localAlias is not null)
+        {
+            var localItem = FindCatalogItemById(localAlias.CatalogId);
+            if (localItem is not null)
+                return new CatalogMatchResult(localItem, localAlias, IsAliasMatch: true);
+        }
+
+        if (_overrideService.TryGetIdentityAlias(pkg.PackageFamilyName, pkg.Name, out var shippedAlias) &&
+            shippedAlias is not null)
+        {
+            var shippedItem = FindCatalogItemById(shippedAlias.CatalogId);
+            if (shippedItem is not null)
+                return new CatalogMatchResult(shippedItem, shippedAlias, IsAliasMatch: true);
+        }
+
+        return null;
+    }
+
+    private CatalogItem? FindCatalogItemById(string catalogId)
+        => _catalog.FirstOrDefault(c => c.Id.Equals(catalogId, StringComparison.OrdinalIgnoreCase));
 
     private bool IsJustUpdated(CatalogItem item)
         => item.Name.Equals(_justUpdatedItemName, StringComparison.OrdinalIgnoreCase);

@@ -154,6 +154,7 @@
     }
   ],
   "packageNameOverrides": [],
+  "packageIdentityAliases": [],
   "versionOverrides": [
     {
       "catalogId": "safeexit",

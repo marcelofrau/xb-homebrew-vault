@@ -39,6 +39,7 @@ public partial class CatalogItem : ObservableObject
     public string? ReleaseNotesUrl { get; set; }
     public List<Contributor> Contributors { get; set; } = [];
     public List<DownloadAsset> Downloads { get; set; } = [];
+    public CatalogPackageIdentity? PackageIdentity { get; set; }
 
     // Computed properties for UI visibility
     [JsonIgnore]
