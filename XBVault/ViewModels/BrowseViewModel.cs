@@ -14,6 +14,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using XBVault.Helpers;
 using XBVault.Models;
 using XBVault.Services;
 
@@ -254,17 +255,9 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     private bool DetailInstalled => SelectedInstalledPackage is not null || SelectedItem?.IsInstalledOnXbox == true;
 
     private bool DetailOutdated
-    {
-        get
-        {
-            if (SelectedInstalledPackage is not null &&
-                Version.TryParse(SelectedInstalledPackage.Version, out var installedV) &&
-                SelectedItem is not null &&
-                Version.TryParse(SelectedItem.Version, out var catalogV))
-                return catalogV > installedV;
-            return SelectedItem?.IsOutdatedOnXbox == true;
-        }
-    }
+        => SelectedItem is { } item && SelectedInstalledPackage is { } package
+            ? _versionChecker.HasUpdate(item, package)
+            : SelectedItem?.IsOutdatedOnXbox == true;
 
     public string? DetailStatusText
     {
@@ -446,30 +439,23 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         {
             Logger.Debug("Updating installed badges for catalog items...");
             var packages = await _packageService.GetInstalledPackagesAsync();
+
+            // Same override-first pipeline as the Installed tab. Duplicate
+            // installs of one app (old + new build) keep the highest version,
+            // so a stale leftover never makes the catalog item look outdated.
+            var resolved = _versionChecker.ResolveInstalledPackages(packages);
             var matched = 0;
             var outdated = 0;
 
             foreach (var item in _allItems)
             {
-                var match = packages.FirstOrDefault(p => _versionChecker.IsPackageMatch(item, p));
-                if (match is not null)
+                if (resolved.TryGetValue(item.Id, out var best))
                 {
                     item.IsInstalledOnXbox = true;
+                    item.IsOutdatedOnXbox = best.IsOutdated;
+                    item.MatchedInstalledPackage = best.Package;
                     matched++;
-
-                    var effectiveVer = item.Version ?? string.Empty;
-                    if (Version.TryParse(match.Version, out var installedV) &&
-                        Version.TryParse(effectiveVer, out var catalogV) &&
-                        catalogV > installedV)
-                    {
-                        item.IsOutdatedOnXbox = true;
-                        outdated++;
-                    }
-                    else
-                    {
-                        item.IsOutdatedOnXbox = false;
-                    }
-                    item.MatchedInstalledPackage = match;
+                    if (best.IsOutdated) outdated++;
                 }
                 else
                 {

@@ -92,4 +92,27 @@ public class InstalledViewModelTests
         Assert.Equal(0, reinstallActionCalls);
         Assert.Equal(0, pkgSvc.UninstallCalls);
     }
+
+    [Fact]
+    public async Task Refresh_UnmatchedPackage_StaysListedNotOutdated()
+    {
+        var vm = Build(out var pkgSvc);
+        pkgSvc.Packages = [new InstalledPackage
+        {
+            Name = "ManualApp",
+            DisplayName = "ManualApp",
+            Version = "1.0.0.0",
+            PackageFamilyName = "ManualApp",
+            FullName = "ManualApp_1.0.0.0_neutral__x",
+            Publisher = "CN=Third Party"
+        }];
+        vm.ResolveBannerAsync = _ => Task.FromResult<Avalonia.Media.Imaging.Bitmap?>(null);
+        vm.CheckOutdatedAsync = _ => Task.FromResult<(CatalogItem?, bool)>((null, false));
+
+        await vm.RefreshPackagesCommand.ExecuteAsync(null);
+
+        var listed = Assert.Single(vm.Packages);
+        Assert.Equal("ManualApp", listed.Name);
+        Assert.False(listed.IsOutdated);
+    }
 }

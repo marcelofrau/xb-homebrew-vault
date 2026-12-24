@@ -157,7 +157,7 @@
                              Foreground="{StaticResource TextDimBrush}"
                              FontSize="12" Grid.Row="0"/>
                   <TextBlock Grid.Column="1"
-                             Text="{Binding SelectedItem.Version}"
+                             Text="{Binding SelectedItem.VersionDisplay}"
                              FontSize="12" Grid.Row="0"/>
 
                   <TextBlock Text="Developer"

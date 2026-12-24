@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using XBVault.Helpers;
 using XBVault.Models;
 
 namespace XBVault.Services;
@@ -39,49 +40,69 @@ public class VersionCheckerService
         {
             Installed = pkg,
             Catalog = match,
-            InstalledVersion = Version.TryParse(pkg.Version, out var iv) ? iv : null,
-            AvailableVersion = Version.TryParse(effectiveVer, out var cv) ? cv : null,
+            InstalledVersion = VersionComparison.TryParse(pkg.Version, out var iv) ? iv : null,
+            AvailableVersion = VersionComparison.TryParse(effectiveVer, out var cv) ? cv : null,
             IsCompatible = true
         };
     }
 
     public (CatalogItem? match, bool isOutdated) FindCatalogMatch(InstalledPackage pkg, bool ignoreSuppression = false)
     {
-        if (IsIgnoredForUpdates(pkg))
-            return (null, false);
-
-        // Override priority: manual mappings bypass algorithmic matching entirely
-        var overrideMatch = FindOverrideMatch(pkg);
-        var match = overrideMatch ?? _catalog.FirstOrDefault(i => IsPackageMatch(i, pkg));
+        var match = FindInstalledCatalogItem(pkg);
         if (match is null)
             return (null, false);
 
-        var installedVer = pkg.Version ?? string.Empty;
-        var catalogVer = match.Version ?? string.Empty;
-        var effectiveVer = GetEffectiveVersion(match, catalogVer);
-
-        // suppress outdated for package just updated — persist to cache
-        if (!ignoreSuppression &&
-            _justUpdatedItemName is not null &&
-            match.Name.Equals(_justUpdatedItemName, StringComparison.OrdinalIgnoreCase))
+        if (!ignoreSuppression && IsJustUpdated(match) && !IsIgnoredForUpdates(pkg))
         {
             _justUpdatedItemName = null;
-            _cache.RecordUpdate(match.Name, effectiveVer, installedVer);
+            RecordUpdate(match, pkg);
             return (match, false);
         }
 
-        // persistent cache: same pair of versions = already synced (only for UI badge)
-        if (!ignoreSuppression && _cache.TryGetSuppressed(match.Name, effectiveVer, installedVer))
-            return (match, false);
+        return (match, HasUpdate(match, pkg, ignoreSuppression));
+    }
 
-        var isOutdated = false;
-        if (Version.TryParse(installedVer, out var installedV) &&
-            Version.TryParse(effectiveVer, out var effectiveV))
+    private CatalogItem? FindInstalledCatalogItem(InstalledPackage pkg)
+        => FindOverrideMatch(pkg) ?? FindHeuristicMatch(pkg);
+
+    private bool IsJustUpdated(CatalogItem item)
+        => item.Name.Equals(_justUpdatedItemName, StringComparison.OrdinalIgnoreCase);
+
+    internal bool HasUpdate(CatalogItem item, InstalledPackage pkg, bool ignoreSuppression = false)
+    {
+        if (IsIgnoredForUpdates(pkg) || (!ignoreSuppression && IsJustUpdated(item)))
+            return false;
+
+        var installedVersion = pkg.Version ?? string.Empty;
+        var availableVersion = GetEffectiveVersion(item, item.Version ?? string.Empty);
+        if (!ignoreSuppression && _cache.TryGetSuppressed(item.Name, availableVersion, installedVersion))
+            return false;
+
+        return VersionComparison.TryParse(installedVersion, out var installed) &&
+               VersionComparison.TryParse(availableVersion, out var available) &&
+               available > installed;
+    }
+
+    /// <summary>
+    /// Resolves installed packages to catalog items with the same override-first
+    /// pipeline used everywhere else, keeping the highest installed version when
+    /// the same app is installed more than once (old + new build). Keyed by
+    /// catalog item id.
+    /// </summary>
+    public Dictionary<string, (InstalledPackage Package, bool IsOutdated)> ResolveInstalledPackages(
+        IEnumerable<InstalledPackage> packages, bool ignoreSuppression = true)
+    {
+        var best = new Dictionary<string, (InstalledPackage Package, bool IsOutdated)>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pkg in packages)
         {
-            isOutdated = effectiveV > installedV;
-        }
+            var match = FindInstalledCatalogItem(pkg);
+            if (match is null) continue;
 
-        return (match, isOutdated);
+            if (!best.TryGetValue(match.Id, out var current) ||
+                VersionComparison.IsNewer(pkg.Version, current.Package.Version))
+                best[match.Id] = (pkg, HasUpdate(match, pkg, ignoreSuppression));
+        }
+        return best;
     }
 
     public void RecordUpdate(CatalogItem catalog, InstalledPackage installed)
@@ -99,6 +120,42 @@ public class VersionCheckerService
             return overrideVer;
         }
         return catalogVersion;
+    }
+
+    /// <summary>
+    /// First heuristic match, but an exact identity match (name/display name/
+    /// PFN/FullName base) always wins over a looser prefix or URL match. Without
+    /// this, catalog order decided: e.g. "RetroArch" could resolve to the
+    /// "Retroarch 3DS" entry if it came first.
+    /// </summary>
+    private CatalogItem? FindHeuristicMatch(InstalledPackage pkg)
+    {
+        CatalogItem? first = null;
+        foreach (var item in _catalog)
+        {
+            if (!IsPackageMatch(item, pkg)) continue;
+            if (IsExactIdentityMatch(item, pkg)) return item;
+            first ??= item;
+        }
+        return first;
+    }
+
+    private static bool IsExactIdentityMatch(CatalogItem catalog, InstalledPackage pkg)
+    {
+        if (catalog.Name.Equals(pkg.Name, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (!string.IsNullOrEmpty(pkg.DisplayName) &&
+            catalog.Name.Equals(pkg.DisplayName, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var pfn = !string.IsNullOrEmpty(pkg.PackageFamilyName) ? StripPackageFamilyName(pkg.PackageFamilyName) : null;
+        if (pfn is not null && catalog.Name.Equals(pfn, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var fullNameBase = !string.IsNullOrEmpty(pkg.FullName) ? pkg.FullName.Split('_', 2)[0] : null;
+        return !string.IsNullOrEmpty(fullNameBase) &&
+               catalog.Name.Equals(fullNameBase, StringComparison.OrdinalIgnoreCase);
     }
 
     private CatalogItem? FindOverrideMatch(InstalledPackage pkg)
@@ -206,6 +263,14 @@ public class VersionCheckerService
             if (ContainsWithRatio(pkgDisplayNorm, catNorm, 0.55))
                 return true;
         }
+
+        // E1.1c: the catalog title extends the installed name with a subtitle
+        // ("Daytona USA 2" -> "Daytona USA 2: Power Edition",
+        //  "Sega Rally Championship" -> "Sega Rally Championship (1995)").
+        // Only ':' and " (" count as separators: a plain space would match
+        // unrelated franchises ("Castlevania Revamped" starting with "Castlevania").
+        if (pkg.Name.Length >= 6 && HasSubtitleSuffix(catalog.Name, pkg.Name))
+            return true;
 
         // E1.1p: PFN prefix — bidirectional, PFN is authoritative system identifier
         // "Sonic1" prefix of "Sonic1Decompilation" (catalog has extra "Decompilation")
@@ -387,6 +452,26 @@ public class VersionCheckerService
         return contained.Length >= text.Length * minRatio;
     }
 
+    private static bool HasSubtitleSuffix(string catalogName, string packageName)
+    {
+        if (catalogName.Length <= packageName.Length) return false;
+        if (!catalogName.StartsWith(packageName, StringComparison.OrdinalIgnoreCase)) return false;
+
+        var rest = catalogName.AsSpan(packageName.Length);
+        return rest.StartsWith(":") || rest.StartsWith(" (");
+    }
+
+    private static bool IsPackageArtifactUrl(string? url)
+    {
+        if (string.IsNullOrEmpty(url)) return false;
+        var path = url.Split('?', '#')[0];
+        return path.EndsWith(".appx", StringComparison.OrdinalIgnoreCase) ||
+               path.EndsWith(".msix", StringComparison.OrdinalIgnoreCase) ||
+               path.EndsWith(".appxbundle", StringComparison.OrdinalIgnoreCase) ||
+               path.EndsWith(".msixbundle", StringComparison.OrdinalIgnoreCase) ||
+               path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static bool DownloadUrlContains(string value, CatalogItem catalog)
     {
         if (string.IsNullOrEmpty(value) || value.Length < 3) return false;
@@ -443,6 +528,9 @@ public class VersionCheckerService
 
         foreach (var url in urls)
         {
+            // Only real package artifacts: a generic web page filename such as
+            // "default.php" must never become a release token.
+            if (!IsPackageArtifactUrl(url)) continue;
             var filename = Path.GetFileNameWithoutExtension(url);
             if (string.IsNullOrEmpty(filename)) continue;
 
@@ -465,6 +553,8 @@ public class VersionCheckerService
 
         foreach (var url in urls)
         {
+            // Same guard as E2.1: tokens come from package artifacts only.
+            if (!IsPackageArtifactUrl(url)) continue;
             var filename = Path.GetFileNameWithoutExtension(url);
             if (string.IsNullOrEmpty(filename)) continue;
 

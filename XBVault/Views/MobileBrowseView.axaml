@@ -174,7 +174,7 @@
                                  FontSize="12" FontWeight="SemiBold"
                                  Foreground="{StaticResource AccentBrush}"/>
                       <TextBlock Grid.Column="2"
-                                 Text="{Binding Version}"
+                                 Text="{Binding VersionDisplay}"
                                  FontSize="12" Foreground="#888"/>
                     </Grid>
                     <TextBlock Text="{Binding Description}"

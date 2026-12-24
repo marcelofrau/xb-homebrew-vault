@@ -116,8 +116,12 @@ public class VersionCheckerServiceTests : IDisposable
             Assert.Null(checker.FindOutdated(pkg));
 
             var (match, isOutdated) = checker.FindCatalogMatch(pkg);
-            Assert.Null(match);
+            Assert.Equal("Sonic", match?.Name);
             Assert.False(isOutdated);
+
+            var resolved = checker.ResolveInstalledPackages([pkg]);
+            Assert.Same(pkg, resolved["catalog-Sonic"].Package);
+            Assert.False(resolved["catalog-Sonic"].IsOutdated);
         }
         finally
         {
@@ -226,6 +230,22 @@ public class VersionCheckerServiceTests : IDisposable
     }
 
     [Fact]
+    public void HasUpdate_RepeatedDetailReadsDoNotConsumeJustUpdatedState()
+    {
+        var item = Item("Sonic", "1.2.0");
+        var checker = CreateService([item]);
+        var pkg = Pkg("sonic", "1.0.0");
+        checker.MarkJustUpdated(item.Name);
+
+        Assert.False(checker.HasUpdate(item, pkg));
+        Assert.False(checker.HasUpdate(item, pkg));
+        Assert.False(File.Exists(Path.Combine(_dir, "cache.json")));
+
+        Assert.False(checker.FindCatalogMatch(pkg).isOutdated);
+        Assert.True(checker.HasUpdate(item, pkg));
+    }
+
+    [Fact]
     public void FindOutdated_IgnoreSuppression_DoesNotRecordCache()
     {
         var checker = CreateService([Item("Sonic", "1.2.0")]);
@@ -293,6 +313,61 @@ public class VersionCheckerServiceTests : IDisposable
         checker.RecordUpdate(match, pkg);
 
         Assert.Null(checker.FindOutdated(pkg));
+    }
+
+    [Fact]
+    public void FindOutdated_MissingVersionComponents_TreatedAsEqual()
+    {
+        var checker = CreateService([Item("Sonic", "1.2")]);
+
+        Assert.Null(checker.FindOutdated(Pkg("sonic", "1.2.0.0")));
+    }
+
+    [Fact]
+    public void FindOutdated_InstalledHasExtraComponent_NotOutdated()
+    {
+        var checker = CreateService([Item("Flycast", "2.7")]);
+
+        Assert.Null(checker.FindOutdated(Pkg("flycast", "2.7.1.0")));
+    }
+
+    [Fact]
+    public void ResolveInstalledPackages_DuplicateInstall_KeepsHighestVersion()
+    {
+        var checker = CreateService([Item("Dolphin", "1.2.0.2")]);
+        var oldPkg = Pkg("Dolphin Emulator", "1.1.9.0", pfn: "3143e227-cbe5-41c4-aaa9-cf40132a1b22");
+        var newPkg = Pkg("Dolphin", "1.2.0.2", pfn: "DolphinEmulator.DolphinUWP");
+
+        var resolved = checker.ResolveInstalledPackages([oldPkg, newPkg]);
+
+        var best = Assert.Single(resolved).Value;
+        Assert.Same(newPkg, best.Package);
+        Assert.False(best.IsOutdated);
+    }
+
+    [Fact]
+    public void ResolveInstalledPackages_UsesVersionOverride()
+    {
+        var overrides = """{ "VersionOverrides": [{ "CatalogId": "catalog-Sonic 2 SMS Remake", "CatalogVersion": "2.9.2", "PackageVersion": "2.9.0.2" }] }""";
+        var checker = CreateServiceWithVersionOverrides(
+            [Item("Sonic 2 SMS Remake", "2.9.2")], overrides);
+
+        var resolved = checker.ResolveInstalledPackages([Pkg("Sonic 2 SMS Remake", "2.9.0.2", pfn: "Sonic2SMSRemake")]);
+
+        Assert.False(Assert.Single(resolved).Value.IsOutdated);
+    }
+
+    [Fact]
+    public void FindCatalogMatch_ExactIdentityBeatsEarlierLooseMatch()
+    {
+        var threeDs = Item("Retroarch 3DS", "1.0.0", downloadUrl: "https://example.com/RetroArch-3DS-v1.zip");
+        var main = Item("RetroArch", "1.22.2.0");
+        var checker = CreateService([threeDs, main]);
+
+        var pkg = Pkg("RetroArch", "1.22.2.0", pfn: "1e4cf179-f3c2-404f-b9f3-cb2070a5aad8");
+        var (match, _) = checker.FindCatalogMatch(pkg);
+
+        Assert.Equal("catalog-RetroArch", match?.Id);
     }
 
     #region IsPackageMatch — matching rules E0–E4
@@ -1102,6 +1177,56 @@ public class VersionCheckerServiceTests : IDisposable
         ];
         var pkg = PkgFull("MyGame", "1.0.0");
         Assert.True(Match(cat, pkg));
+    }
+
+    // A generic web page filename must never become a release token:
+    // "default.php" made DefaultApp match Wolfenstein 3D TC.
+    [Fact]
+    public void E4_GenericWebPageToken_NoMatch()
+    {
+        var cat = Cat("Wolfenstein 3D TC", downloadUrl: "https://www.afadoomer.com/wolf3d/default.php");
+        var pkg = PkgFull("DefaultApp", "1.0.0.0", pfn: "DefaultApp");
+        Assert.False(Match(cat, pkg));
+    }
+
+    [Fact]
+    public void E4_PackageArtifactToken_StillMatches()
+    {
+        var cat = Cat("Sonic Robo Blast 2", downloadUrl: "https://example.com/SRB2SDL2_2.2.zip");
+        var pkg = PkgFull("SRB2", "2.2.0.0", pfn: "UnrelatedPfn");
+        Assert.True(Match(cat, pkg));
+    }
+
+    [Fact]
+    public void E1_1c_ColonSubtitle_Matches()
+    {
+        var cat = Cat("Daytona USA 2: Power Edition");
+        var pkg = PkgFull("Daytona USA 2", "1.0.0.0", pfn: "Daytona2.Model3");
+        Assert.True(Match(cat, pkg));
+    }
+
+    [Fact]
+    public void E1_1c_SpaceSubtitle_DoesNotMatch()
+    {
+        var cat = Cat("Castlevania Revamped");
+        var pkg = PkgFull("Castlevania", "1.0.0.0", pfn: "UnrelatedPfn");
+        Assert.False(Match(cat, pkg));
+    }
+
+    [Fact]
+    public void E1_1c_ParenthesizedYear_Matches()
+    {
+        var cat = Cat("Sega Rally Championship (1995)");
+        var pkg = PkgFull("Sega Rally Championship", "0.0.6.0", pfn: "SegaRally.Decomp");
+        Assert.True(Match(cat, pkg));
+    }
+
+    [Fact]
+    public void E1_1c_PlainSpaceSuffix_DoesNotMatch()
+    {
+        var cat = Cat("Doom 64");
+        var pkg = PkgFull("Doom", "1.0.0.0", pfn: "UnrelatedPfn");
+        Assert.False(Match(cat, pkg));
     }
 
     #endregion

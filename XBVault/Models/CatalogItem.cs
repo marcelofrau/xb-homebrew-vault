@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
+using XBVault.Helpers;
 
 namespace XBVault.Models;
 
@@ -40,6 +41,17 @@ public partial class CatalogItem : ObservableObject
     public List<DownloadAsset> Downloads { get; set; } = [];
 
     // Computed properties for UI visibility
+    [JsonIgnore]
+    public bool HasKnownVersion => VersionComparison.TryParse(Version, out _);
+
+    /// <summary>
+    /// Display form: the raw catalog string when it parses ("1.2.3"), otherwise
+    /// an explicit unknown state. "latest" or a date must never look like a
+    /// version that simply has no update.
+    /// </summary>
+    [JsonIgnore]
+    public string VersionDisplay => HasKnownVersion ? $"v{Version}" : "version unknown";
+
     [JsonIgnore]
     public bool IsWindowsTool => (DownloadUrl?.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ?? false)
                               || Downloads.Any(d => d.Url.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));

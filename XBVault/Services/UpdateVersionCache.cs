@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using XBVault.Helpers;
 
 namespace XBVault.Services;
 
@@ -83,8 +84,7 @@ public class UpdateVersionCache
             // Only suppress when the installed version is up-to-date (or ahead).
             // An outdated pair (installed < catalog) must always surface the badge,
             // even if it was recorded by an earlier scan or stale cache file.
-            if (Version.TryParse(installedVersion, out var iv) && Version.TryParse(catalogVersion, out var cv))
-                return iv >= cv;
+            return VersionComparison.IsAtLeast(installedVersion, catalogVersion);
         }
         return false;
     }

@@ -90,7 +90,7 @@
                        Foreground="White"/>
           </Border>
           <TextBlock Grid.Column="2"
-                     Text="{Binding SelectedItem.Version, StringFormat='v{0}'}"
+                     Text="{Binding SelectedItem.VersionDisplay}"
                      FontSize="13" Foreground="{StaticResource TextMutedBrush}"
                      VerticalAlignment="Center"/>
         </Grid>

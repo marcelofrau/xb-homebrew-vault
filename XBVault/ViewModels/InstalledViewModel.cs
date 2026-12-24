@@ -221,7 +221,11 @@ public partial class InstalledViewModel : ObservableObject
     public bool CanToggleAutostart => IsPackageSelected && !IsSelectedPackageAutostart;
     public bool CanRefresh => !IsUninstalling && IsConnected;
     public bool CanUpdateSelected => IsPackageSelected && (SelectedPackage?.IsOutdated ?? false);
-    public string UpdateTooltipMessage => SelectedPackage is null ? "Select a package" : SelectedPackage.IsOutdated ? "Update available" : "No update available";
+    public string UpdateTooltipMessage => SelectedPackage is null
+        ? "Select an app to check for updates"
+        : SelectedPackage.IsOutdated
+            ? $"Update available for {SelectedPackage.Name} (installed {SelectedPackage.Version})"
+            : $"{SelectedPackage.Name} {SelectedPackage.Version} — no newer version in the catalog";
 
     private InstalledPackage? _prevSelectedPackage;
 
