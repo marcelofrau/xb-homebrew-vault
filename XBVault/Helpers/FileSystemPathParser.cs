@@ -17,7 +17,7 @@ public static class FileSystemPathParser
         return $" {bps.ToString("F0", CultureInfo.InvariantCulture)} B/s";
     }
 
-    public static void InsertSorted(ObservableCollection<SftpEntry> list, SftpEntry entry)
+    public static void InsertSorted(IList<SftpEntry> list, SftpEntry entry)
     {
         var i = 0;
         for (; i < list.Count; i++)
@@ -32,7 +32,7 @@ public static class FileSystemPathParser
         UpdateLastChildFlag(list);
     }
 
-    public static void UpdateLastChildFlag(ObservableCollection<SftpEntry> entries)
+    public static void UpdateLastChildFlag(IList<SftpEntry> entries)
     {
         for (int i = 0; i < entries.Count; i++)
             entries[i].IsLastChild = i >= entries.Count - 1;

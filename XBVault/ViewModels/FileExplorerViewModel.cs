@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
+using Avalonia.Collections;
 using Avalonia.Threading;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -27,11 +28,10 @@ public enum ToolbarStatusSeverity { None, Info, Success, Warning, Error }
 public partial class FileExplorerViewModel : ObservableObject, IDisposable
 {
     private readonly IXboxAuthService _authService;
-    private readonly SftpService _sftpService;
+    private readonly ISftpService _sftpService;
     private readonly SftpTransferService _transfer;
     private readonly PortalAppFilesService _portal;
     private readonly bool _isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-    internal SftpService SftpService => _sftpService;
     private string? _sftpPassword;
     private CancellationTokenSource? _deleteCts;
     private string? _uploadTargetPath;
@@ -45,7 +45,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    public FileExplorerViewModel(IXboxAuthService authService, SftpService sftpService, SftpTransferService transfer, PortalAppFilesService portal)
+    public FileExplorerViewModel(IXboxAuthService authService, ISftpService sftpService, SftpTransferService transfer, PortalAppFilesService portal)
     {
         _authService = authService;
         _sftpService = sftpService;
@@ -382,7 +382,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
     public string[] BreadcrumbSegments => BuildBreadcrumbSegments(CurrentPath);
 
     public ObservableCollection<SftpEntry> TreeRoots { get; } = [];
-    public ObservableCollection<SftpEntry> CurrentEntries { get; } = [];
+    public AvaloniaList<SftpEntry> CurrentEntries { get; } = [];
 
     private void NotifyStateDependentProperties()
     {
@@ -617,6 +617,9 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
+            if (target is not null)
+                target.HasLoaded = false;
+
             Logger.Warn($"ExpandFolderAsync: could not list '{path}' — {ex.Message}");
             target?.Children.Add(new SftpEntry
             {
@@ -678,10 +681,14 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         {
             if (TreeRoots.Count > 0)
             {
+                var previousNavigation = _navCts;
+                _navCts = null;
+                _navPath = null;
+                previousNavigation?.Cancel();
+                IsNavigating = false;
                 CurrentPath = string.Empty;
                 CurrentEntries.Clear();
-                foreach (var root in TreeRoots)
-                    CurrentEntries.Add(root);
+                CurrentEntries.AddRange(TreeRoots);
                 OnPropertyChanged(nameof(CanRefresh));
                 FocusFileList?.Invoke();
             }
@@ -699,14 +706,15 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             return;
         }
 
-        _navCts?.Cancel();
-        _navCts?.Dispose();
-        _navCts = new CancellationTokenSource();
+        var previous = _navCts;
+        using var navigation = new CancellationTokenSource();
+        _navCts = navigation;
         _navPath = path;
-        var ct = _navCts.Token;
+        var ct = navigation.Token;
 
         try
         {
+            previous?.Cancel();
             StatusSeverity = ToolbarStatusSeverity.None;
             StatusMessage = string.Empty;
             CurrentPath = path;
@@ -741,14 +749,14 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
                     IsLastChild = true
                 });
             }
-            foreach (var e in entries)
-                CurrentEntries.Add(e);
+            CurrentEntries.AddRange(entries);
             Logger.Debug($"NavigateToPathAsync: loaded {entries.Count} entries for '{path}'");
             OnPropertyChanged(nameof(CanRefresh));
             FocusFileList?.Invoke();
             Logger.Trace("NavigateToPathAsync: post-nav focus");
 
             await ExpandTreeToPathAsync(path, ct);
+            ct.ThrowIfCancellationRequested();
 
             var targetEntry = FindEntry(TreeRoots, path);
             if (targetEntry is not null)
@@ -761,17 +769,19 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Logger.Warn($"NavigateToPathAsync: could not navigate to '{path}' — {ex.Message}");
-            StatusSeverity = ToolbarStatusSeverity.Warning;
-            StatusMessage = $"Could not open: {path}";
+            if (ReferenceEquals(_navCts, navigation))
+            {
+                StatusSeverity = ToolbarStatusSeverity.Warning;
+                StatusMessage = $"Could not open: {path}";
+            }
         }
         finally
         {
-            IsNavigating = false;
-            if (string.Equals(_navPath, path, StringComparison.OrdinalIgnoreCase))
+            if (ReferenceEquals(_navCts, navigation))
             {
-                _navCts?.Dispose();
                 _navCts = null;
                 _navPath = null;
+                IsNavigating = false;
             }
         }
     }
@@ -855,8 +865,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
                         IsLastChild = true
                     });
                 }
-                foreach (var e in entries)
-                    CurrentEntries.Add(e);
+                CurrentEntries.AddRange(entries);
                 Logger.Debug($"RefreshAsync: reloaded {entries.Count} entries");
                 OnPropertyChanged(nameof(CanRefresh));
                 OnPropertyChanged(nameof(CanRefreshLocation));

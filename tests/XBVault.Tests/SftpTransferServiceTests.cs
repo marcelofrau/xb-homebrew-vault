@@ -271,6 +271,7 @@ internal sealed class FakeSftpService : ISftpService
     public bool HoldUpload { get; set; }
     public bool HoldDownload { get; set; }
     public bool ThrowConnectionLost { get; set; }
+    public Func<string, CancellationToken, Task<List<SftpEntry>>>? ListDirectoryOverride { get; set; }
     // Test hook: allow overriding RunShellCommandAsync result for probe tests
     private SftpShellResult? _overrideShellResult;
 
@@ -331,6 +332,9 @@ internal sealed class FakeSftpService : ISftpService
 
     public Task<List<SftpEntry>> ListDirectoryAsync(string path, CancellationToken ct = default)
     {
+        if (ListDirectoryOverride is not null)
+            return ListDirectoryOverride(path, ct);
+
         var prefix = Normalize(path) + "\\";
         lock (_dirs)
         {

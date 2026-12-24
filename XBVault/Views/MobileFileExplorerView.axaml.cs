@@ -73,8 +73,7 @@ public partial class MobileFileExplorerView : UserControl
     private static void CopyTreeRootsToCurrentEntries(FileExplorerViewModel vm)
     {
         vm.CurrentEntries.Clear();
-        foreach (var root in vm.TreeRoots)
-            vm.CurrentEntries.Add(root);
+        vm.CurrentEntries.AddRange(vm.TreeRoots);
     }
 
     private string? _selectedName;
