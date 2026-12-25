@@ -16,7 +16,9 @@ public class SystemInfoViewModelTests
     private sealed class FakeAuth : IXboxAuthService
     {
         public bool IsConnected { get; set; } = true;
+#pragma warning disable CS0067
         public event Action<bool>? ConnectionChanged;
+#pragma warning restore CS0067
         public bool IsConfigured => true;
         public string? SmbPassword => null;
         public string? Host => "192.168.0.1";

@@ -9,7 +9,9 @@ public class InstalledViewModelTests
     private sealed class FakeAuth : IXboxAuthService
     {
         public bool IsConnected { get; set; }
+#pragma warning disable CS0067
         public event Action<bool>? ConnectionChanged;
+#pragma warning restore CS0067
         public bool IsConfigured => true;
         public string? SmbPassword => null;
         public string? Host => "192.168.0.1";
@@ -114,5 +116,103 @@ public class InstalledViewModelTests
         var listed = Assert.Single(vm.Packages);
         Assert.Equal("ManualApp", listed.Name);
         Assert.False(listed.IsOutdated);
+    }
+
+    [Fact]
+    public async Task SearchText_FiltersByNameDisplayNameAndPublisher()
+    {
+        var vm = Build(out var pkgSvc);
+        pkgSvc.Packages =
+        [
+            new InstalledPackage { Name = "RetroArch", DisplayName = "RetroArch Xbox", Publisher = "CN=Libretro", FullName = "RetroArch_1.0_x64__a", Origin = 3 },
+            new InstalledPackage { Name = "ScummVM", DisplayName = "Adventure Engine", Publisher = "CN=ScummTeam", FullName = "ScummVM_1.0_x64__b", Origin = 3 },
+            new InstalledPackage { Name = "Dolphin", DisplayName = "Dolphin Emulator", Publisher = "CN=DolphinOrg", FullName = "Dolphin_1.0_x64__c", Origin = 3 }
+        ];
+
+        await vm.RefreshPackagesCommand.ExecuteAsync(null);
+        Assert.Equal(3, vm.Packages.Count);
+
+        vm.SearchText = "adventure";
+        Assert.Single(vm.Packages, p => p.Name == "ScummVM");
+
+        vm.SearchText = "libretro";
+        Assert.Single(vm.Packages, p => p.Name == "RetroArch");
+
+        vm.SearchText = "nomatch-xyz";
+        Assert.Empty(vm.Packages);
+        Assert.False(vm.HasPackages);
+
+        vm.SearchText = "";
+        Assert.Equal(3, vm.Packages.Count);
+        Assert.True(vm.HasPackages);
+    }
+
+    [Fact]
+    public void SelectedPackage_PropertyChangesForwardUpdateAndMigrationState()
+    {
+        var auth = new FakeAuth { IsConnected = true };
+        var vm = new InstalledViewModel(auth, new FakePackages());
+        var pkg = new InstalledPackage { Name = "ScummVM", Version = "2.8.0.0" };
+
+        vm.SelectedPackage = pkg;
+        Assert.True(pkg.IsSelected);
+        Assert.False(vm.CanUpdateSelected);
+        Assert.Equal("Update", vm.UpdateActionLabel);
+
+        pkg.IsOutdated = true;
+        Assert.True(vm.CanUpdateSelected);
+        Assert.Equal("Update", vm.UpdateActionLabel);
+
+        pkg.IsLegacyIdentity = true;
+        Assert.Equal("Update & migrate data", vm.UpdateActionLabel);
+        Assert.Contains("legacy identity", vm.UpdateTooltipMessage, StringComparison.OrdinalIgnoreCase);
+
+        vm.SelectedPackage = null;
+        Assert.False(pkg.IsSelected);
+        Assert.False(vm.CanUpdateSelected);
+    }
+
+    [Fact]
+    public async Task ToggleIgnoreUpdate_UsesCatalogIdWhenMatched_AndPfnFallbackWhenUnmatched()
+    {
+        const string testCatalogId = "installed-vm-ignore-test-id";
+        const string testPfn = "UnmatchedApp_installedvmtest";
+        try
+        {
+            var vm = Build(out _);
+            var matchedPkg = new InstalledPackage
+            {
+                Name = "ScummVM",
+                PackageFamilyName = "ScummVM_test",
+                MatchedCatalogId = testCatalogId
+            };
+            var unmatchedPkg = new InstalledPackage
+            {
+                Name = "UnmatchedApp",
+                PackageFamilyName = testPfn
+            };
+
+            await vm.ToggleIgnoreUpdateCommand.ExecuteAsync(matchedPkg);
+            Assert.True(matchedPkg.IgnoreUpdateAlerts);
+            Assert.Contains(testCatalogId, SettingsService.Current.IgnoredUpdateCatalogIds);
+            Assert.DoesNotContain("ScummVM_test", SettingsService.Current.IgnoredUpdatePackageFamilies);
+
+            await vm.ToggleIgnoreUpdateCommand.ExecuteAsync(matchedPkg);
+            Assert.False(matchedPkg.IgnoreUpdateAlerts);
+            Assert.DoesNotContain(testCatalogId, SettingsService.Current.IgnoredUpdateCatalogIds);
+
+            await vm.ToggleIgnoreUpdateCommand.ExecuteAsync(unmatchedPkg);
+            Assert.True(unmatchedPkg.IgnoreUpdateAlerts);
+            Assert.Contains(testPfn, SettingsService.Current.IgnoredUpdatePackageFamilies);
+
+            await vm.ToggleIgnoreUpdateCommand.ExecuteAsync(unmatchedPkg);
+            Assert.False(unmatchedPkg.IgnoreUpdateAlerts);
+            Assert.DoesNotContain(testPfn, SettingsService.Current.IgnoredUpdatePackageFamilies);
+        }
+        finally
+        {
+            SettingsService.Current.IgnoredUpdateCatalogIds.Remove(testCatalogId);
+            SettingsService.Current.IgnoredUpdatePackageFamilies.Remove(testPfn);
+        }
     }
 }

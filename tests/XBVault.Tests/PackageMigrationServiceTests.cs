@@ -327,6 +327,7 @@ public class PackageMigrationServiceTests : IDisposable
         });
 
         Assert.False(result.Success);
+        Assert.True(result.RequiresSwapConfirmation);
         Assert.Equal(PackageMigrationMode.Swap, result.Mode);
         Assert.Equal(PackageMigrationStage.Preparation, result.FailedStage);
         Assert.Empty(portal.Operations);
@@ -436,5 +437,474 @@ public class PackageMigrationServiceTests : IDisposable
 
         Assert.True(CustomInstallViewModel.ShouldSkipCleanUninstallForMigration(legacyPkg, newManifest, checker));
         Assert.False(CustomInstallViewModel.ShouldSkipCleanUninstallForMigration(normalPkg, newManifest, checker));
+    }
+
+    [Fact]
+    public async Task MigrateAsync_MissingOldFullName_FailsAtPreparationWithoutSideEffects()
+    {
+        var (service, portal, xbox, _) = BuildFixture("Microsoft.MicrosoftEdge.ScummVM");
+        var oldPkg = new InstalledPackage { Name = "ScummVMLauncher", FullName = "" };
+
+        var result = await service.MigrateAsync(new PackageMigrationRequest
+        {
+            Item = new CatalogItem { Id = "scummvm", Name = "ScummVM", DownloadUrl = "https://example.com/scummvm.msix" },
+            OldPackage = oldPkg
+        });
+
+        Assert.False(result.Success);
+        Assert.Equal(PackageMigrationStage.Preparation, result.FailedStage);
+        Assert.Empty(portal.Operations);
+        Assert.Empty(xbox.UninstalledFullNames);
+    }
+
+    [Fact]
+    public async Task CoexistMigration_CollisionWithAnotherApp_BlocksBeforeBackupOrInstall()
+    {
+        var (service, portal, xbox, _) = BuildFixture("Microsoft.MicrosoftEdge");
+
+        var oldScumm = new InstalledPackage
+        {
+            Name = "ScummVMLauncher",
+            FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
+            PackageFamilyName = "ScummVMLauncher_oldhash",
+            Publisher = "CN=OldDev",
+            Origin = 3
+        };
+        var realStoreEdge = new InstalledPackage
+        {
+            Name = "Microsoft.MicrosoftEdge",
+            DisplayName = "Microsoft Edge",
+            FullName = "Microsoft.MicrosoftEdge_120.0.0.0_x64__8wekyb3d8bbwe",
+            PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+            Publisher = "CN=Microsoft Corporation",
+            Origin = 1 // Store app
+        };
+        xbox.Installed.Add(oldScumm);
+        xbox.Installed.Add(realStoreEdge);
+
+        var result = await service.MigrateAsync(new PackageMigrationRequest
+        {
+            Item = new CatalogItem { Id = "scummvm", Name = "ScummVM", Version = "2.9.0", DownloadUrl = "https://example.com/scummvm.msix" },
+            OldPackage = oldScumm
+        });
+
+        Assert.False(result.Success);
+        Assert.Equal(PackageMigrationStage.Preparation, result.FailedStage);
+        Assert.Contains("Microsoft Edge", result.Message);
+        Assert.Empty(portal.Operations);
+        Assert.Empty(xbox.UninstalledFullNames);
+    }
+
+    [Fact]
+    public async Task CoexistMigration_EmptyLocalStateBackup_SkipsRestoreAndSucceeds()
+    {
+        var (service, portal, xbox, _) = BuildFixture("Microsoft.MicrosoftEdge.ScummVM");
+        portal.RemoteFilesToBackup.Clear();
+
+        var oldPkg = new InstalledPackage
+        {
+            Name = "ScummVMLauncher",
+            FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
+            PackageFamilyName = "ScummVMLauncher_oldhash",
+            Publisher = "CN=OldDev",
+            Origin = 3
+        };
+        xbox.Installed.Add(oldPkg);
+        xbox.PackageAddedOnInstall = new InstalledPackage
+        {
+            Name = "Microsoft.MicrosoftEdge.ScummVM",
+            FullName = "Microsoft.MicrosoftEdge.ScummVM_2.9.0.0_x64__8wekyb3d8bbwe",
+            PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
+            Publisher = "CN=Microsoft Corporation",
+            Origin = 3
+        };
+
+        var result = await service.MigrateAsync(new PackageMigrationRequest
+        {
+            Item = new CatalogItem { Id = "scummvm", Name = "ScummVM", Version = "2.9.0", DownloadUrl = "https://example.com/scummvm.msix" },
+            OldPackage = oldPkg,
+            CopyExistingData = true
+        });
+
+        Assert.True(result.Success);
+        Assert.False(result.DataRestored);
+        Assert.True(result.OldPackageRemoved);
+        Assert.Equal(["backup", "install", "uninstall"], portal.Operations);
+    }
+
+    [Fact]
+    public async Task CoexistMigration_StartCleanWithoutRemovingOld_SkipsBackupAndKeepsOld()
+    {
+        var (service, portal, xbox, _) = BuildFixture("Microsoft.MicrosoftEdge.ScummVM");
+
+        var oldPkg = new InstalledPackage
+        {
+            Name = "ScummVMLauncher",
+            FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
+            PackageFamilyName = "ScummVMLauncher_oldhash",
+            Publisher = "CN=OldDev",
+            Origin = 3
+        };
+        xbox.Installed.Add(oldPkg);
+        xbox.PackageAddedOnInstall = new InstalledPackage
+        {
+            Name = "Microsoft.MicrosoftEdge.ScummVM",
+            FullName = "Microsoft.MicrosoftEdge.ScummVM_2.9.0.0_x64__8wekyb3d8bbwe",
+            PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
+            Publisher = "CN=Microsoft Corporation",
+            Origin = 3
+        };
+
+        var result = await service.MigrateAsync(new PackageMigrationRequest
+        {
+            Item = new CatalogItem { Id = "scummvm", Name = "ScummVM", Version = "2.9.0", DownloadUrl = "https://example.com/scummvm.msix" },
+            OldPackage = oldPkg,
+            CopyExistingData = false,
+            RemoveOldPackage = false
+        });
+
+        Assert.True(result.Success);
+        Assert.Null(result.BackupPath);
+        Assert.False(result.DataRestored);
+        Assert.False(result.OldPackageRemoved);
+        Assert.Equal(["install"], portal.Operations);
+    }
+
+    [Fact]
+    public async Task CoexistMigration_StartCleanWithRemoveOld_StillBacksUpBeforeUninstallingOld()
+    {
+        var (service, portal, xbox, _) = BuildFixture("Microsoft.MicrosoftEdge.ScummVM");
+
+        var oldPkg = new InstalledPackage
+        {
+            Name = "ScummVMLauncher",
+            FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
+            PackageFamilyName = "ScummVMLauncher_oldhash",
+            Publisher = "CN=OldDev",
+            Origin = 3
+        };
+        xbox.Installed.Add(oldPkg);
+        xbox.PackageAddedOnInstall = new InstalledPackage
+        {
+            Name = "Microsoft.MicrosoftEdge.ScummVM",
+            FullName = "Microsoft.MicrosoftEdge.ScummVM_2.9.0.0_x64__8wekyb3d8bbwe",
+            PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
+            Publisher = "CN=Microsoft Corporation",
+            Origin = 3
+        };
+
+        var result = await service.MigrateAsync(new PackageMigrationRequest
+        {
+            Item = new CatalogItem { Id = "scummvm", Name = "ScummVM", Version = "2.9.0", DownloadUrl = "https://example.com/scummvm.msix" },
+            OldPackage = oldPkg,
+            CopyExistingData = false,
+            RemoveOldPackage = true
+        });
+
+        Assert.True(result.Success);
+        Assert.NotNull(result.BackupPath);
+        Assert.True(File.Exists(result.BackupPath));
+        Assert.False(result.DataRestored);
+        Assert.True(result.OldPackageRemoved);
+        Assert.Equal(["backup", "install", "uninstall"], portal.Operations);
+    }
+
+    [Fact]
+    public async Task CoexistMigration_InstallFails_LeavesOldAndPreservesBackup()
+    {
+        var (service, portal, xbox, _) = BuildFixture("Microsoft.MicrosoftEdge.ScummVM");
+        xbox.InstallSucceeds = false;
+
+        var oldPkg = new InstalledPackage
+        {
+            Name = "ScummVMLauncher",
+            FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
+            PackageFamilyName = "ScummVMLauncher_oldhash",
+            Publisher = "CN=OldDev",
+            Origin = 3
+        };
+        xbox.Installed.Add(oldPkg);
+
+        var result = await service.MigrateAsync(new PackageMigrationRequest
+        {
+            Item = new CatalogItem { Id = "scummvm", Name = "ScummVM", Version = "2.9.0", DownloadUrl = "https://example.com/scummvm.msix" },
+            OldPackage = oldPkg
+        });
+
+        Assert.False(result.Success);
+        Assert.Equal(PackageMigrationStage.InstallNew, result.FailedStage);
+        Assert.False(result.OldPackageRemoved);
+        Assert.NotNull(result.BackupPath);
+        Assert.True(File.Exists(result.BackupPath));
+        Assert.Empty(xbox.UninstalledFullNames);
+    }
+
+    [Fact]
+    public async Task CoexistMigration_CleanupOldFails_ReportsCleanupStageAndKeepsBackup()
+    {
+        var (service, portal, xbox, _) = BuildFixture("Microsoft.MicrosoftEdge.ScummVM");
+        xbox.UninstallSucceeds = false;
+
+        var oldPkg = new InstalledPackage
+        {
+            Name = "ScummVMLauncher",
+            FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
+            PackageFamilyName = "ScummVMLauncher_oldhash",
+            Publisher = "CN=OldDev",
+            Origin = 3
+        };
+        xbox.Installed.Add(oldPkg);
+        xbox.PackageAddedOnInstall = new InstalledPackage
+        {
+            Name = "Microsoft.MicrosoftEdge.ScummVM",
+            FullName = "Microsoft.MicrosoftEdge.ScummVM_2.9.0.0_x64__8wekyb3d8bbwe",
+            PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
+            Publisher = "CN=Microsoft Corporation",
+            Origin = 3
+        };
+
+        var result = await service.MigrateAsync(new PackageMigrationRequest
+        {
+            Item = new CatalogItem { Id = "scummvm", Name = "ScummVM", Version = "2.9.0", DownloadUrl = "https://example.com/scummvm.msix" },
+            OldPackage = oldPkg
+        });
+
+        Assert.False(result.Success);
+        Assert.Equal(PackageMigrationStage.CleanupOld, result.FailedStage);
+        Assert.True(result.NewPackageInstalled);
+        Assert.True(result.DataRestored);
+        Assert.False(result.OldPackageRemoved);
+        Assert.NotNull(result.BackupPath);
+        Assert.True(File.Exists(result.BackupPath));
+    }
+
+    [Fact]
+    public async Task SwapMigration_UninstallOldFails_AbortsBeforeInstallAndPreservesBackup()
+    {
+        var (service, portal, xbox, _) = BuildFixture("Microsoft.MicrosoftEdge");
+        xbox.UninstallSucceeds = false;
+
+        var oldPkg = new InstalledPackage
+        {
+            Name = "Microsoft.MicrosoftEdge",
+            FullName = "Microsoft.MicrosoftEdge_2.8.0.0_x64__8wekyb3d8bbwe",
+            PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+            Publisher = "CN=Microsoft Corporation",
+            Origin = 3
+        };
+        xbox.Installed.Add(oldPkg);
+
+        var result = await service.MigrateAsync(new PackageMigrationRequest
+        {
+            Item = new CatalogItem { Id = "scummvm", Name = "ScummVM", Version = "2.9.0", DownloadUrl = "https://example.com/scummvm.msix" },
+            OldPackage = oldPkg,
+            AllowSwap = true
+        });
+
+        Assert.False(result.Success);
+        Assert.Equal(PackageMigrationStage.UninstallOld, result.FailedStage);
+        Assert.False(result.OldPackageRemoved);
+        Assert.Equal(["backup", "uninstall"], portal.Operations);
+        Assert.NotNull(result.BackupPath);
+        Assert.True(File.Exists(result.BackupPath));
+    }
+
+    [Fact]
+    public async Task CoexistMigration_RecordsLocalIdentityAlias_WhenNewIdentityIsUnmatched()
+    {
+        var (service, _, xbox, local) = BuildFixture("Microsoft.MicrosoftEdge");
+
+        var oldPkg = new InstalledPackage
+        {
+            Name = "ScummVMLauncher",
+            FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
+            PackageFamilyName = "ScummVMLauncher_oldhash",
+            Publisher = "CN=OldDev",
+            Origin = 3
+        };
+        xbox.Installed.Add(oldPkg);
+        xbox.PackageAddedOnInstall = new InstalledPackage
+        {
+            Name = "Microsoft.MicrosoftEdge",
+            FullName = "Microsoft.MicrosoftEdge_2.9.0.0_x64__8wekyb3d8bbwe",
+            PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+            Publisher = "CN=Microsoft Corporation",
+            Origin = 3
+        };
+
+        var result = await service.MigrateAsync(new PackageMigrationRequest
+        {
+            Item = new CatalogItem { Id = "scummvm", Name = "ScummVM", Version = "2.9.0", DownloadUrl = "https://example.com/scummvm.msix" },
+            OldPackage = oldPkg
+        });
+
+        Assert.True(result.Success);
+        Assert.True(local.TryGetIdentityAlias("Microsoft.MicrosoftEdge_8wekyb3d8bbwe", null, out var recorded));
+        Assert.Equal("scummvm", recorded?.CatalogId);
+        Assert.True(recorded?.Current);
+    }
+
+    [Fact]
+    public async Task BrowseViewModel_SwapMigration_PromptsExplicitSwapAndRetriesWithAllowSwap()
+    {
+        var portal = new FakePortalAppFilesService();
+        var xbox = new FakeMigrationPackageService(portal.Operations);
+        var local = new LocalOverrideService(Path.Combine(_dir, "local-swap.json"));
+        using var overrides = new PackageOverrideService();
+        overrides.ParseAndMerge("""
+            {
+              "packageIdentityAliases": [
+                {
+                  "catalogId": "scummvm",
+                  "packageName": "Microsoft.MicrosoftEdge",
+                  "packageFamilyName": "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+                  "current": false
+                }
+              ]
+            }
+            """);
+
+        var item = new CatalogItem
+        {
+            Id = "scummvm",
+            Name = "ScummVM",
+            Version = "2.9.0",
+            DownloadUrl = "https://example.com/scummvm-swap.msix"
+        };
+        var checker = new VersionCheckerService(overrides, cache: null, localOverrideService: local);
+        checker.SetCatalog([item]);
+
+        var oldPkg = new InstalledPackage
+        {
+            Name = "Microsoft.MicrosoftEdge",
+            FullName = "Microsoft.MicrosoftEdge_2.8.0.0_x64__8wekyb3d8bbwe",
+            PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+            Publisher = "CN=Microsoft Corporation",
+            Version = "2.8.0.0",
+            Origin = 3
+        };
+        xbox.Installed.Add(oldPkg);
+        xbox.PackageAddedOnInstall = new InstalledPackage
+        {
+            Name = "Microsoft.MicrosoftEdge",
+            FullName = "Microsoft.MicrosoftEdge_2.9.0.0_x64__8wekyb3d8bbwe",
+            PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+            Publisher = "CN=Microsoft Corporation",
+            Version = "2.9.0.0",
+            Origin = 3
+        };
+
+        var http = new HttpClient(new StaticBytesHandler(BuildMsixBytes("Microsoft.MicrosoftEdge")));
+        var cache = new CacheService(Path.Combine(_dir, "cache-swap"));
+        var install = new PackageInstallService(cache, xbox, http, log: null, localOverride: local, versionChecker: checker);
+        var migration = new PackageMigrationService(install, xbox, portal, checker, local, _backupDir);
+
+        var auth = new ConnectedAuthStub();
+        using var vm = new BrowseViewModel(install, auth, xbox, new CatalogApiService(), overrides, checker, migration);
+        var initialConfirmCalls = 0;
+        var swapConfirmCalls = 0;
+        vm.ConfirmMigrationAsync = (_, _) =>
+        {
+            initialConfirmCalls++;
+            return Task.FromResult((Confirmed: true, CopyExistingData: true, AllowSwap: false));
+        };
+        vm.ConfirmSwapMigrationAsync = (_, _) =>
+        {
+            swapConfirmCalls++;
+            return Task.FromResult(true);
+        };
+
+        vm.SelectedItem = item;
+        vm.SelectedInstalledPackage = oldPkg;
+
+        await vm.InstallSelectedCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, initialConfirmCalls);
+        Assert.Equal(1, swapConfirmCalls);
+        Assert.True(vm.InstallComplete);
+        Assert.True(vm.InstallSuccess);
+        Assert.Equal(["backup", "uninstall", "install", "restore"], portal.Operations);
+    }
+
+    [Fact]
+    public async Task BrowseViewModel_SwapMigration_DeclinedCancelsCleanlyWithoutUninstall()
+    {
+        var portal = new FakePortalAppFilesService();
+        var xbox = new FakeMigrationPackageService(portal.Operations);
+        using var overrides = new PackageOverrideService();
+        overrides.ParseAndMerge("""
+            {
+              "packageIdentityAliases": [
+                {
+                  "catalogId": "scummvm",
+                  "packageName": "Microsoft.MicrosoftEdge",
+                  "packageFamilyName": "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+                  "current": false
+                }
+              ]
+            }
+            """);
+
+        var item = new CatalogItem
+        {
+            Id = "scummvm",
+            Name = "ScummVM",
+            Version = "2.9.0",
+            DownloadUrl = "https://example.com/scummvm-swap-cancel.msix"
+        };
+        var checker = new VersionCheckerService(overrides);
+        checker.SetCatalog([item]);
+
+        var oldPkg = new InstalledPackage
+        {
+            Name = "Microsoft.MicrosoftEdge",
+            FullName = "Microsoft.MicrosoftEdge_2.8.0.0_x64__8wekyb3d8bbwe",
+            PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+            Publisher = "CN=Microsoft Corporation",
+            Version = "2.8.0.0",
+            Origin = 3
+        };
+        xbox.Installed.Add(oldPkg);
+
+        var http = new HttpClient(new StaticBytesHandler(BuildMsixBytes("Microsoft.MicrosoftEdge")));
+        var cache = new CacheService(Path.Combine(_dir, "cache-swap-cancel"));
+        var install = new PackageInstallService(cache, xbox, http, log: null, localOverride: null, versionChecker: checker);
+        var migration = new PackageMigrationService(install, xbox, portal, checker, null, _backupDir);
+
+        var auth = new ConnectedAuthStub();
+        using var vm = new BrowseViewModel(install, auth, xbox, new CatalogApiService(), overrides, checker, migration);
+        vm.ConfirmMigrationAsync = (_, _) => Task.FromResult((true, true, false));
+        vm.ConfirmSwapMigrationAsync = (_, _) => Task.FromResult(false);
+
+        vm.SelectedItem = item;
+        vm.SelectedInstalledPackage = oldPkg;
+
+        await vm.InstallSelectedCommand.ExecuteAsync(null);
+
+        Assert.False(vm.IsInstalling);
+        Assert.False(vm.InstallComplete);
+        Assert.Empty(portal.Operations);
+        Assert.Empty(xbox.UninstalledFullNames);
+    }
+
+    private sealed class ConnectedAuthStub : IXboxAuthService
+    {
+        public bool IsConfigured => true;
+        public bool IsConnected => true;
+        public string? SmbPassword => null;
+        public string? Host => "192.168.0.1";
+#pragma warning disable CS0067
+        public event Action<bool>? ConnectionChanged;
+#pragma warning restore CS0067
+        public void Configure(string baseUrl, string username, string password) { }
+        public SshConnectionInfo GetSshCredentials() => new("localhost", 22, "user", "pass");
+        public Task<string?> FetchSmbPasswordAsync() => Task.FromResult<string?>(null);
+        public string? GetDevPortalUrl() => null;
+        public void MarkConnected() { }
+        public void Disconnect() { }
+        public Task<bool> EnsureConnectedAsync(CancellationToken ct = default) => Task.FromResult(true);
+        public Task<ConnectionTestResult> TestConnectionAsync(CancellationToken ct = default)
+            => Task.FromResult(new ConnectionTestResult(true, 200, null));
+        public void Dispose() { }
     }
 }
