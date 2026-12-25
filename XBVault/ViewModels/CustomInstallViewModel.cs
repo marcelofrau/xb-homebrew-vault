@@ -20,17 +20,17 @@ namespace XBVault.ViewModels;
 
 public record SelectableDep
 {
+    private string? _displayName;
     public string FilePath { get; init; } = "";
     public string BaseDirectory { get; init; } = "";
     public string FileName => Path.GetFileName(FilePath);
-    public string DisplayName { get; set; }
+    public string DisplayName
+    {
+        get => string.IsNullOrEmpty(_displayName) ? FileName : _displayName;
+        set => _displayName = value;
+    }
     public string RelativePath => MakeRelative(FilePath, BaseDirectory);
     public bool IsSelected { get; set; } = true;
-
-    public SelectableDep()
-    {
-        DisplayName = FileName;
-    }
 
     private static string MakeRelative(string fullPath, string basePath)
     {

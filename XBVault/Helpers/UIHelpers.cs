@@ -11,11 +11,23 @@ namespace XBVault.Helpers;
 /// </summary>
 public static class UIHelpers
 {
+    /// <summary>
+    /// Optional test seam: when set, replaces <see cref="Dispatcher.UIThread"/>
+    /// dispatching so headless unit tests without an active UI pump don't hang.
+    /// </summary>
+    internal static Action<Action>? DispatchOverride { get; set; }
+
     public static void RunOnUI(Action action)
         => RunOnUI(action, DispatcherPriority.Normal);
 
     public static void RunOnUI(Action action, DispatcherPriority priority)
     {
+        if (DispatchOverride is { } dispatch)
+        {
+            dispatch(action);
+            return;
+        }
+
         var d = Dispatcher.UIThread;
         if (d.CheckAccess())
             action();

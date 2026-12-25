@@ -131,6 +131,7 @@ public sealed class PackageMigrationService
             return new PackageMigrationResult
             {
                 Success = false,
+                RequiresSwapConfirmation = true,
                 Mode = mode,
                 FailedStage = PackageMigrationStage.Preparation,
                 Message = $"The new package uses the same identity as '{oldPkg.DisplayName ?? oldPkg.Name}'. Explicit swap confirmation is required before uninstalling the existing app."

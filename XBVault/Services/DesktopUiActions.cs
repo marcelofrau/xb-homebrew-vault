@@ -475,6 +475,27 @@ public sealed class DesktopUiActions
             await confirmWindow.ShowDialog(_main);
             return (confirmVm.Confirmed, CopyExistingData: true, AllowSwap: false);
         };
+        _s.Browse.ConfirmSwapMigrationAsync = async (item, oldPkg) =>
+        {
+            var oldName = oldPkg.DisplayName ?? oldPkg.Name;
+            var oldId = oldPkg.PackageFamilyName ?? oldPkg.Name;
+            var backupDir = _s.Migration.GetBackupDirectory(item.Id);
+            var confirmVm = new ConfirmViewModel(
+                "Confirm Same-Identity Swap",
+                $"\"{item.Name}\" uses the exact same package identity as \"{oldName}\" ({oldId}).\n\n" +
+                $"Because both cannot coexist on Xbox, XBVault must:\n" +
+                $"1. Back up LocalState to:\n{backupDir}\n" +
+                $"2. Uninstall \"{oldName}\"\n" +
+                $"3. Install \"{item.Name}\" and restore LocalState\n\n" +
+                $"Proceed with uninstalling \"{oldName}\" after backup?",
+                "Backup & swap", "Cancel",
+                "avares://XBVault/Assets/Views/InstalledView/installed-update-20.png",
+                "avares://XBVault/Assets/Views/InstalledView/installed-update-100.png",
+                isDestructive: true);
+            var confirmWindow = new ConfirmWindow { DataContext = confirmVm };
+            await confirmWindow.ShowDialog(_main);
+            return confirmVm.Confirmed;
+        };
     }
 
     private void WireToolsActions()

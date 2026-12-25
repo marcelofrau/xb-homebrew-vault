@@ -42,6 +42,7 @@ public partial class CatalogApiService
 
     private readonly HttpClient _http;
     private readonly IAppLogger _log;
+    private readonly string _cachePath;
 
     // Back-compat ctor for callers/tests
     public CatalogApiService()
@@ -50,11 +51,22 @@ public partial class CatalogApiService
     }
 
     public CatalogApiService(IAppLogger log)
+        : this(CreateDefaultHttpClient(), log, CachePath)
     {
+    }
+
+    internal CatalogApiService(HttpClient http, IAppLogger log, string? cachePath = null)
+    {
+        _http = http ?? throw new ArgumentNullException(nameof(http));
         _log = log ?? throw new ArgumentNullException(nameof(log));
+        _cachePath = string.IsNullOrWhiteSpace(cachePath) ? CachePath : cachePath;
+    }
+
+    private static HttpClient CreateDefaultHttpClient()
+    {
         var http = new HttpClient() { Timeout = Timeout.InfiniteTimeSpan };
         http.DefaultRequestHeaders.Add("User-Agent", $"XB Homebrew Vault/{BuildInfo.Version}");
-        _http = http;
+        return http;
     }
 
     /// <summary>
@@ -173,7 +185,7 @@ public partial class CatalogApiService
         }
     }
 
-    private static CatalogItem ConvertToCatalogItem(CatalogApiItem api)
+    internal static CatalogItem ConvertToCatalogItem(CatalogApiItem api)
     {
         // Find primary download URL (first non-dependency, or first available)
         var mainDownload = api.Downloads.FirstOrDefault();
@@ -227,18 +239,18 @@ public partial class CatalogApiService
 
 
 
-    private static void ClassifyDownloads(CatalogItem item)
+    internal static void ClassifyDownloads(CatalogItem item)
     {
         foreach (var download in item.Downloads)
         {
             download.DownloadType = ClassifyDownload(download);
         }
 
-        // If no main package identified, mark first as main
+        // If no main package identified, mark first non-dependency (or first download) as main
         if (item.Downloads.Count > 0 &&
             !item.Downloads.Any(d => d.DownloadType == DownloadType.MainPackage))
         {
-            var first = item.Downloads.First(d => d.DownloadType != DownloadType.Dependency);
+            var first = item.Downloads.FirstOrDefault(d => d.DownloadType != DownloadType.Dependency);
             if (first is not null)
                 first.DownloadType = DownloadType.MainPackage;
             else
@@ -246,7 +258,7 @@ public partial class CatalogApiService
         }
     }
 
-    private static DownloadType ClassifyDownload(DownloadAsset download)
+    internal static DownloadType ClassifyDownload(DownloadAsset download)
     {
         var url = download.Url.ToLowerInvariant();
         var label = (download.Label ?? string.Empty).ToLowerInvariant();
@@ -283,17 +295,17 @@ public partial class CatalogApiService
         return DownloadType.MainPackage;
     }
 
-    private static List<CatalogItem>? LoadFromCache(bool ignoreTtl = false)
+    private List<CatalogItem>? LoadFromCache(bool ignoreTtl = false)
     {
         try
         {
-            if (!File.Exists(CachePath))
+            if (!File.Exists(_cachePath))
             {
                 Logger.Debug("No cache file found");
                 return null;
             }
 
-            var json = File.ReadAllText(CachePath);
+            var json = File.ReadAllText(_cachePath);
             var cache = JsonSerializer.Deserialize<CatalogCache>(json);
 
             if (cache is null || cache.Data is null)
@@ -347,12 +359,13 @@ public partial class CatalogApiService
         }
     }
 
-    private static void SaveToCache(List<CatalogItem> items, string source)
+    private void SaveToCache(List<CatalogItem> items, string source)
     {
         try
         {
-            if (!Directory.Exists(CacheDir))
-                Directory.CreateDirectory(CacheDir);
+            var dir = Path.GetDirectoryName(_cachePath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
 
             // Convert back to API format for storage
             var apiItems = items.Select(item => new CatalogApiItem
@@ -394,8 +407,8 @@ public partial class CatalogApiService
 
             var json = JsonSerializer.Serialize(cache, _jsonOptions);
 
-            File.WriteAllText(CachePath, json);
-            Logger.Debug($"Cache saved: {items.Count} items to {CachePath}");
+            File.WriteAllText(_cachePath, json);
+            Logger.Debug($"Cache saved: {items.Count} items to {_cachePath}");
         }
         catch (Exception ex)
         {

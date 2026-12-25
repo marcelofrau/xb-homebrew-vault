@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **MSIX/Bundle full identity parsing** — `XboxResponseParser.ParseMsixIdentity` extracts `Name`, `Publisher`, and `Version` from `AppxManifest.xml` and `AppxMetadata/AppxBundleManifest.xml`
 - **Identity migration detection & PFN collision guard (Phase 2)** — `PackageIdentityComparer` detects when a newer catalog version changes package identity and blocks same-PFN collisions against another catalog app or a Store/System app (`InstallFailureStage.Conflict`) before deployment; `PackageInstallService` overlap detection now uses the real downloaded manifest identity instead of `item.AppId ?? item.Id`
 - **Guided LocalState migration orchestrator (Phase 3)** — `PackageMigrationService` (wired to `IPortalAppFilesService` / `PortalAppFilesService`) supports **Coexist** mode (`backup LocalState` → `install new` → `restore LocalState` → `uninstall old`) and explicit-confirmation **Swap** mode (`backup` → `uninstall old` → `install new` → `restore`), always retaining backups under `%APPDATA%/XBVault/backups/<catalogId>/` and preserving the old app + backup on partial restore failure
-- **Migration UI & `catalogId`-keyed state (Phase 4)** — ignore-update alerts (`IgnoredUpdateCatalogIds`) and `UpdateVersionCache` are now keyed by `catalogId` (surviving PFN/identity changes while staying backward-compatible); Installed and Detail views (desktop + mobile) display `LEGACY IDENTITY` badges, `"Update & migrate data"` action labels, and migration confirmation dialogs
+- **Migration UI & `catalogId`-keyed state (Phase 4)** — ignore-update alerts (`IgnoredUpdateCatalogIds`) and `UpdateVersionCache` are now keyed by `catalogId` (surviving PFN/identity changes while staying backward-compatible); Installed and Detail views (desktop + mobile) display `LEGACY IDENTITY` badges, `"Update & migrate data"` action labels, migration confirmation dialogs, and an explicit second-step confirmation dialog when a same-PFN **Swap** migration requires uninstalling the existing app after backup
 
 ### Fixed
 
@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Clean Install silent wipe guard** — `CustomInstallViewModel` refuses to silently uninstall an existing package matched via a legacy/different identity alias so `LocalState` is not discarded without migration
 - **Portal folder upload retry** — `PortalAppFilesService.UploadTreeAsync` retries transient upload failures immediately following `CreateFolderAsync`
 - **Headless `InstalledViewModel` cursor initialization** — `AppStartingCursor` is now lazily initialized so unit tests exercising `RefreshPackagesCommand` don't hit a static `TypeInitializationException`
+- **All-dependency catalog classification crash** — `CatalogApiService.ClassifyDownloads` now uses `FirstOrDefault` instead of `First` when promoting a fallback main package, avoiding an `InvalidOperationException` if every asset matches dependency patterns
+- **`SelectableDep.DisplayName` object-initializer ordering** — `DisplayName` now defaults lazily to `FileName` instead of capturing an empty string before `FilePath` is initialized
+- **Zero-warning Release build** — resolved `CA1001` in `SystemInfoWindow` (switched to `DispatcherTimer`), `CA2027` in `XrayAgentService` (cancelled delay CTS when read wins), and `CS0067` in test stubs
 
 ## [2.1.0] — 2026-12-24
 

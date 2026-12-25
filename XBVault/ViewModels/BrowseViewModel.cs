@@ -49,6 +49,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     public Action? OnCatalogLoaded { get; set; }
     public Func<InstalledPackage, Task<bool>>? ConfirmUninstallAsync { get; set; }
     public Func<CatalogItem, InstalledPackage, Task<(bool Confirmed, bool CopyExistingData, bool AllowSwap)>>? ConfirmMigrationAsync { get; set; }
+    public Func<CatalogItem, InstalledPackage, Task<bool>>? ConfirmSwapMigrationAsync { get; set; }
     public Func<InstalledPackage, Task>? ReinstallFromDetailAction { get; set; }
     public Func<InstalledPackage, Task<(CatalogItem? match, bool isOutdated)>>? ResolveInstalledCatalogItem { get; set; }
     public Func<Task<bool>>? ShowConnectAction { get; set; }
@@ -747,6 +748,29 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
                     },
                     progress,
                     _installCts?.Token ?? CancellationToken.None);
+
+                if (migration.RequiresSwapConfirmation && ConfirmSwapMigrationAsync is not null)
+                {
+                    var swapConfirmed = await ConfirmSwapMigrationAsync(SelectedItem!, oldPkgForMigration);
+                    if (!swapConfirmed)
+                    {
+                        IsInstalling = false;
+                        return;
+                    }
+
+                    Logger.Info($"User confirmed same-PFN swap migration for '{itemName}' — retrying with AllowSwap=true");
+                    migration = await _migrationService.MigrateAsync(
+                        new PackageMigrationRequest
+                        {
+                            Item = SelectedItem!,
+                            OldPackage = oldPkgForMigration,
+                            DownloadUrl = downloadUrl,
+                            CopyExistingData = copyData,
+                            AllowSwap = true
+                        },
+                        progress,
+                        _installCts?.Token ?? CancellationToken.None);
+                }
 
                 result = migration.Success
                     ? InstallResult.Ok()

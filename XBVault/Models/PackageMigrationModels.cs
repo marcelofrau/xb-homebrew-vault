@@ -54,6 +54,7 @@ public sealed class PackageMigrationResult
     public bool NewPackageInstalled { get; init; }
     public bool OldPackageRemoved { get; init; }
     public bool DataRestored { get; init; }
+    public bool RequiresSwapConfirmation { get; init; }
     public PackageMigrationMode Mode { get; init; }
     public PackageMigrationStage FailedStage { get; init; }
     public string? BackupPath { get; init; }

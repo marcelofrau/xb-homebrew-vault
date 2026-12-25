@@ -607,6 +607,19 @@ public sealed class MobileUiActions
             return (ok, CopyExistingData: true, AllowSwap: false);
         };
 
+        _s.Browse.ConfirmSwapMigrationAsync = async (item, oldPkg) =>
+        {
+            var oldName = oldPkg.DisplayName ?? oldPkg.Name;
+            var oldId = oldPkg.PackageFamilyName ?? oldPkg.Name;
+            var backupDir = _s.Migration.GetBackupDirectory(item.Id);
+            return await ShowConfirmDialogAsync(
+                "Confirm Same-Identity Swap",
+                $"\"{item.Name}\" uses the same package identity as \"{oldName}\" ({oldId}).\n\n" +
+                $"XBVault will back up LocalState to {backupDir}, uninstall \"{oldName}\", install \"{item.Name}\", and restore your data. Proceed?",
+                "Backup & swap", "Cancel",
+                "avares://XBVault/Assets/Views/InstalledView/installed-update-100.png", null);
+        };
+
         _s.Browse.ShowConnectAction = ShowConnectDialogAsync;
 
         _s.Installed.ShowCustomInstallAction = () => ShowMobileCustomInstall().FireAndForget("App.ShowMobileCustomInstall");

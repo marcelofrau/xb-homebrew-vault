@@ -43,14 +43,24 @@ public partial class LogsViewModel : ObservableObject
     public string FilterMatchText =>
         string.IsNullOrEmpty(FilterText) ? "" : $"{FilterMatchCount} matches";
 
-    public ObservableCollection<LogEntry> Logs { get; } = Logger.Entries;
+    private readonly bool _persistSettings;
+
+    public ObservableCollection<LogEntry> Logs { get; }
     public ObservableCollection<FilteredLogEntry> FilteredLogs { get; } = new();
 
     public LogsViewModel()
+        : this(Logger.Entries, SettingsService.Current.LogFontSize, persistSettings: true)
     {
-        LogFontSize = ClampLogFontSize(SettingsService.Current.LogFontSize);
         Logger.Debug("LogsViewModel initialized (binding to Logger.Entries)");
+    }
+
+    internal LogsViewModel(ObservableCollection<LogEntry> entries, double initialFontSize = DefaultLogFontSize, bool persistSettings = false)
+    {
+        Logs = entries;
+        _persistSettings = persistSettings;
+        LogFontSize = ClampLogFontSize(initialFontSize);
         Logs.CollectionChanged += (_, _) => RebuildFilteredEntries();
+        RebuildFilteredEntries();
     }
 
     partial void OnLogFontSizeChanged(double value)
@@ -62,8 +72,11 @@ public partial class LogsViewModel : ObservableObject
             return;
         }
 
-        SettingsService.Current.LogFontSize = clamped;
-        SettingsService.Save();
+        if (_persistSettings)
+        {
+            SettingsService.Current.LogFontSize = clamped;
+            SettingsService.Save();
+        }
     }
 
     partial void OnFilterTextChanged(string value) => RebuildFilteredEntries();
@@ -186,7 +199,7 @@ public partial class LogsViewModel : ObservableObject
 
     private bool CanDecreaseLogFontSize() => LogFontSize > MinLogFontSize;
 
-    private static double ClampLogFontSize(double value)
+    internal static double ClampLogFontSize(double value)
     {
         if (double.IsNaN(value) || value <= 0)
             return DefaultLogFontSize;

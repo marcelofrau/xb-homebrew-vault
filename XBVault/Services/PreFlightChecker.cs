@@ -30,25 +30,27 @@ public static class PreFlightChecker
     private static readonly string CacheDir = Path.Combine(LocalAppDataDir, "cache");
     private static readonly string LogDir = Path.Combine(AppDataDir, "logs");
 
-    public static PreFlightReport Run()
+    public static PreFlightReport Run() => Run(SettingsPath, CacheDir, LogDir);
+
+    internal static PreFlightReport Run(string settingsPath, string cacheDir, string logDir)
     {
         var report = new PreFlightReport();
 
-        CheckSettings(report);
-        CheckCache(report);
-        CheckLogDir(report);
+        CheckSettings(report, settingsPath);
+        CheckCache(report, cacheDir);
+        CheckLogDir(report, logDir);
 
         return report;
     }
 
-    private static void CheckSettings(PreFlightReport report)
+    private static void CheckSettings(PreFlightReport report, string settingsPath)
     {
-        if (!File.Exists(SettingsPath))
+        if (!File.Exists(settingsPath))
             return;
 
         try
         {
-            var json = File.ReadAllText(SettingsPath);
+            var json = File.ReadAllText(settingsPath);
             JsonSerializer.Deserialize<AppSettings>(json);
         }
         catch (Exception ex)
@@ -56,29 +58,29 @@ public static class PreFlightChecker
             report.Warnings.Add($"Settings corrupted: {ex.Message}. Resetting to defaults.");
             report.SettingsReset = true;
 
-            var backupPath = SettingsPath + ".corrupted";
+            var backupPath = settingsPath + ".corrupted";
             try
             {
                 if (File.Exists(backupPath))
                     File.Delete(backupPath);
-                File.Move(SettingsPath, backupPath);
+                File.Move(settingsPath, backupPath);
                 report.Warnings.Add($"Backup of corrupted settings saved to: {backupPath}");
             }
             catch
             {
-                try { File.Delete(SettingsPath); }
+                try { File.Delete(settingsPath); }
                 catch { /* best-effort cleanup */ }
             }
         }
     }
 
-    private static void CheckCache(PreFlightReport report)
+    private static void CheckCache(PreFlightReport report, string cacheDir)
     {
-        if (!Directory.Exists(CacheDir))
+        if (!Directory.Exists(cacheDir))
             return;
 
         // Check catalog cache JSON integrity
-        var catalogCache = Path.Combine(CacheDir, "catalog-api.json");
+        var catalogCache = Path.Combine(cacheDir, "catalog-api.json");
         if (File.Exists(catalogCache))
         {
             try
@@ -88,28 +90,28 @@ public static class PreFlightChecker
                 if (cache?.Data is null)
                 {
                     report.Warnings.Add("Catalog cache corrupted (null data). Clearing.");
-                    ClearCache(report);
+                    ClearCache(report, cacheDir);
                     return;
                 }
                 if (cache.Data.SchemaVersion != CatalogApiService.ExpectedSchemaVersion)
                 {
                     report.Warnings.Add(
                         $"Catalog cache schema v{cache.Data.SchemaVersion} differs from expected v{CatalogApiService.ExpectedSchemaVersion}. Clearing.");
-                    ClearCache(report);
+                    ClearCache(report, cacheDir);
                     return;
                 }
             }
             catch
             {
                 report.Warnings.Add("Catalog cache unreadable. Clearing.");
-                ClearCache(report);
+                ClearCache(report, cacheDir);
             }
         }
 
         // Spot-check a random cached file
         try
         {
-            var dirs = Directory.GetDirectories(CacheDir);
+            var dirs = Directory.GetDirectories(cacheDir);
             foreach (var dir in dirs)
             {
                 try
@@ -119,7 +121,7 @@ public static class PreFlightChecker
                 catch
                 {
                     report.Warnings.Add($"Cache subdirectory inaccessible: {dir}. Will clear cache.");
-                    ClearCache(report);
+                    ClearCache(report, cacheDir);
                     return;
                 }
             }
@@ -127,18 +129,18 @@ public static class PreFlightChecker
         catch
         {
             report.Warnings.Add("Cache directory inaccessible. Will clear cache.");
-            ClearCache(report);
+            ClearCache(report, cacheDir);
         }
     }
 
-    private static void ClearCache(PreFlightReport report)
+    private static void ClearCache(PreFlightReport report, string cacheDir)
     {
         try
         {
-            if (Directory.Exists(CacheDir))
+            if (Directory.Exists(cacheDir))
             {
-                Directory.Delete(CacheDir, true);
-                Directory.CreateDirectory(CacheDir);
+                Directory.Delete(cacheDir, true);
+                Directory.CreateDirectory(cacheDir);
                 report.CacheCleared = true;
             }
         }
@@ -148,14 +150,14 @@ public static class PreFlightChecker
         }
     }
 
-    private static void CheckLogDir(PreFlightReport report)
+    private static void CheckLogDir(PreFlightReport report, string logDir)
     {
         try
         {
-            if (!Directory.Exists(LogDir))
-                Directory.CreateDirectory(LogDir);
+            if (!Directory.Exists(logDir))
+                Directory.CreateDirectory(logDir);
 
-            var testFile = Path.Combine(LogDir, ".write-test");
+            var testFile = Path.Combine(logDir, ".write-test");
             File.WriteAllText(testFile, "");
             File.Delete(testFile);
         }

@@ -12,13 +12,13 @@ namespace XBVault.Views;
 
 public partial class SystemInfoWindow : Window
 {
-    private System.Threading.Timer? _copyTipTimer;
+    private DispatcherTimer? _copyTipTimer;
 
     public SystemInfoWindow()
     {
         InitializeComponent();
         Opened += OnOpened;
-        Closed += (_, _) => _copyTipTimer?.Dispose();
+        Closed += (_, _) => _copyTipTimer?.Stop();
     }
 
     private void OnOpened(object? sender, EventArgs e)
@@ -70,10 +70,13 @@ public partial class SystemInfoWindow : Window
         if (CopiedTip is null)
             return;
         CopiedTip.IsVisible = true;
-        _copyTipTimer?.Dispose();
-        _copyTipTimer = new System.Threading.Timer(_ =>
+        _copyTipTimer?.Stop();
+        _copyTipTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
+        _copyTipTimer.Tick += (_, _) =>
         {
-            _ = Dispatcher.UIThread.InvokeAsync(() => CopiedTip.IsVisible = false);
-        }, null, 1500, System.Threading.Timeout.Infinite);
+            _copyTipTimer?.Stop();
+            CopiedTip.IsVisible = false;
+        };
+        _copyTipTimer.Start();
     }
 }

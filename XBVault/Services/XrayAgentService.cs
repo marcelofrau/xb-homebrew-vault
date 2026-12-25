@@ -258,9 +258,14 @@ public class XrayAgentService : IDisposable
 
     private static async Task<string?> ReadLineWithTimeoutAsync(StreamReader reader, int timeoutMs)
     {
+        using var delayCts = new CancellationTokenSource();
         var readTask = reader.ReadLineAsync();
-        if (await Task.WhenAny(readTask, Task.Delay(timeoutMs)) == readTask)
-            return readTask.Result;
+        var delayTask = Task.Delay(timeoutMs, delayCts.Token);
+        if (await Task.WhenAny(readTask, delayTask) == readTask)
+        {
+            delayCts.Cancel();
+            return await readTask;
+        }
         return null;
     }
 
