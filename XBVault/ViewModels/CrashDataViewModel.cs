@@ -40,16 +40,16 @@ public partial class CrashDataViewModel : ObservableObject
     public ObservableCollection<CrashDumpInfo> CrashDumps { get; } = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCrashDumpSelected))]
     private CrashDumpInfo? _selectedCrashDump;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsCrashDumpSelected))]
     [NotifyPropertyChangedFor(nameof(Cursor))]
     private bool _isRefreshing;
 
-    public Cursor? Cursor => (IsLoading || IsRefreshing) ? AppStartingCursor : null;
+    public Cursor? Cursor => (IsLoading || IsRefreshing) ? (_appStartingCursor ??= new(StandardCursorType.AppStarting)) : null;
 
-    private static readonly Cursor AppStartingCursor = new(StandardCursorType.AppStarting);
+    private static Cursor? _appStartingCursor;
 
     public bool IsCrashDumpSelected => SelectedCrashDump is not null;
     public bool HasCrashDumps => CrashDumps.Count > 0;

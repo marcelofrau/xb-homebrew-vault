@@ -31,9 +31,9 @@ public partial class ProcessesViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(Cursor))]
     private bool _isPolling;
 
-    public Cursor? Cursor => (IsLoading || IsPolling) ? AppStartingCursor : null;
+    public Cursor? Cursor => (IsLoading || IsPolling) ? (_appStartingCursor ??= new(StandardCursorType.AppStarting)) : null;
 
-    private static readonly Cursor AppStartingCursor = new(StandardCursorType.AppStarting);
+    private static Cursor? _appStartingCursor;
 
     [ObservableProperty]
     private string? _lastUpdated;

@@ -145,10 +145,15 @@ public partial class MainViewModel : ObservableObject
         }
 
         IsConnecting = true;
-
-        var result = await ShowConnectAction();
-
-        IsConnecting = false;
+        bool result;
+        try
+        {
+            result = await ShowConnectAction();
+        }
+        finally
+        {
+            IsConnecting = false;
+        }
 
         if (result)
         {

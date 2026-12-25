@@ -108,9 +108,9 @@ public partial class ScreenshotViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(Cursor))]
     private bool _isLiveCapturing;
 
-    public Cursor? Cursor => (IsCapturing || IsLiveCapturing) ? AppStartingCursor : null;
+    public Cursor? Cursor => (IsCapturing || IsLiveCapturing) ? (_appStartingCursor ??= new(StandardCursorType.AppStarting)) : null;
 
-    private static readonly Cursor AppStartingCursor = new(StandardCursorType.AppStarting);
+    private static Cursor? _appStartingCursor;
 
     public string LiveButtonText => IsLiveCapturing ? "Stop Live" : "Start Live";
 

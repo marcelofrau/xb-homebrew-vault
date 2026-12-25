@@ -93,9 +93,9 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
 
     public bool IsActive => !IsRunning && !IsSuccess && !IsFailed && !IsCancelled;
 
-    public Cursor? Cursor => IsRunning ? WaitCursor : null;
+    public Cursor? Cursor => IsRunning ? (_waitCursor ??= new(StandardCursorType.Wait)) : null;
 
-    private static readonly Cursor WaitCursor = new(StandardCursorType.Wait);
+    private static Cursor? _waitCursor;
 
     public event Action<bool>? Completed;
     public Action? CloseAction { get; set; }
@@ -275,17 +275,7 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
             {
                 AddLine("");
                 var detail = result.ErrorDetail ?? "Unknown error";
-                var dialup = detail switch
-                {
-                    string s when s.Contains("timed out", StringComparison.OrdinalIgnoreCase) => "NO ANSWER",
-                    string s when s.Contains("refused", StringComparison.OrdinalIgnoreCase) => "BUSY SIGNAL",
-                    string s when s.Contains("unreachable", StringComparison.OrdinalIgnoreCase) => "NUMBER DISCONNECTED",
-                    string s when s.Contains("DNS", StringComparison.OrdinalIgnoreCase) || s.Contains("resolve", StringComparison.OrdinalIgnoreCase) => "INVALID NUMBER",
-                    string s when s.Contains("401", StringComparison.OrdinalIgnoreCase) => "PASSWORD REJECTED",
-                    string s when s.Contains("403", StringComparison.OrdinalIgnoreCase) => "ACCESS DENIED",
-                    string s when s.Contains("404", StringComparison.OrdinalIgnoreCase) => "NOT FOUND",
-                    _ => "NO CARRIER"
-                };
+                var dialup = MapDialupError(detail);
                 AddLine(dialup + " — " + detail);
                 IsFailed = true;
             }
@@ -302,4 +292,16 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
             Completed?.Invoke(IsSuccess);
         }
     }
+
+    internal static string MapDialupError(string detail) => detail switch
+    {
+        string s when s.Contains("timed out", StringComparison.OrdinalIgnoreCase) => "NO ANSWER",
+        string s when s.Contains("refused", StringComparison.OrdinalIgnoreCase) => "BUSY SIGNAL",
+        string s when s.Contains("unreachable", StringComparison.OrdinalIgnoreCase) => "NUMBER DISCONNECTED",
+        string s when s.Contains("DNS", StringComparison.OrdinalIgnoreCase) || s.Contains("resolve", StringComparison.OrdinalIgnoreCase) => "INVALID NUMBER",
+        string s when s.Contains("401", StringComparison.OrdinalIgnoreCase) => "PASSWORD REJECTED",
+        string s when s.Contains("403", StringComparison.OrdinalIgnoreCase) => "ACCESS DENIED",
+        string s when s.Contains("404", StringComparison.OrdinalIgnoreCase) => "NOT FOUND",
+        _ => "NO CARRIER"
+    };
 }

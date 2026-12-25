@@ -240,9 +240,9 @@ public partial class SettingsViewModel : ObservableObject
         Logger.Info($"UI scale set to {value}%");
     }
 
-    public Cursor? Cursor => IsTestingConnection ? AppStartingCursor : null;
+    public Cursor? Cursor => IsTestingConnection ? (_appStartingCursor ??= new(StandardCursorType.AppStarting)) : null;
 
-    private static readonly Cursor AppStartingCursor = new(StandardCursorType.AppStarting);
+    private static Cursor? _appStartingCursor;
 
     public List<string> LogLevels { get; } = ["Trace", "Debug", "Info", "Warn", "Error", "Fatal"];
 
@@ -511,12 +511,18 @@ public partial class SettingsViewModel : ObservableObject
             Logger.Warn("ShowConnectDialogAsync not set — falling back to simple test");
             IsTestingConnection = true;
             ConnectionStatus = "Testing...";
-            var baseUrl = $"{(UseHttps ? "https" : "http")}://{Address}:{Port}";
-            _authService.Configure(baseUrl, Username, Password);
-            var result = await _authService.TestConnectionAsync();
-            IsConnected = result.Success;
-            ConnectionStatus = result.Success ? "Connected" : "Connection failed";
-            IsTestingConnection = false;
+            try
+            {
+                var baseUrl = $"{(UseHttps ? "https" : "http")}://{Address}:{Port}";
+                _authService.Configure(baseUrl, Username, Password);
+                var result = await _authService.TestConnectionAsync();
+                IsConnected = result.Success;
+                ConnectionStatus = result.Success ? "Connected" : "Connection failed";
+            }
+            finally
+            {
+                IsTestingConnection = false;
+            }
             return;
         }
 

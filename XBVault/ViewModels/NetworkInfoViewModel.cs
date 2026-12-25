@@ -24,9 +24,9 @@ public partial class NetworkInfoViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(Cursor))]
     private bool _isLoading;
 
-    public Cursor? Cursor => IsLoading ? AppStartingCursor : null;
+    public Cursor? Cursor => IsLoading ? (_appStartingCursor ??= new(StandardCursorType.AppStarting)) : null;
 
-    private static readonly Cursor AppStartingCursor = new(StandardCursorType.AppStarting);
+    private static Cursor? _appStartingCursor;
 
     [ObservableProperty]
     private string? _statusMessage;

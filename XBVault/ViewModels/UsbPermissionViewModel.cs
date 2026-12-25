@@ -66,9 +66,9 @@ public partial class UsbPermissionViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(Cursor))]
     private bool _isApplying;
 
-    public Cursor? Cursor => IsApplying ? WaitCursor : null;
+    public Cursor? Cursor => IsApplying ? (_waitCursor ??= new(StandardCursorType.Wait)) : null;
 
-    private static readonly Cursor WaitCursor = new(StandardCursorType.Wait);
+    private static Cursor? _waitCursor;
 
     [ObservableProperty]
     private string? _applyProgressText;
@@ -368,7 +368,7 @@ public partial class UsbPermissionViewModel : ObservableObject
         }
     }
 
-    private static (bool Ok, string? Message) ParseIcaclsOutput(
+    internal static (bool Ok, string? Message) ParseIcaclsOutput(
         string output, string driveRoot, List<string> items)
     {
         var errors = new List<string>();
@@ -389,7 +389,7 @@ public partial class UsbPermissionViewModel : ObservableObject
         return (errors.Count == 0, errors.Count == 0 ? null : string.Join("\n", errors.Take(10)));
     }
 
-    private static string? ExtractBlock(string output, string marker)
+    internal static string? ExtractBlock(string output, string marker)
     {
         var start = output.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
         if (start < 0) return null;
@@ -399,17 +399,17 @@ public partial class UsbPermissionViewModel : ObservableObject
         return output[start..end];
     }
 
-    private static bool BlockFailed(string block)
+    internal static bool BlockFailed(string block)
     {
         // icacls prints "Successfully processed N files; Failed processing M files"
         var failIdx = block.IndexOf("Failed processing", StringComparison.OrdinalIgnoreCase);
         if (failIdx < 0) return false;
-        var rest = block[(failIdx + "Failed processing".Length)..];
+        var rest = block[(failIdx + "Failed processing".Length)..].TrimStart();
         var num = new string(rest.TakeWhile(char.IsDigit).ToArray());
         return int.TryParse(num, out var count) && count > 0;
     }
 
-    private static string? BlockReason(string block)
+    internal static string? BlockReason(string block)
     {
         return block.Contains("denied", StringComparison.OrdinalIgnoreCase) ? "Access is denied" : null;
     }

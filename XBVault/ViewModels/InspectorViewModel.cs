@@ -29,13 +29,27 @@ public partial class InspectorViewModel : ObservableObject
 
     private readonly IXboxAuthService _authService;
     private readonly XrayAgentService _agentService;
+    private readonly bool _persistSettings;
+    private bool _initializing;
 
     public InspectorViewModel(IXboxAuthService authService, XrayAgentService? agentService = null)
+        : this(authService, agentService, SettingsService.Current.ConsoleFontSize, persistSettings: true)
+    {
+    }
+
+    internal InspectorViewModel(
+        IXboxAuthService authService,
+        XrayAgentService? agentService,
+        double initialFontSize,
+        bool persistSettings)
     {
         _authService = authService;
         _agentService = agentService ?? new XrayAgentService();
+        _persistSettings = persistSettings;
         _authService.ConnectionChanged += OnConnectionChanged;
-        ConsoleFontSize = ClampConsoleFontSize(SettingsService.Current.ConsoleFontSize);
+        _initializing = true;
+        ConsoleFontSize = ClampConsoleFontSize(initialFontSize);
+        _initializing = false;
         IsConnected = _authService.IsConnected;
         SubscribeAgentEvents();
     }
@@ -230,8 +244,11 @@ public partial class InspectorViewModel : ObservableObject
             ConsoleFontSize = clamped;
             return;
         }
-        SettingsService.Current.ConsoleFontSize = clamped;
-        SettingsService.Save();
+        if (!_initializing && _persistSettings)
+        {
+            SettingsService.Current.ConsoleFontSize = clamped;
+            SettingsService.Save();
+        }
     }
 
     [ObservableProperty]
@@ -536,7 +553,7 @@ public partial class InspectorViewModel : ObservableObject
 
     private bool CanDecreaseConsoleFontSize() => ConsoleFontSize > MinConsoleFontSize;
 
-    private static double ClampConsoleFontSize(double value)
+    internal static double ClampConsoleFontSize(double value)
     {
         if (double.IsNaN(value) || value <= 0)
             return DefaultConsoleFontSize;

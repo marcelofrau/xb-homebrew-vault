@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All-dependency catalog classification crash** — `CatalogApiService.ClassifyDownloads` now uses `FirstOrDefault` instead of `First` when promoting a fallback main package, avoiding an `InvalidOperationException` if every asset matches dependency patterns
 - **`SelectableDep.DisplayName` object-initializer ordering** — `DisplayName` now defaults lazily to `FileName` instead of capturing an empty string before `FilePath` is initialized
 - **Zero-warning Release build** — resolved `CA1001` in `SystemInfoWindow` (switched to `DispatcherTimer`), `CA2027` in `XrayAgentService` (cancelled delay CTS when read wins), and `CS0067` in test stubs
+- **USB `icacls` failure detection** — `UsbPermissionViewModel.BlockFailed` now trims leading whitespace after `"Failed processing"` so non-zero failure counts are detected instead of silently returning `false`
+- **Crash Data selection & busy-state recovery** — moved `[NotifyPropertyChangedFor(nameof(IsCrashDumpSelected))]` onto `SelectedCrashDump` in `CrashDataViewModel`; added `try`/`finally` guards around `IsConnecting` (`MainViewModel.ConnectAsync`) and `IsTestingConnection` (`SettingsViewModel.TestConnectionAsync`); prevented `InspectorViewModel` constructor from writing `settings.json` on instantiation; lazily initialized `Cursor` instances across remaining ViewModels for headless safety
 
 ## [2.1.0] — 2026-12-24
 
