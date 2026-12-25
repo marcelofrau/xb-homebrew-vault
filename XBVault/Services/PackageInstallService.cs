@@ -411,8 +411,11 @@ public class PackageInstallService
             }
 
             // Phase 6: Record a local override for newly installed packages whose
-            // real identity does not match the catalog entry by any heuristic.
-            // This stops the installed↔catalog matcher from guessing on the next scan.
+            // real identity does not match the catalog entry by any heuristic,
+            // and record a local version override when the official package manifest
+            // reports a lower version than the catalog entry (e.g. dev forgot to bump
+            // AppxManifest Version for a new release).
+            RecordVersionOverrideIfNeeded(item, manifestIdentity?.Version);
             await RecordLocalOverrideForNewPackagesAsync(item, preInstall);
         }
         else
@@ -423,6 +426,21 @@ public class PackageInstallService
             ? InstallResult.Ok()
             : InstallResult.Fail(InstallFailureStage.Install,
                 "Xbox rejected the install. The package may be incompatible, corrupted during transfer, or the console rejected it. Check the logs for details.");
+    }
+
+    private void RecordVersionOverrideIfNeeded(CatalogItem item, string? installedManifestVersion)
+    {
+        if (_localOverride is null ||
+            string.IsNullOrWhiteSpace(item.Id) ||
+            string.IsNullOrWhiteSpace(item.Version) ||
+            string.IsNullOrWhiteSpace(installedManifestVersion))
+            return;
+
+        if (!VersionComparison.IsNewer(item.Version, installedManifestVersion))
+            return;
+
+        _log.Info($"Local version override: recording '{item.Id}' catalog v{item.Version} → package v{installedManifestVersion} (manifest version is lower than catalog)");
+        _localOverride.AddOrUpdateVersionOverride(item.Id, item.Version, installedManifestVersion);
     }
 
     private async Task RecordLocalOverrideForNewPackagesAsync(

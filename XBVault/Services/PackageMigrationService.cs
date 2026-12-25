@@ -228,8 +228,10 @@ public sealed class PackageMigrationService
         var newPkg = FindNewInstalledPackage(postInstall, preInstall, oldPkg, artifact.ManifestIdentity, mode);
         var newFullName = newPkg?.FullName;
 
-        // Record local identity alias if needed so future scans resolve the new identity immediately
+        // Record local identity alias + version override if needed so future scans
+        // resolve the new identity and manifest version immediately without false updates.
         RecordNewIdentityAliasIfNeeded(item, newPkg);
+        RecordVersionOverrideIfNeeded(item, newPkg?.Version ?? artifact.ManifestIdentity?.Version);
 
         // Step 6: Restore LocalState into the new package (if requested and backup has files)
         var dataRestored = false;
@@ -463,6 +465,21 @@ public sealed class PackageMigrationService
             PackageFamilyName = string.IsNullOrWhiteSpace(newPkg.PackageFamilyName) ? null : newPkg.PackageFamilyName,
             Current = true
         });
+    }
+
+    private void RecordVersionOverrideIfNeeded(CatalogItem item, string? installedVersion)
+    {
+        if (_localOverride is null ||
+            string.IsNullOrWhiteSpace(item.Id) ||
+            string.IsNullOrWhiteSpace(item.Version) ||
+            string.IsNullOrWhiteSpace(installedVersion))
+            return;
+
+        if (!VersionComparison.IsNewer(item.Version, installedVersion))
+            return;
+
+        _log.Info($"Migration version override: recording '{item.Id}' catalog v{item.Version} → package v{installedVersion}");
+        _localOverride.AddOrUpdateVersionOverride(item.Id, item.Version, installedVersion);
     }
 
     private static string SanitizePathSegment(string value)

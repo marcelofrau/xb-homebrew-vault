@@ -28,6 +28,7 @@ public sealed class LocalOverrideService : IDisposable
     private readonly Dictionary<string, string> _byName = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, PackageIdentityAlias> _aliasByPfn = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, PackageIdentityAlias> _aliasByName = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<(string CatalogId, string CatalogVersion), string> _versionOverrides = new();
     private readonly HashSet<string> _ambiguousAliasPfns = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _ambiguousAliasNames = new(StringComparer.OrdinalIgnoreCase);
     private string _path;
@@ -58,6 +59,11 @@ public sealed class LocalOverrideService : IDisposable
             lock (_gate)
                 return _aliasByPfn.Values.Concat(_aliasByName.Values).Distinct().Count();
         }
+    }
+
+    public int VersionOverrideCount
+    {
+        get { lock (_gate) return _versionOverrides.Count; }
     }
 
     public IReadOnlyList<LocalOverrideEntry> Entries
@@ -120,7 +126,20 @@ public sealed class LocalOverrideService : IDisposable
                         RegisterAliasKey(_aliasByName, _ambiguousAliasNames, normalized.PackageName, normalized, "packageName");
                 }
 
-                Logger.Debug($"LocalOverrideService: loaded {_byName.Count} override(s) and {AliasCountLocked()} alias(es) from {_path}");
+                foreach (var vo in doc?.VersionOverrides ?? [])
+                {
+                    var catalogId = vo.CatalogId?.Trim();
+                    var catalogVersion = vo.CatalogVersion?.Trim();
+                    var packageVersion = vo.PackageVersion?.Trim();
+                    if (string.IsNullOrWhiteSpace(catalogId) ||
+                        string.IsNullOrWhiteSpace(catalogVersion) ||
+                        string.IsNullOrWhiteSpace(packageVersion))
+                        continue;
+
+                    _versionOverrides[(catalogId.ToLowerInvariant(), catalogVersion.ToLowerInvariant())] = packageVersion;
+                }
+
+                Logger.Debug($"LocalOverrideService: loaded {_byName.Count} override(s), {AliasCountLocked()} alias(es) and {_versionOverrides.Count} version override(s) from {_path}");
             }
             catch (Exception ex)
             {
@@ -147,16 +166,23 @@ public sealed class LocalOverrideService : IDisposable
                     .ThenBy(a => a.PackageFamilyName ?? a.PackageName ?? string.Empty, StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
+                var versionOverrides = _versionOverrides
+                    .Select(kv => new LocalVersionOverrideEntry(kv.Key.CatalogId, kv.Key.CatalogVersion, kv.Value))
+                    .OrderBy(v => v.CatalogId, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(v => v.CatalogVersion, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
                 var file = new LocalOverrideFile
                 {
                     Overrides = _byName
                         .Select(kv => new LocalOverrideEntry(kv.Key, kv.Value))
                         .OrderBy(e => e.PackageName, StringComparer.OrdinalIgnoreCase)
                         .ToList(),
-                    PackageIdentityAliases = aliases.Count > 0 ? aliases : null
+                    PackageIdentityAliases = aliases.Count > 0 ? aliases : null,
+                    VersionOverrides = versionOverrides.Count > 0 ? versionOverrides : null
                 };
                 File.WriteAllText(_path, JsonSerializer.Serialize(file, _jsonOptions));
-                Logger.Debug($"LocalOverrideService: saved {_byName.Count} override(s) and {aliases.Count} alias(es) to {_path}");
+                Logger.Debug($"LocalOverrideService: saved {_byName.Count} override(s), {aliases.Count} alias(es) and {versionOverrides.Count} version override(s) to {_path}");
             }
             catch (Exception ex)
             {
@@ -208,6 +234,38 @@ public sealed class LocalOverrideService : IDisposable
             alias = null;
             return false;
         }
+    }
+
+    public bool TryGetPackageVersion(string? catalogId, string? catalogVersion, out string? packageVersion)
+    {
+        if (string.IsNullOrWhiteSpace(catalogId) || string.IsNullOrWhiteSpace(catalogVersion))
+        {
+            packageVersion = null;
+            return false;
+        }
+
+        lock (_gate)
+            return _versionOverrides.TryGetValue(
+                (catalogId.Trim().ToLowerInvariant(), catalogVersion.Trim().ToLowerInvariant()),
+                out packageVersion);
+    }
+
+    public void AddOrUpdateVersionOverride(string catalogId, string catalogVersion, string packageVersion)
+    {
+        if (string.IsNullOrWhiteSpace(catalogId) ||
+            string.IsNullOrWhiteSpace(catalogVersion) ||
+            string.IsNullOrWhiteSpace(packageVersion))
+            return;
+
+        var id = catalogId.Trim();
+        var catVer = catalogVersion.Trim();
+        var pkgVer = packageVersion.Trim();
+
+        lock (_gate)
+            _versionOverrides[(id.ToLowerInvariant(), catVer.ToLowerInvariant())] = pkgVer;
+
+        Logger.Info($"LocalOverrideService: saved version override {id} (catalog v{catVer} → package v{pkgVer})");
+        Save();
     }
 
     public void AddOrUpdate(string name, string catalogId)
@@ -306,6 +364,7 @@ public sealed class LocalOverrideService : IDisposable
         _byName.Clear();
         _aliasByPfn.Clear();
         _aliasByName.Clear();
+        _versionOverrides.Clear();
         _ambiguousAliasPfns.Clear();
         _ambiguousAliasNames.Clear();
     }
@@ -367,7 +426,11 @@ public sealed class LocalOverrideService : IDisposable
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<PackageIdentityAlias>? PackageIdentityAliases { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<LocalVersionOverrideEntry>? VersionOverrides { get; set; }
     }
 }
 
 public record LocalOverrideEntry(string PackageName, string CatalogId);
+public record LocalVersionOverrideEntry(string CatalogId, string CatalogVersion, string PackageVersion);

@@ -225,6 +225,13 @@ public class VersionCheckerService
 
     private string GetEffectiveVersion(CatalogItem catalog, string catalogVersion)
     {
+        if (_localOverrideService is not null &&
+            _localOverrideService.TryGetPackageVersion(catalog.Id, catalogVersion, out var localVer) &&
+            !string.IsNullOrWhiteSpace(localVer))
+        {
+            return localVer;
+        }
+
         if (_overrideService.TryGetPackageVersion(catalog.Id, catalogVersion, out var overrideVer) &&
             !string.IsNullOrWhiteSpace(overrideVer))
         {

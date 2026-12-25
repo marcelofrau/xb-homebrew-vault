@@ -157,6 +157,11 @@
   "packageIdentityAliases": [],
   "versionOverrides": [
     {
+      "catalogId": "inferno",
+      "catalogVersion": "0.4.2.1",
+      "packageVersion": "0.4.2.0"
+    },
+    {
       "catalogId": "safeexit",
       "catalogVersion": "1.0.0.1",
       "packageVersion": "1.0.0.0"
@@ -165,6 +170,11 @@
       "catalogId": "sonic-2-sms-remake",
       "catalogVersion": "2.9.2",
       "packageVersion": "2.9.0.2"
+    },
+    {
+      "catalogId": "virtua-racing",
+      "catalogVersion": "1.0.2",
+      "packageVersion": "1.0.0.0"
     }
   ]
 }

@@ -481,14 +481,14 @@ public class PackageInstallServiceTests : IDisposable
         Assert.False(PackageInstallService.ContainsInstallerScripts(dir));
     }
 
-    private byte[] CreateMsixPayload(string identityName, string publisher = "CN=Microsoft Corporation")
+    private byte[] CreateMsixPayload(string identityName, string publisher = "CN=Microsoft Corporation", string version = "1.0.0.0")
     {
         using var ms = new MemoryStream();
         using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
         {
             var entry = zip.CreateEntry("AppxManifest.xml", CompressionLevel.NoCompression);
             using var sw = new StreamWriter(entry.Open());
-            sw.Write($"""<Package><Identity Name="{identityName}" Publisher="{publisher}" Version="1.0.0.0"/></Package>""");
+            sw.Write($"""<Package><Identity Name="{identityName}" Publisher="{publisher}" Version="{version}"/></Package>""");
         }
         return ms.ToArray();
     }
@@ -626,5 +626,110 @@ public class PackageInstallServiceTests : IDisposable
 
         Assert.True(result.Success);
         Assert.Single(pkg.Installed);
+    }
+
+    [Fact]
+    public async Task DownloadAndInstall_ManifestVersionLowerThanCatalog_RecordsLocalVersionOverrideAndClearsOutdatedUntilNextRelease()
+    {
+        // Real-world case: Inferno catalog lists 0.4.2.1, but the MSIX manifest declares 0.4.2.0.
+        var msixBytes = CreateMsixPayload("inferno", "CN=danwo", version: "0.4.2.0");
+        var handler = new FlakyHandler(0, () =>
+        {
+            var resp = new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(msixBytes)
+            };
+            resp.Content.Headers.ContentLength = msixBytes.Length;
+            return resp;
+        });
+
+        var localPath = Path.Combine(_dir, "local-ver-overrides.json");
+        using var local = new LocalOverrideService(localPath);
+        using var shipped = new PackageOverrideService();
+        var inferno = new CatalogItem
+        {
+            Id = "inferno",
+            Name = "Inferno",
+            Version = "0.4.2.1",
+            DownloadUrl = "https://example.com/inferno-uwp_0.4.2.1_x64.msix"
+        };
+        var checker = new VersionCheckerService(shipped, cache: null, localOverrideService: local);
+        checker.SetCatalog([inferno]);
+
+        var pkgSvc = new FakePackageService();
+        var service = new PackageInstallService(
+            new CacheService(Path.Combine(_dir, "cache-inferno")),
+            pkgSvc,
+            new HttpClient(handler),
+            log: null,
+            localOverride: local,
+            versionChecker: checker);
+
+        var result = await service.DownloadAndInstallAsync(inferno);
+
+        Assert.True(result.Success);
+        Assert.Equal(1, local.VersionOverrideCount);
+        Assert.True(local.TryGetPackageVersion("inferno", "0.4.2.1", out var mapped));
+        Assert.Equal("0.4.2.0", mapped);
+
+        // Reload from disk to verify persistence across restarts
+        using var reloadedLocal = new LocalOverrideService(localPath);
+        reloadedLocal.Load();
+        var reloadedChecker = new VersionCheckerService(shipped, cache: null, localOverrideService: reloadedLocal);
+        reloadedChecker.SetCatalog([inferno]);
+
+        var installed = new InstalledPackage
+        {
+            Name = "Inferno",
+            PackageFamilyName = "inferno_vfvyvkbgajpwg",
+            Version = "0.4.2.0",
+            Origin = 3
+        };
+
+        // Neither FindCatalogMatch nor ResolveInstalledPackages reports a false update
+        Assert.False(reloadedChecker.FindCatalogMatch(installed).isOutdated);
+        var resolved = reloadedChecker.ResolveInstalledPackages([installed]);
+        Assert.True(resolved.ContainsKey("inferno"));
+        Assert.False(resolved["inferno"].IsOutdated);
+
+        // When the catalog publishes a genuinely newer release (0.4.3.0), update badge returns!
+        inferno.Version = "0.4.3.0";
+        Assert.True(reloadedChecker.FindCatalogMatch(installed).isOutdated);
+        Assert.True(reloadedChecker.ResolveInstalledPackages([installed])["inferno"].IsOutdated);
+    }
+
+    [Fact]
+    public async Task DownloadAndInstall_ManifestVersionMatchesCatalog_DoesNotRecordVersionOverride()
+    {
+        var msixBytes = CreateMsixPayload("CrispyDoom", "CN=danwo", version: "7.2.0.0");
+        var handler = new FlakyHandler(0, () =>
+        {
+            var resp = new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(msixBytes)
+            };
+            resp.Content.Headers.ContentLength = msixBytes.Length;
+            return resp;
+        });
+
+        using var local = new LocalOverrideService(Path.Combine(_dir, "local-no-ver.json"));
+        var item = new CatalogItem
+        {
+            Id = "crispy-doom",
+            Name = "Crispy Doom",
+            Version = "7.2.0",
+            DownloadUrl = "https://example.com/crispy.msix"
+        };
+        var service = new PackageInstallService(
+            new CacheService(Path.Combine(_dir, "cache-crispy")),
+            new FakePackageService(),
+            new HttpClient(handler),
+            log: null,
+            localOverride: local);
+
+        var result = await service.DownloadAndInstallAsync(item);
+
+        Assert.True(result.Success);
+        Assert.Equal(0, local.VersionOverrideCount);
     }
 }
