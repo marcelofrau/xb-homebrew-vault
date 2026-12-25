@@ -45,6 +45,8 @@ public class InstalledPackage : INotifyPropertyChanged
     private bool _isOutdated;
     private bool _isAutostart;
     private bool _ignoreUpdateAlerts;
+    private bool _isLegacyIdentity;
+    private string? _matchedCatalogId;
 
     [JsonPropertyName("Name")]
     public string Name { get; set; } = string.Empty;
@@ -145,8 +147,42 @@ public class InstalledPackage : INotifyPropertyChanged
             if (_isOutdated == value) return;
             _isOutdated = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(NeedsMigration));
+            OnPropertyChanged(nameof(UpdateMenuLabel));
         }
     }
+
+    [JsonIgnore]
+    public bool IsLegacyIdentity
+    {
+        get => _isLegacyIdentity;
+        set
+        {
+            if (_isLegacyIdentity == value) return;
+            _isLegacyIdentity = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(NeedsMigration));
+            OnPropertyChanged(nameof(UpdateMenuLabel));
+        }
+    }
+
+    [JsonIgnore]
+    public string? MatchedCatalogId
+    {
+        get => _matchedCatalogId;
+        set
+        {
+            if (_matchedCatalogId == value) return;
+            _matchedCatalogId = value;
+            OnPropertyChanged();
+        }
+    }
+
+    [JsonIgnore]
+    public bool NeedsMigration => IsOutdated && IsLegacyIdentity;
+
+    [JsonIgnore]
+    public string UpdateMenuLabel => NeedsMigration ? "Update & migrate data" : "Update";
 
     [JsonIgnore]
     public bool IsAutostart

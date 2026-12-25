@@ -553,6 +553,7 @@ public sealed class MobileUiActions
         };
 
         _s.Installed.ResolveBannerAsync = pkg => _s.Browse.FindThumbnailByPackageAsync(pkg);
+        _s.Installed.ResolveCatalogMatchFunc = pkg => _s.VersionChecker.ResolveCatalogMatch(pkg);
         _s.Installed.CheckOutdatedAsync = async pkg =>
         {
             var result = _s.Browse.FindCatalogMatch(pkg);
@@ -591,6 +592,20 @@ public sealed class MobileUiActions
                         "avares://XBVault/Assets/Views/InstalledView/installed-uninstall-100.png", null);
         _s.Browse.ReinstallFromDetailAction = pkg =>
                     _s.Installed.ReinstallPackageCommand.ExecuteAsync(pkg);
+
+        _s.Browse.ConfirmMigrationAsync = async (item, oldPkg) =>
+        {
+            var oldId = oldPkg.PackageFamilyName ?? oldPkg.Name;
+            var newId = item.PackageIdentity?.Name ?? item.Name;
+            var backupDir = _s.Migration.GetBackupDirectory(item.Id);
+            var ok = await ShowConfirmDialogAsync(
+                "Update & Migrate Data",
+                $"\"{item.Name}\" changed package identity ({oldId} → {newId}).\n\n" +
+                $"XBVault will back up LocalState to {backupDir}, install the new package with copied data, and remove the old package only after migration succeeds.",
+                "Update & migrate", "Cancel",
+                "avares://XBVault/Assets/Views/InstalledView/installed-update-100.png", null);
+            return (ok, CopyExistingData: true, AllowSwap: false);
+        };
 
         _s.Browse.ShowConnectAction = ShowConnectDialogAsync;
 

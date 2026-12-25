@@ -125,9 +125,9 @@ public partial class InstalledViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(UpdateTooltipMessage))]
     private bool _isUninstalling;
 
-    public Cursor? Cursor => (IsLoading || IsPolling) ? AppStartingCursor : null;
+    public Cursor? Cursor => (IsLoading || IsPolling) ? (_appStartingCursor ??= new(StandardCursorType.AppStarting)) : null;
 
-    private static readonly Cursor AppStartingCursor = new(StandardCursorType.AppStarting);
+    private static Cursor? _appStartingCursor;
 
     [ObservableProperty]
     private string? _lastUpdated;
@@ -221,11 +221,16 @@ public partial class InstalledViewModel : ObservableObject
     public bool CanToggleAutostart => IsPackageSelected && !IsSelectedPackageAutostart;
     public bool CanRefresh => !IsUninstalling && IsConnected;
     public bool CanUpdateSelected => IsPackageSelected && (SelectedPackage?.IsOutdated ?? false);
+    public string UpdateActionLabel => SelectedPackage?.NeedsMigration == true
+        ? "Update & migrate data"
+        : "Update";
     public string UpdateTooltipMessage => SelectedPackage is null
         ? "Select an app to check for updates"
-        : SelectedPackage.IsOutdated
-            ? $"Update available for {SelectedPackage.Name} (installed {SelectedPackage.Version})"
-            : $"{SelectedPackage.Name} {SelectedPackage.Version} — no newer version in the catalog";
+        : SelectedPackage.NeedsMigration
+            ? $"Update & migrate data for {SelectedPackage.Name} (legacy identity, installed {SelectedPackage.Version})"
+            : SelectedPackage.IsOutdated
+                ? $"Update available for {SelectedPackage.Name} (installed {SelectedPackage.Version})"
+                : $"{SelectedPackage.Name} {SelectedPackage.Version} — no newer version in the catalog";
 
     private InstalledPackage? _prevSelectedPackage;
 
@@ -259,7 +264,7 @@ public partial class InstalledViewModel : ObservableObject
 
     private void OnSelectedPackagePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(InstalledPackage.IsOutdated))
+        if (e.PropertyName is nameof(InstalledPackage.IsOutdated) or nameof(InstalledPackage.IsLegacyIdentity))
             NotifyUpdateState();
         if (e.PropertyName == nameof(InstalledPackage.IsAutostart))
         {
@@ -271,6 +276,7 @@ public partial class InstalledViewModel : ObservableObject
     private void NotifyUpdateState()
     {
         OnPropertyChanged(nameof(CanUpdateSelected));
+        OnPropertyChanged(nameof(UpdateActionLabel));
         OnPropertyChanged(nameof(UpdateTooltipMessage));
     }
 
@@ -286,6 +292,7 @@ public partial class InstalledViewModel : ObservableObject
     public Func<string, string, string, Func<Task>?, Task>? ShowErrorWithConnectAction { get; set; }
     public Func<InstalledPackage, Task<Bitmap?>>? ResolveBannerAsync { get; set; }
     public Func<InstalledPackage, Task<(CatalogItem? match, bool isOutdated)>>? CheckOutdatedAsync { get; set; }
+    public Func<InstalledPackage, CatalogMatchResult?>? ResolveCatalogMatchFunc { get; set; }
     public Action<InstalledPackage?, CatalogItem>? ShowCatalogDetailAction { get; set; }
     public Action<InstalledPackage, CatalogItem, bool>? ShowInstalledDetailAction { get; set; }
     public Action<InstalledPackage>? ReinstallInstallAction { get; set; }
@@ -392,10 +399,16 @@ public partial class InstalledViewModel : ObservableObject
 
     private void SyncIgnoreUpdateFlags()
     {
-        var ignored = SettingsService.Current?.IgnoredUpdatePackageFamilies ?? [];
+        var ignoredIds = SettingsService.Current?.IgnoredUpdateCatalogIds ?? [];
+        var ignoredPfns = SettingsService.Current?.IgnoredUpdatePackageFamilies ?? [];
         foreach (var pkg in _allPackages)
-            pkg.IgnoreUpdateAlerts = !string.IsNullOrEmpty(pkg.PackageFamilyName) &&
-                ignored.Contains(pkg.PackageFamilyName, StringComparer.OrdinalIgnoreCase);
+        {
+            var ignoredByCatalog = !string.IsNullOrWhiteSpace(pkg.MatchedCatalogId) &&
+                ignoredIds.Contains(pkg.MatchedCatalogId, StringComparer.OrdinalIgnoreCase);
+            var ignoredByPfn = !string.IsNullOrEmpty(pkg.PackageFamilyName) &&
+                ignoredPfns.Contains(pkg.PackageFamilyName, StringComparer.OrdinalIgnoreCase);
+            pkg.IgnoreUpdateAlerts = ignoredByCatalog || ignoredByPfn;
+        }
     }
 
     [RelayCommand]
@@ -407,22 +420,43 @@ public partial class InstalledViewModel : ObservableObject
         pkg.IgnoreUpdateAlerts = !pkg.IgnoreUpdateAlerts;
 
         var settings = SettingsService.Current;
-        var list = settings?.IgnoredUpdatePackageFamilies ?? [];
-        if (string.IsNullOrEmpty(pkg.PackageFamilyName))
+        var catalogIds = settings?.IgnoredUpdateCatalogIds ?? [];
+        var pfnList = settings?.IgnoredUpdatePackageFamilies ?? [];
+
+        var catalogId = pkg.MatchedCatalogId;
+        if (string.IsNullOrWhiteSpace(catalogId) && ResolveCatalogMatchFunc is not null)
+        {
+            catalogId = ResolveCatalogMatchFunc(pkg)?.Item.Id;
+            pkg.MatchedCatalogId = catalogId;
+        }
+
+        if (string.IsNullOrWhiteSpace(catalogId) && string.IsNullOrEmpty(pkg.PackageFamilyName))
             return;
 
         if (pkg.IgnoreUpdateAlerts)
         {
-            if (!list.Contains(pkg.PackageFamilyName, StringComparer.OrdinalIgnoreCase))
-                list.Add(pkg.PackageFamilyName);
+            if (!string.IsNullOrWhiteSpace(catalogId))
+            {
+                if (!catalogIds.Contains(catalogId, StringComparer.OrdinalIgnoreCase))
+                    catalogIds.Add(catalogId);
+                Logger.Info($"Ignoring update alerts for {pkg.Name} (catalogId={catalogId})");
+            }
+            else if (!string.IsNullOrEmpty(pkg.PackageFamilyName))
+            {
+                if (!pfnList.Contains(pkg.PackageFamilyName, StringComparer.OrdinalIgnoreCase))
+                    pfnList.Add(pkg.PackageFamilyName);
+                Logger.Info($"Ignoring update alerts for {pkg.Name} ({pkg.PackageFamilyName})");
+            }
             ToolbarStatus = $"Update alerts ignored: {pkg.Name}";
-            Logger.Info($"Ignoring update alerts for {pkg.Name} ({pkg.PackageFamilyName})");
         }
         else
         {
-            list.RemoveAll(x => x.Equals(pkg.PackageFamilyName, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(catalogId))
+                catalogIds.RemoveAll(x => x.Equals(catalogId, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrEmpty(pkg.PackageFamilyName))
+                pfnList.RemoveAll(x => x.Equals(pkg.PackageFamilyName, StringComparison.OrdinalIgnoreCase));
             ToolbarStatus = $"Update alerts enabled: {pkg.Name}";
-            Logger.Info($"Re-enabling update alerts for {pkg.Name} ({pkg.PackageFamilyName})");
+            Logger.Info($"Re-enabling update alerts for {pkg.Name} (catalogId={catalogId ?? "none"}, pfn={pkg.PackageFamilyName ?? "none"})");
         }
         SettingsService.Save();
 
@@ -683,7 +717,8 @@ public partial class InstalledViewModel : ObservableObject
 
             _allPackages.Clear();
             _allPackages.AddRange(packages
-                .Where(p => p.Publisher is null ||
+                .Where(p => p.Origin is 3 or 5 ||
+                            p.Publisher is null ||
                             !p.Publisher.Contains("Microsoft", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(p => p.Name));
 
@@ -729,7 +764,13 @@ public partial class InstalledViewModel : ObservableObject
                 {
                     try
                     {
-                        var (_, outdated) = await CheckOutdatedAsync(pkg);
+                        var resolved = ResolveCatalogMatchFunc?.Invoke(pkg);
+                        var (match, outdated) = await CheckOutdatedAsync(pkg);
+                        pkg.MatchedCatalogId = resolved?.Item.Id ?? match?.Id;
+                        pkg.IsLegacyIdentity = resolved?.IsLegacyIdentityAlias == true ||
+                            (match is not null && !string.IsNullOrWhiteSpace(match.PackageIdentity?.Name) &&
+                             !XBVault.Helpers.PackageIdentityComparer.IsSameIdentity(
+                                 new PackageManifestIdentity(match.PackageIdentity.Name, match.PackageIdentity.Publisher), pkg));
                         pkg.IsOutdated = outdated;
                     }
                     catch (Exception ex)
@@ -738,6 +779,7 @@ public partial class InstalledViewModel : ObservableObject
                         Logger.Trace($"InstalledViewModel: outdated check failed for {pkg.Name} — {ex.Message}");
                     }
                 }
+                SyncIgnoreUpdateFlags();
             }
 
             LastUpdated = "Updated: " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);

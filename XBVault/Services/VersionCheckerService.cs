@@ -52,7 +52,7 @@ public class VersionCheckerService
         if (match is null)
             return (null, false);
 
-        if (!ignoreSuppression && IsJustUpdated(match) && !IsIgnoredForUpdates(pkg))
+        if (!ignoreSuppression && IsJustUpdated(match) && !IsIgnoredForUpdates(pkg, match))
         {
             _justUpdatedItemName = null;
             RecordUpdate(match, pkg);
@@ -165,21 +165,32 @@ public class VersionCheckerService
     }
 
     private bool IsJustUpdated(CatalogItem item)
-        => item.Name.Equals(_justUpdatedItemName, StringComparison.OrdinalIgnoreCase);
+        => !string.IsNullOrEmpty(_justUpdatedItemName) &&
+           (item.Name.Equals(_justUpdatedItemName, StringComparison.OrdinalIgnoreCase) ||
+            (!string.IsNullOrEmpty(item.Id) && item.Id.Equals(_justUpdatedItemName, StringComparison.OrdinalIgnoreCase)));
 
     internal bool HasUpdate(CatalogItem item, InstalledPackage pkg, bool ignoreSuppression = false)
     {
-        if (IsIgnoredForUpdates(pkg) || (!ignoreSuppression && IsJustUpdated(item)))
+        if (IsIgnoredForUpdates(pkg, item) || (!ignoreSuppression && IsJustUpdated(item)))
             return false;
 
         var installedVersion = pkg.Version ?? string.Empty;
         var availableVersion = GetEffectiveVersion(item, item.Version ?? string.Empty);
-        if (!ignoreSuppression && _cache.TryGetSuppressed(item.Name, availableVersion, installedVersion))
+        if (!ignoreSuppression && IsSuppressedInCache(item, availableVersion, installedVersion))
             return false;
 
         return VersionComparison.TryParse(installedVersion, out var installed) &&
                VersionComparison.TryParse(availableVersion, out var available) &&
                available > installed;
+    }
+
+    private bool IsSuppressedInCache(CatalogItem item, string availableVersion, string installedVersion)
+    {
+        if (!string.IsNullOrWhiteSpace(item.Id) &&
+            _cache.TryGetSuppressed(item.Id, availableVersion, installedVersion))
+            return true;
+
+        return _cache.TryGetSuppressed(item.Name, availableVersion, installedVersion);
     }
 
     /// <summary>
@@ -208,7 +219,8 @@ public class VersionCheckerService
     {
         var catalogVer = catalog.Version ?? string.Empty;
         var effectiveVer = GetEffectiveVersion(catalog, catalogVer);
-        _cache.RecordUpdate(catalog.Name, effectiveVer, installed.Version ?? string.Empty);
+        var key = !string.IsNullOrWhiteSpace(catalog.Id) ? catalog.Id : catalog.Name;
+        _cache.RecordUpdate(key, effectiveVer, installed.Version ?? string.Empty);
     }
 
     private string GetEffectiveVersion(CatalogItem catalog, string catalogVersion)
@@ -523,14 +535,24 @@ public class VersionCheckerService
         return result;
     }
 
-    private static bool IsIgnoredForUpdates(InstalledPackage pkg)
+    private static bool IsIgnoredForUpdates(InstalledPackage pkg, CatalogItem? match = null)
     {
+        var settings = SettingsService.Current;
+        if (settings is null)
+            return false;
+
+        var catalogId = match?.Id ?? pkg.MatchedCatalogId;
+        if (!string.IsNullOrWhiteSpace(catalogId) &&
+            settings.IgnoredUpdateCatalogIds is { Count: > 0 } ignoredIds &&
+            ignoredIds.Contains(catalogId, StringComparer.OrdinalIgnoreCase))
+            return true;
+
         var pfn = pkg.PackageFamilyName;
         if (string.IsNullOrEmpty(pfn))
             return false;
 
-        var ignored = SettingsService.Current?.IgnoredUpdatePackageFamilies;
-        return ignored is { Count: > 0 } && ignored.Contains(pfn, StringComparer.OrdinalIgnoreCase);
+        var ignoredPfns = settings.IgnoredUpdatePackageFamilies;
+        return ignoredPfns is { Count: > 0 } && ignoredPfns.Contains(pfn, StringComparer.OrdinalIgnoreCase);
     }
 
     private static string NormalizeAlnum(string value)

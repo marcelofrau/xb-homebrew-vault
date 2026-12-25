@@ -381,6 +381,7 @@ public sealed class DesktopUiActions
     private void WireBrowseDetailActions()
     {
         _s.Installed.ResolveBannerAsync = pkg => _s.Browse.FindThumbnailByPackageAsync(pkg);
+        _s.Installed.ResolveCatalogMatchFunc = pkg => _s.VersionChecker.ResolveCatalogMatch(pkg);
         _s.Installed.CheckOutdatedAsync = async pkg =>
         {
             var result = _s.Browse.FindCatalogMatch(pkg);
@@ -455,6 +456,25 @@ public sealed class DesktopUiActions
         };
         _s.Browse.ReinstallFromDetailAction = pkg =>
             _s.Installed.ReinstallPackageCommand.ExecuteAsync(pkg);
+        _s.Browse.ConfirmMigrationAsync = async (item, oldPkg) =>
+        {
+            var oldId = oldPkg.PackageFamilyName ?? oldPkg.Name;
+            var newId = item.PackageIdentity?.Name ?? item.Name;
+            var backupDir = _s.Migration.GetBackupDirectory(item.Id);
+            var confirmVm = new ConfirmViewModel(
+                "Update & Migrate Data",
+                $"\"{item.Name}\" changed package identity:\n\n" +
+                $"• Current: {oldId}\n" +
+                $"• New: {newId}\n\n" +
+                $"XBVault will back up LocalState to:\n{backupDir}\n\n" +
+                $"The new package will be installed with your copied data, and the old package will be removed only after migration succeeds.",
+                "Update & migrate", "Cancel",
+                "avares://XBVault/Assets/Views/InstalledView/installed-update-20.png",
+                "avares://XBVault/Assets/Views/InstalledView/installed-update-100.png");
+            var confirmWindow = new ConfirmWindow { DataContext = confirmVm };
+            await confirmWindow.ShowDialog(_main);
+            return (confirmVm.Confirmed, CopyExistingData: true, AllowSwap: false);
+        };
     }
 
     private void WireToolsActions()

@@ -257,6 +257,11 @@
                       <TextBlock Text="UPDATE AVAILABLE" FontSize="8" FontWeight="Bold" Foreground="White"/>
                     </Border>
                     <Border CornerRadius="5" Padding="6,2"
+                            Background="#E67E22"
+                            IsVisible="{Binding IsLegacyIdentity}">
+                      <TextBlock Text="LEGACY IDENTITY" FontSize="8" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                    <Border CornerRadius="5" Padding="6,2"
                             Background="#229ACA3C"
                             IsVisible="{Binding IsRunning}">
                       <TextBlock Text="RUNNING" FontSize="8" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>

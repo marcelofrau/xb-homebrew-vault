@@ -139,6 +139,24 @@
                   </Grid>
                 </Border>
 
+                <!-- Legacy identity notice -->
+                <Border IsVisible="{Binding ShowLegacyIdentityBadge}"
+                        Background="#2AE67E22"
+                        BorderBrush="#66E67E22"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,8">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="Legacy identity"
+                               FontSize="12" FontWeight="SemiBold"
+                               Foreground="#F39C12"/>
+                    <TextBlock Text="{Binding LegacyIdentitySubtitle}"
+                               FontSize="11"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </Border>
+
                 <TextBlock Text="{Binding SelectedItem.Category}"
                            FontSize="12"
                            Foreground="{StaticResource AccentBrush}"/>
@@ -606,7 +624,7 @@
                              IsVisible="{Binding #UpdateDetailBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                              Width="20" Height="20" Stretch="Uniform"/>
                     </Grid>
-                    <TextBlock Grid.Column="1" Text="Update"
+                    <TextBlock Grid.Column="1" Text="{Binding DetailUpdateButtonText}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"/>

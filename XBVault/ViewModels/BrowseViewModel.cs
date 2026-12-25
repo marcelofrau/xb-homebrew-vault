@@ -280,6 +280,33 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         }
     }
 
+    public bool ShowLegacyIdentityBadge
+    {
+        get
+        {
+            if (!IsConnected || SelectedItem is not { } item) return false;
+            var installed = SelectedInstalledPackage ?? item.MatchedInstalledPackage;
+            if (installed is null) return false;
+            return installed.IsLegacyIdentity ||
+                   _versionChecker.ResolveCatalogMatch(installed) is { IsLegacyIdentityAlias: true } ||
+                   NeedsSelectedMigration;
+        }
+    }
+
+    public string? LegacyIdentitySubtitle
+    {
+        get
+        {
+            var installed = SelectedInstalledPackage ?? SelectedItem?.MatchedInstalledPackage;
+            if (installed is null) return null;
+            return !string.IsNullOrWhiteSpace(installed.PackageFamilyName)
+                ? installed.PackageFamilyName
+                : installed.Name;
+        }
+    }
+
+    public string DetailUpdateButtonText => NeedsSelectedMigration ? "Update & migrate data" : "Update";
+
     public string? DetailStatusText
     {
         get
@@ -424,6 +451,9 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ShowFinishButton));
         OnPropertyChanged(nameof(DetailStatusText));
         OnPropertyChanged(nameof(NeedsSelectedMigration));
+        OnPropertyChanged(nameof(ShowLegacyIdentityBadge));
+        OnPropertyChanged(nameof(LegacyIdentitySubtitle));
+        OnPropertyChanged(nameof(DetailUpdateButtonText));
         OnPropertyChanged(nameof(CanInstallXboxItem));
         OnPropertyChanged(nameof(ShowUninstallOverlay));
     }

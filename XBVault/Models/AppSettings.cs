@@ -17,6 +17,7 @@ public class AppSettings
     public int UpdateCheckIntervalMinutes { get; set; } = 30;
     public string? AutostartPackageFullName { get; set; }
     public List<string> IgnoredUpdatePackageFamilies { get; set; } = [];
+    public List<string> IgnoredUpdateCatalogIds { get; set; } = [];
     public double MainWindowWidth { get; set; }
     public double MainWindowHeight { get; set; }
     public bool WizardCompleted { get; set; }
