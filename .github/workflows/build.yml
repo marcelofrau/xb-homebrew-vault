@@ -184,19 +184,27 @@ jobs:
         fi
         zip="${zips[0]}"
         echo "Verifying: $(basename "$zip")"
+        list_zip() {
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -Z1 "$1"
+          else
+            ZIP_PATH="$1" powershell -NoProfile -Command 'Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $env:ZIP_PATH).Path).Entries.FullName' | tr -d '\r'
+          fi
+        }
+        contents="$(list_zip "$zip")"
         case "${{ matrix.rid }}" in
           win-*)     expected="XBVault.Desktop.exe" ;;
           android-*) expected="XBVault.Android-Signed.apk" ;;
           *)         expected="XBVault.Desktop" ;;
         esac
-        if unzip -Z1 "$zip" 2>/dev/null | grep -qxF "$expected"; then
+        if printf '%s\n' "$contents" | grep -qxF "$expected"; then
           echo "✅ '$expected' present"
-        elif unzip -Z1 "$zip" 2>/dev/null | grep -qi "apk\|dll\|exe"; then
+        elif printf '%s\n' "$contents" | grep -qi "apk\|dll\|exe"; then
           echo "✅ Package contains executables"
         else
           echo "::error::Missing '$expected' in $(basename "$zip")"
           echo "ZIP contents:"
-          unzip -Z1 "$zip"
+          printf '%s\n' "$contents"
           exit 1
         fi
 
