@@ -181,7 +181,7 @@ public class PackageMigrationServiceTests : IDisposable
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
         xbox.PackageAddedOnInstall = new InstalledPackage
@@ -191,7 +191,7 @@ public class PackageMigrationServiceTests : IDisposable
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
             Version = "2.9.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         var item = new CatalogItem
@@ -242,7 +242,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
         xbox.PackageAddedOnInstall = new InstalledPackage
@@ -251,7 +251,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge.ScummVM_2.9.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         var result = await service.MigrateAsync(new PackageMigrationRequest
@@ -286,7 +286,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
 
@@ -315,7 +315,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge_2.8.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
 
@@ -345,7 +345,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge_2.8.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
         xbox.PackageAddedOnInstall = new InstalledPackage
@@ -354,7 +354,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge_2.9.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         var result = await service.MigrateAsync(new PackageMigrationRequest
@@ -424,13 +424,13 @@ public class PackageMigrationServiceTests : IDisposable
         {
             Name = "ScummVMLauncher",
             PackageFamilyName = "ScummVMLauncher_oldhash",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var normalPkg = new InstalledPackage
         {
             Name = "RetroArch",
             PackageFamilyName = "RetroArch_hash",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         var newManifest = new PackageManifestIdentity("Microsoft.MicrosoftEdge.ScummVM", "CN=Microsoft Corporation");
@@ -468,7 +468,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var realStoreEdge = new InstalledPackage
         {
@@ -477,7 +477,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge_120.0.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 1 // Store app
+            Origin = InstalledPackage.OriginStore // Store app (3)
         };
         xbox.Installed.Add(oldScumm);
         xbox.Installed.Add(realStoreEdge);
@@ -507,7 +507,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
         xbox.PackageAddedOnInstall = new InstalledPackage
@@ -516,7 +516,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge.ScummVM_2.9.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         var result = await service.MigrateAsync(new PackageMigrationRequest
@@ -543,7 +543,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
         xbox.PackageAddedOnInstall = new InstalledPackage
@@ -552,7 +552,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge.ScummVM_2.9.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         var result = await service.MigrateAsync(new PackageMigrationRequest
@@ -581,7 +581,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
         xbox.PackageAddedOnInstall = new InstalledPackage
@@ -590,7 +590,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge.ScummVM_2.9.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         var result = await service.MigrateAsync(new PackageMigrationRequest
@@ -621,7 +621,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
 
@@ -651,7 +651,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
         xbox.PackageAddedOnInstall = new InstalledPackage
@@ -660,7 +660,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge.ScummVM_2.9.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         var result = await service.MigrateAsync(new PackageMigrationRequest
@@ -690,7 +690,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge_2.8.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
 
@@ -720,7 +720,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
         xbox.PackageAddedOnInstall = new InstalledPackage
@@ -729,7 +729,7 @@ public class PackageMigrationServiceTests : IDisposable
             FullName = "Microsoft.MicrosoftEdge_2.9.0.0_x64__8wekyb3d8bbwe",
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         var result = await service.MigrateAsync(new PackageMigrationRequest
@@ -781,7 +781,7 @@ public class PackageMigrationServiceTests : IDisposable
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
         xbox.PackageAddedOnInstall = new InstalledPackage
@@ -791,7 +791,7 @@ public class PackageMigrationServiceTests : IDisposable
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
             Version = "2.9.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         var http = new HttpClient(new StaticBytesHandler(BuildMsixBytes("Microsoft.MicrosoftEdge")));
@@ -862,7 +862,7 @@ public class PackageMigrationServiceTests : IDisposable
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         xbox.Installed.Add(oldPkg);
 

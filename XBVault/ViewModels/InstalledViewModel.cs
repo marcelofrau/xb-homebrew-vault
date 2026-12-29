@@ -675,6 +675,22 @@ public partial class InstalledViewModel : ObservableObject
         UpdateRunningState();
     }
 
+    internal static bool ShouldDisplayInInstalledList(InstalledPackage pkg)
+    {
+        // Built-in OS inbox apps (PackageOrigin_Inbox = 2) are never user-installed apps.
+        if (pkg.Origin == InstalledPackage.OriginInbox)
+            return false;
+
+        // Microsoft-published packages (Xbox OS apps, Store-delivered system components with
+        // PackageOrigin_Store = 3, and non-removable Dev Mode OS packages) are hidden unless
+        // they are uninstallable developer/sideloaded packages (e.g., mouse-hacked homebrew
+        // spoofing CN=Microsoft Corporation).
+        if (pkg.IsMicrosoftPublisher)
+            return pkg.IsDeveloperOrigin && pkg.CanUninstall;
+
+        return true;
+    }
+
     [RelayCommand]
     private async Task RefreshPackagesAsync()
     {
@@ -717,9 +733,7 @@ public partial class InstalledViewModel : ObservableObject
 
             _allPackages.Clear();
             _allPackages.AddRange(packages
-                .Where(p => p.Origin is 3 or 5 ||
-                            p.Publisher is null ||
-                            !p.Publisher.Contains("Microsoft", StringComparison.OrdinalIgnoreCase))
+                .Where(ShouldDisplayInInstalledList)
                 .OrderBy(p => p.Name));
 
             Logger.Info($"Total packages from Xbox: {packages.Count}, after system filter: {_allPackages.Count}");
@@ -728,7 +742,7 @@ public partial class InstalledViewModel : ObservableObject
             SyncIgnoreUpdateFlags();
 
             foreach (var pkg in _allPackages)
-                Logger.Info($"  {pkg.Name,-30} v{pkg.Version,-14}  {pkg.DisplayPublisher ?? "-",-20}  {pkg.PackageFamilyName ?? ""}");
+                Logger.Info($"  {pkg.Name,-30} v{pkg.Version,-14}  {pkg.DisplayPublisher ?? "-",-20}  {pkg.PackageFamilyName ?? "",-40}  Origin={pkg.Origin} ({pkg.DisplayOrigin}) CanUninstall={pkg.CanUninstall}");
 
             SelectedPackage = null;
             ApplyFilter();

@@ -118,7 +118,7 @@ public class PackageIdentityComparerTests : IDisposable
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         Assert.True(PackageIdentityComparer.NeedsIdentityMigration(item, oldInstalled));
@@ -138,7 +138,7 @@ public class PackageIdentityComparerTests : IDisposable
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         Assert.False(PackageIdentityComparer.NeedsIdentityMigration(item, sameIdentityOlder));
     }
@@ -175,14 +175,14 @@ public class PackageIdentityComparerTests : IDisposable
             Name = "ScummVMLauncher",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var currentPkg = new InstalledPackage
         {
             Name = "Microsoft.MicrosoftEdge.ScummVM",
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         Assert.True(PackageIdentityComparer.NeedsIdentityMigration(item, legacyPkg, checker));
@@ -217,7 +217,7 @@ public class PackageIdentityComparerTests : IDisposable
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
             Version = "2.9.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var dosboxManifest = new PackageManifestIdentity("Microsoft.MicrosoftEdge", "CN=Microsoft Corporation", "1.0.0.0");
 
@@ -256,7 +256,7 @@ public class PackageIdentityComparerTests : IDisposable
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
             Version = "2.9.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var manifest = new PackageManifestIdentity("Microsoft.MicrosoftEdge.ScummVM", "CN=Microsoft Corporation", "2.9.1.0");
 
@@ -277,7 +277,7 @@ public class PackageIdentityComparerTests : IDisposable
             DisplayName = "Microsoft Edge",
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation",
-            Origin = 1 // Store
+            Origin = InstalledPackage.OriginStore // Store (3)
         };
         var manifest = new PackageManifestIdentity("Microsoft.MicrosoftEdge", "CN=Microsoft Corporation");
 
@@ -315,7 +315,7 @@ public class PackageIdentityComparerTests : IDisposable
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Publisher = "CN=OldDev",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var newManifest = new PackageManifestIdentity("Microsoft.MicrosoftEdge.ScummVM", "CN=Microsoft Corporation", "2.9.0.0");
 

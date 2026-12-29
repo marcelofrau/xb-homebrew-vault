@@ -101,8 +101,8 @@ public class CustomInstallViewModelTests : IDisposable
             new CatalogItem { Id = "dosbox", Name = "DOSBox Pure", Version = "1.0.0" }
         ]);
 
-        var legacyPkg = new InstalledPackage { Name = "ScummVMLauncher", PackageFamilyName = "ScummVMLauncher_oldhash", Origin = 3 };
-        var currentAliasPkg = new InstalledPackage { Name = "DOSBoxCurrent", PackageFamilyName = "DOSBoxCurrent_hash", Publisher = "CN=Dev", Origin = 3 };
+        var legacyPkg = new InstalledPackage { Name = "ScummVMLauncher", PackageFamilyName = "ScummVMLauncher_oldhash", Origin = InstalledPackage.OriginDeveloperSigned };
+        var currentAliasPkg = new InstalledPackage { Name = "DOSBoxCurrent", PackageFamilyName = "DOSBoxCurrent_hash", Publisher = "CN=Dev", Origin = InstalledPackage.OriginDeveloperSigned };
         var sameManifest = new PackageManifestIdentity("DOSBoxCurrent", "CN=Dev");
         var diffManifest = new PackageManifestIdentity("Microsoft.MicrosoftEdge.DOSBox", "CN=Microsoft Corporation");
 
@@ -179,7 +179,7 @@ public class CustomInstallViewModelTests : IDisposable
                     Name = "ScummVMLauncher",
                     FullName = "ScummVMLauncher_2.8.0.0_x64__oldhash",
                     PackageFamilyName = "ScummVMLauncher_oldhash",
-                    Origin = 3
+                    Origin = InstalledPackage.OriginDeveloperSigned
                 }
             ]
         };
@@ -209,7 +209,7 @@ public class CustomInstallViewModelTests : IDisposable
                     Name = "NormalApp",
                     FullName = "NormalApp_1.0.0.0_x64__hash",
                     PackageFamilyName = "NormalApp_hash",
-                    Origin = 3
+                    Origin = InstalledPackage.OriginDeveloperSigned
                 }
             ]
         };

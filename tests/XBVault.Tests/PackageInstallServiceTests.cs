@@ -541,7 +541,7 @@ public class PackageInstallServiceTests : IDisposable
                     Name = "Microsoft.MicrosoftEdge",
                     PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
                     Publisher = "CN=Microsoft Corporation",
-                    Origin = 3
+                    Origin = InstalledPackage.OriginDeveloperSigned
                 }
             ]
         };
@@ -609,7 +609,7 @@ public class PackageInstallServiceTests : IDisposable
                     Name = "Microsoft.MicrosoftEdge.ScummVM",
                     PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
                     Publisher = "CN=Microsoft Corporation",
-                    Origin = 3
+                    Origin = InstalledPackage.OriginDeveloperSigned
                 }
             ]
         };
@@ -683,7 +683,7 @@ public class PackageInstallServiceTests : IDisposable
             Name = "Inferno",
             PackageFamilyName = "inferno_vfvyvkbgajpwg",
             Version = "0.4.2.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         // Neither FindCatalogMatch nor ResolveInstalledPackages reports a false update

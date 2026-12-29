@@ -124,9 +124,9 @@ public class InstalledViewModelTests
         var vm = Build(out var pkgSvc);
         pkgSvc.Packages =
         [
-            new InstalledPackage { Name = "RetroArch", DisplayName = "RetroArch Xbox", Publisher = "CN=Libretro", FullName = "RetroArch_1.0_x64__a", Origin = 3 },
-            new InstalledPackage { Name = "ScummVM", DisplayName = "Adventure Engine", Publisher = "CN=ScummTeam", FullName = "ScummVM_1.0_x64__b", Origin = 3 },
-            new InstalledPackage { Name = "Dolphin", DisplayName = "Dolphin Emulator", Publisher = "CN=DolphinOrg", FullName = "Dolphin_1.0_x64__c", Origin = 3 }
+            new InstalledPackage { Name = "RetroArch", DisplayName = "RetroArch Xbox", Publisher = "CN=Libretro", FullName = "RetroArch_1.0_x64__a", Origin = InstalledPackage.OriginDeveloperSigned, CanUninstall = true },
+            new InstalledPackage { Name = "ScummVM", DisplayName = "Adventure Engine", Publisher = "CN=ScummTeam", FullName = "ScummVM_1.0_x64__b", Origin = InstalledPackage.OriginDeveloperSigned, CanUninstall = true },
+            new InstalledPackage { Name = "Dolphin", DisplayName = "Dolphin Emulator", Publisher = "CN=DolphinOrg", FullName = "Dolphin_1.0_x64__c", Origin = InstalledPackage.OriginDeveloperSigned, CanUninstall = true }
         ];
 
         await vm.RefreshPackagesCommand.ExecuteAsync(null);
@@ -214,5 +214,113 @@ public class InstalledViewModelTests
             SettingsService.Current.IgnoredUpdateCatalogIds.Remove(testCatalogId);
             SettingsService.Current.IgnoredUpdatePackageFamilies.Remove(testPfn);
         }
+    }
+
+    [Fact]
+    public async Task Refresh_FiltersOutXboxSystemAndStorePackages_WhileKeepingHomebrewAndSideloadedSpoofedApps()
+    {
+        var vm = Build(out var pkgSvc);
+        pkgSvc.Packages =
+        [
+            // Real Xbox OS inbox app (Origin = 2)
+            new InstalledPackage
+            {
+                Name = "Entrar",
+                DisplayName = "Sign In",
+                PackageFamilyName = "WebAuthBridgeInternet",
+                Publisher = "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+                Origin = InstalledPackage.OriginInbox,
+                CanUninstall = false
+            },
+            // Real Xbox OS / Store-delivered system apps (Origin = 3)
+            new InstalledPackage
+            {
+                Name = ".",
+                PackageFamilyName = "XdashLauncher",
+                Publisher = "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+                Origin = InstalledPackage.OriginStore,
+                CanUninstall = false
+            },
+            new InstalledPackage
+            {
+                Name = "...",
+                PackageFamilyName = "Microsoft.Microsoft.Xbox.AdsLauncher",
+                Publisher = "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+                Origin = InstalledPackage.OriginStore,
+                CanUninstall = false
+            },
+            new InstalledPackage
+            {
+                Name = "Acessórios XBOX",
+                PackageFamilyName = "Microsoft.XboxDevices",
+                Publisher = "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+                Origin = InstalledPackage.OriginStore,
+                CanUninstall = true
+            },
+            new InstalledPackage
+            {
+                Name = "BroadcastSetup",
+                PackageFamilyName = "Xbox.BroadcastSetup",
+                Publisher = "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+                Origin = InstalledPackage.OriginStore,
+                CanUninstall = false
+            },
+            // Non-removable Microsoft Dev Mode OS package even if DeveloperSigned (Origin = 5, CanUninstall = false)
+            new InstalledPackage
+            {
+                Name = "Dev Home",
+                PackageFamilyName = "Microsoft.Xbox.DevHome",
+                Publisher = "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+                Origin = InstalledPackage.OriginDeveloperSigned,
+                CanUninstall = false
+            },
+            // Non-Microsoft inbox system codec (Origin = 2) -> must also be hidden
+            new InstalledPackage
+            {
+                Name = "OEM Inbox Helper",
+                PackageFamilyName = "OEM.InboxHelper",
+                Publisher = "CN=OEM",
+                Origin = InstalledPackage.OriginInbox,
+                CanUninstall = false
+            },
+            // Genuine sideloaded homebrew (Origin = 5, non-Microsoft publisher) -> kept
+            new InstalledPackage
+            {
+                Name = "Gopher64",
+                PackageFamilyName = "Gopher64.UWP",
+                Publisher = "CN=CMake Test Cert",
+                Origin = InstalledPackage.OriginDeveloperSigned,
+                CanUninstall = true
+            },
+            // Sideloaded homebrew spoofing Microsoft publisher for mouse support (Origin = 5, CanUninstall = true) -> kept
+            new InstalledPackage
+            {
+                Name = "ScummVM Mouse",
+                PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
+                Publisher = "CN=Microsoft Corporation, O=Microsoft Corporation, C=US",
+                Origin = InstalledPackage.OriginDeveloperSigned,
+                CanUninstall = true
+            }
+        ];
+
+        await vm.RefreshPackagesCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, vm.Packages.Count);
+        Assert.Contains(vm.Packages, p => p.Name == "Gopher64");
+        Assert.Contains(vm.Packages, p => p.Name == "ScummVM Mouse");
+    }
+
+    [Theory]
+    [InlineData(InstalledPackage.OriginUnknown, "Unknown")]
+    [InlineData(InstalledPackage.OriginUnsigned, "Unsigned")]
+    [InlineData(InstalledPackage.OriginInbox, "System")]
+    [InlineData(InstalledPackage.OriginStore, "Store")]
+    [InlineData(InstalledPackage.OriginDeveloperUnsigned, "Developer (Unsigned)")]
+    [InlineData(InstalledPackage.OriginDeveloperSigned, "Developer")]
+    [InlineData(InstalledPackage.OriginLineOfBusiness, "Line of Business")]
+    public void InstalledPackage_DisplayOrigin_MatchesWindowsPackageOriginEnum(int origin, string expected)
+    {
+        var pkg = new InstalledPackage { Origin = origin };
+        Assert.Equal(expected, pkg.DisplayOrigin);
     }
 }

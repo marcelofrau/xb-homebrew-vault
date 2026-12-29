@@ -53,14 +53,14 @@ public class PackageIdentityUiAndStateTests : IDisposable
             Name = "ScummVMLauncher",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var newPkg = new InstalledPackage
         {
             Name = "Microsoft.MicrosoftEdge.ScummVM",
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Version = "2.9.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         Assert.True(checker.FindCatalogMatch(oldPkg).isOutdated);
@@ -81,7 +81,7 @@ public class PackageIdentityUiAndStateTests : IDisposable
         using var overrides = new PackageOverrideService();
 
         var item = new CatalogItem { Id = "scummvm-id", Name = "ScummVM Legacy Title", Version = "2.9.0" };
-        var pkg = new InstalledPackage { Name = "ScummVM Legacy Title", Version = "2.9.0.0", Origin = 3 };
+        var pkg = new InstalledPackage { Name = "ScummVM Legacy Title", Version = "2.9.0.0", Origin = InstalledPackage.OriginDeveloperSigned };
 
         var checker = new VersionCheckerService(overrides, cache);
         checker.SetCatalog([item]);
@@ -146,7 +146,7 @@ public class PackageIdentityUiAndStateTests : IDisposable
             Name = "ScummVMLauncher",
             PackageFamilyName = "ScummVMLauncher_oldhash",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         using var auth = new XboxAuthService();
@@ -171,7 +171,7 @@ public class PackageIdentityUiAndStateTests : IDisposable
             Name = "Microsoft.MicrosoftEdge.ScummVM",
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Version = "2.8.0.0",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
 
         Assert.False(vm.NeedsSelectedMigration);
@@ -206,7 +206,8 @@ public class PackageIdentityUiAndStateTests : IDisposable
             PackageFamilyName = "Microsoft.MicrosoftEdge.ScummVM_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation, O=Microsoft Corporation, C=US",
             Version = "2.8.0.0",
-            Origin = 3 // Developer
+            Origin = InstalledPackage.OriginDeveloperSigned,
+            CanUninstall = true
         };
         var realStoreEdge = new InstalledPackage
         {
@@ -214,7 +215,8 @@ public class PackageIdentityUiAndStateTests : IDisposable
             PackageFamilyName = "Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
             Publisher = "CN=Microsoft Corporation, O=Microsoft Corporation, C=US",
             Version = "120.0.0.0",
-            Origin = 1 // Store -> must still be filtered out!
+            Origin = InstalledPackage.OriginStore,
+            CanUninstall = false
         };
 
         var fakeAuth = new ConnectedAuthStub();

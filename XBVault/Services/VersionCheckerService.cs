@@ -101,9 +101,9 @@ public class VersionCheckerService
 
     private CatalogMatchResult? FindAliasMatch(InstalledPackage pkg)
     {
-        // Reject Store (1) and System (2) origins so spoofed identities like
+        // Reject Inbox (2) and Store (3) origins so spoofed identities like
         // Microsoft.MicrosoftEdge_8wekyb3d8bbwe never claim a genuine Store/OS app.
-        if (pkg.Origin is 1 or 2)
+        if (pkg.IsSystemOrStoreOrigin)
             return null;
 
         if (_localOverrideService is not null &&

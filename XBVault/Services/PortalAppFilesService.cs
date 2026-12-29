@@ -408,7 +408,7 @@ public class PortalAppFilesService : IPortalAppFilesService, IDisposable
     private async Task<List<SftpEntry>> ListPackagesAsync(CancellationToken token)
     {
         var packages = (await _packageService.GetInstalledPackagesAsync())
-            .Where(p => !string.IsNullOrEmpty(p.FullName) && p.Origin != 2)
+            .Where(p => !string.IsNullOrEmpty(p.FullName) && p.Origin != InstalledPackage.OriginInbox)
             .OrderBy(p => p.FullName, StringComparer.OrdinalIgnoreCase)
             .ToList();
 

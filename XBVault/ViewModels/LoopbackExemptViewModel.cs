@@ -319,7 +319,7 @@ public partial class LoopbackExemptViewModel : ObservableObject
                 SelectedPackage = previous is not null
                     ? packages.FirstOrDefault(p => p.FullName == previous.FullName)
                     : packages.FirstOrDefault(IsXFilesPackage)
-                      ?? packages.FirstOrDefault(p => p.Origin == 3)
+                      ?? packages.FirstOrDefault(p => p.IsDeveloperOrigin)
                       ?? packages.FirstOrDefault();
 
                 if (packages.Count == 0)

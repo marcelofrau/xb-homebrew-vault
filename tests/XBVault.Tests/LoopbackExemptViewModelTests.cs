@@ -82,7 +82,7 @@ public class LoopbackExemptViewModelTests
             FullName = "XFiles.Xbox_1.2.0.1128_x64__jgz7qwhvc5jpc",
             PackageFamilyName = "XFiles.Xbox",
             PackageRelativeId = "XFiles.Xbox_jgz7qwhvc5jpc!App",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var vm = new LoopbackExemptViewModel(new FakeAuth(), new FakeSftp(), new FakePackages([xfiles]), quickMode: true);
 
@@ -111,7 +111,7 @@ public class LoopbackExemptViewModelTests
             FullName = "RetroArch.Xbox_1.19.0.0_x64__abc123def",
             PackageFamilyName = "RetroArch.Xbox",
             PackageRelativeId = "",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var vm = new LoopbackExemptViewModel(new FakeAuth(), new FakeSftp(), new FakePackages([retro]), quickMode: false);
 
@@ -143,7 +143,7 @@ public class LoopbackExemptViewModelTests
             FullName = "XFiles.Xbox_1.2.0.1128_x64__jgz7qwhvc5jpc",
             PackageFamilyName = "XFiles.Xbox",
             PackageRelativeId = "XFiles.Xbox_jgz7qwhvc5jpc!App",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var sftp = new FakeSftp
         {
@@ -185,7 +185,7 @@ public class LoopbackExemptViewModelTests
             Name = "XFiles",
             PackageFamilyName = "XFiles.Xbox",
             PackageRelativeId = "XFiles.Xbox_jgz7qwhvc5jpc!App",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var sftp = new FakeSftp();
         var vm = new LoopbackExemptViewModel(new FakeAuth(), sftp, new FakePackages([xfiles]), quickMode: true)
@@ -209,7 +209,7 @@ public class LoopbackExemptViewModelTests
             Name = "XFiles",
             PackageFamilyName = "XFiles.Xbox",
             PackageRelativeId = "XFiles.Xbox_jgz7qwhvc5jpc!App",
-            Origin = 3
+            Origin = InstalledPackage.OriginDeveloperSigned
         };
         var sftp = new FakeSftp
         {

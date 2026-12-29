@@ -31,7 +31,7 @@ public class PackageIdentityAliasTests : IDisposable
         string name,
         string version = "1.0.0.0",
         string? pfn = null,
-        int origin = 3) => new()
+        int origin = InstalledPackage.OriginDeveloperSigned) => new()
         {
             Name = name,
             Version = version,
@@ -97,7 +97,7 @@ public class PackageIdentityAliasTests : IDisposable
         var checker = new VersionCheckerService(overrides);
         checker.SetCatalog([Cat("dosbox", "DOSBox Pure", "1.0.0")]);
 
-        var pkg = Pkg("Microsoft.MicrosoftEdge.DOSBox", "1.0.0.0", pfn: "SomeOther_hash", origin: 3);
+        var pkg = Pkg("Microsoft.MicrosoftEdge.DOSBox", "1.0.0.0", pfn: "SomeOther_hash", origin: InstalledPackage.OriginDeveloperSigned);
         var result = checker.ResolveCatalogMatch(pkg);
 
         Assert.NotNull(result);
@@ -130,7 +130,7 @@ public class PackageIdentityAliasTests : IDisposable
         ]);
 
         // Without the alias, E1.1 prefix heuristics would match "Microsoft.MicrosoftEdge"
-        var pkg = Pkg("Microsoft.MicrosoftEdge.Custom", "1.0.0.0", pfn: "Microsoft.MicrosoftEdge.Custom_8wekyb3d8bbwe", origin: 3);
+        var pkg = Pkg("Microsoft.MicrosoftEdge.Custom", "1.0.0.0", pfn: "Microsoft.MicrosoftEdge.Custom_8wekyb3d8bbwe", origin: InstalledPackage.OriginDeveloperSigned);
         var result = checker.ResolveCatalogMatch(pkg);
 
         Assert.NotNull(result);
@@ -160,7 +160,7 @@ public class PackageIdentityAliasTests : IDisposable
             Cat("other-app", "Other App")
         ]);
 
-        var pkg = Pkg("ScummVM", "2.9.0.0", pfn: "ScummVM_8wekyb3d8bbwe", origin: 3);
+        var pkg = Pkg("ScummVM", "2.9.0.0", pfn: "ScummVM_8wekyb3d8bbwe", origin: InstalledPackage.OriginDeveloperSigned);
         var result = checker.ResolveCatalogMatch(pkg);
 
         Assert.NotNull(result);
@@ -194,7 +194,7 @@ public class PackageIdentityAliasTests : IDisposable
         var checker = new VersionCheckerService(overrides);
         checker.SetCatalog([Cat("scummvm", "ScummVM"), Cat("dosbox", "DOSBox")]);
 
-        var pkg = Pkg("Microsoft.MicrosoftEdge", "1.0.0.0", pfn: "Microsoft.MicrosoftEdge_8wekyb3d8bbwe", origin: 3);
+        var pkg = Pkg("Microsoft.MicrosoftEdge", "1.0.0.0", pfn: "Microsoft.MicrosoftEdge_8wekyb3d8bbwe", origin: InstalledPackage.OriginDeveloperSigned);
         Assert.Null(checker.ResolveCatalogMatch(pkg));
     }
 
@@ -225,8 +225,8 @@ public class PackageIdentityAliasTests : IDisposable
     }
 
     [Theory]
-    [InlineData(1)] // Store
-    [InlineData(2)] // System
+    [InlineData(InstalledPackage.OriginInbox)] // System / Inbox (2)
+    [InlineData(InstalledPackage.OriginStore)] // Store (3)
     public void Alias_NeverMatchesStoreOrSystemOriginPackages(int blockedOrigin)
     {
         using var overrides = new PackageOverrideService();
@@ -253,8 +253,8 @@ public class PackageIdentityAliasTests : IDisposable
     }
 
     [Theory]
-    [InlineData(3)] // Developer
-    [InlineData(5)] // Sideload
+    [InlineData(InstalledPackage.OriginDeveloperUnsigned)] // DeveloperUnsigned (4)
+    [InlineData(InstalledPackage.OriginDeveloperSigned)] // DeveloperSigned (5)
     public void Alias_MatchesDeveloperAndSideloadOrigins(int allowedOrigin)
     {
         using var overrides = new PackageOverrideService();
@@ -332,10 +332,10 @@ public class PackageIdentityAliasTests : IDisposable
             Cat("dosbox", "DOSBox")
         ]);
 
-        var legacyMatch = checker.ResolveCatalogMatch(Pkg("LegacyShipwright", "1.0.0.0", origin: 3));
+        var legacyMatch = checker.ResolveCatalogMatch(Pkg("LegacyShipwright", "1.0.0.0", origin: InstalledPackage.OriginDeveloperSigned));
         Assert.Equal("soh", legacyMatch?.Item.Id);
 
-        var localAliasMatch = checker.ResolveCatalogMatch(Pkg("CustomEdgeBuild", "1.0.0.0", pfn: "CustomEdgeBuild_8wekyb3d8bbwe", origin: 3));
+        var localAliasMatch = checker.ResolveCatalogMatch(Pkg("CustomEdgeBuild", "1.0.0.0", pfn: "CustomEdgeBuild_8wekyb3d8bbwe", origin: InstalledPackage.OriginDeveloperSigned));
         Assert.Equal("scummvm", localAliasMatch?.Item.Id);
         Assert.True(localAliasMatch?.IsLegacyIdentityAlias);
     }

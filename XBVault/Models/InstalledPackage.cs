@@ -40,6 +40,15 @@ public class VersionToStringConverter : JsonConverter<string?>
 
 public class InstalledPackage : INotifyPropertyChanged
 {
+    /// <summary>Windows.ApplicationModel.PackageOrigin values returned by Xbox Device Portal.</summary>
+    public const int OriginUnknown = 0;
+    public const int OriginUnsigned = 1;
+    public const int OriginInbox = 2;
+    public const int OriginStore = 3;
+    public const int OriginDeveloperUnsigned = 4;
+    public const int OriginDeveloperSigned = 5;
+    public const int OriginLineOfBusiness = 6;
+
     private bool _isUninstalling;
     private bool _isRunning;
     private bool _isOutdated;
@@ -96,16 +105,28 @@ public class InstalledPackage : INotifyPropertyChanged
         !Name.Equals(DisplayName, StringComparison.OrdinalIgnoreCase);
 
     [JsonIgnore]
+    public bool IsSystemOrStoreOrigin => Origin is OriginInbox or OriginStore;
+
+    [JsonIgnore]
+    public bool IsDeveloperOrigin => Origin is OriginDeveloperUnsigned or OriginDeveloperSigned;
+
+    [JsonIgnore]
+    public bool IsMicrosoftPublisher =>
+        !string.IsNullOrEmpty(Publisher) &&
+        Publisher.Contains("Microsoft", StringComparison.OrdinalIgnoreCase);
+
+    [JsonIgnore]
     public string DisplayOrigin
     {
         get => Origin switch
         {
-            0 => "Unknown",
-            1 => "Store",
-            2 => "System",
-            3 => "Developer",
-            4 => "Bundle",
-            5 => "Sideload",
+            OriginUnknown => "Unknown",
+            OriginUnsigned => "Unsigned",
+            OriginInbox => "System",
+            OriginStore => "Store",
+            OriginDeveloperUnsigned => "Developer (Unsigned)",
+            OriginDeveloperSigned => "Developer",
+            OriginLineOfBusiness => "Line of Business",
             _ => $"Origin_{Origin}"
         };
     }

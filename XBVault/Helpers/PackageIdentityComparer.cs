@@ -145,7 +145,7 @@ public static class PackageIdentityComparer
             var sameIdentityPkg = installedPackages.FirstOrDefault(p => IsSameIdentity(manifestIdentity, p));
             if (sameIdentityPkg is not null)
             {
-                if (sameIdentityPkg.Origin is 1 or 2)
+                if (sameIdentityPkg.IsSystemOrStoreOrigin)
                 {
                     var otherName = sameIdentityPkg.DisplayName ?? sameIdentityPkg.Name;
                     return new InstallCompatibilityCheck(
