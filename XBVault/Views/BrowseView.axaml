@@ -32,6 +32,25 @@
         </CheckBox>
         <StackPanel Orientation="Horizontal" Spacing="8"
                     HorizontalAlignment="Right">
+          <Button x:Name="UpdateAllBtn"
+                  Classes="Accent"
+                  Command="{Binding OpenUpdateAllCommand}"
+                  IsVisible="{Binding IsConnected}"
+                  IsEnabled="{Binding CanUpdateAll}"
+                  Padding="10,6"
+                  ToolTip.Tip="{Binding UpdateAllTooltip}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+              <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-update-20.png"
+                     IsVisible="{Binding #UpdateAllBtn.IsEnabled}"
+                     Width="20" Height="20"
+                     Stretch="Uniform"/>
+              <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-update-20-disabled.png"
+                     IsVisible="{Binding #UpdateAllBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
+                     Width="20" Height="20"
+                     Stretch="Uniform"/>
+              <TextBlock Grid.Column="1" Text="{Binding UpdateAllButtonText}" FontSize="13" VerticalAlignment="Center"/>
+            </Grid>
+          </Button>
           <Button Command="{Binding OpenCustomInstallCommand}"
                   Padding="10,6"
                   ToolTip.Tip="Install a package from a local file or URL">

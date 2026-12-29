@@ -53,7 +53,7 @@
 
     <!-- Toolbar -->
     <Grid Grid.Row="1"
-          ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto"
+          ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto"
           Margin="0,0,0,16">
 
       <Button x:Name="RefreshBtn"
@@ -116,9 +116,34 @@
         </Grid>
       </Button>
 
+      <!-- Update All -->
+      <Button x:Name="UpdateAllBtn"
+              Grid.Column="3"
+              Classes="Accent"
+              Command="{Binding OpenUpdateAllCommand}"
+              Padding="10,6"
+              IsEnabled="{Binding CanUpdateAll}"
+              IsVisible="{Binding IsConnected}"
+              ToolTip.Tip="{Binding UpdateAllTooltip}"
+              Margin="8,0,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Grid>
+            <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-update-20.png"
+                   IsVisible="{Binding #UpdateAllBtn.IsEnabled}"
+                   Width="20" Height="20"
+                   Stretch="Uniform"/>
+            <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-update-20-disabled.png"
+                   IsVisible="{Binding #UpdateAllBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
+                   Width="20" Height="20"
+                   Stretch="Uniform"/>
+          </Grid>
+          <TextBlock Text="{Binding UpdateAllButtonText}" FontSize="13" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Button>
+
       <!-- Actions hamburger (Launch / Suspend / Terminate / Autostart) -->
       <Button x:Name="ActionsMenuBtn"
-              Grid.Column="3"
+              Grid.Column="4"
               Padding="10,6"
               Margin="8,0,0,0"
               ToolTip.Tip="Actions">
@@ -204,7 +229,7 @@
       </Button>
 
       <!-- Drop hint -->
-      <StackPanel Grid.Column="4"
+      <StackPanel Grid.Column="5"
                   Orientation="Horizontal"
                   Spacing="6"
                   VerticalAlignment="Center"
@@ -220,7 +245,7 @@
 
       <!-- Custom Install -->
       <Button x:Name="CustomInstallBtn"
-              Grid.Column="5"
+              Grid.Column="6"
               Command="{Binding OpenCustomInstallCommand}"
               IsEnabled="{Binding IsConnected}"
               HorizontalAlignment="Right"
@@ -240,7 +265,7 @@
         </Grid>
       </Button>
 
-      <TextBox Grid.Column="6"
+      <TextBox Grid.Column="7"
                Text="{Binding SearchText}"
                PlaceholderText="Filter packages..."
                FontSize="13"

@@ -1,0 +1,562 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:XBVault.ViewModels"
+        x:Class="XBVault.Views.UpdateAllWizardWindow"
+        Classes="dialogWindow"
+        x:DataType="vm:UpdateAllWizardViewModel"
+        Title="XBVault - Update All Apps"
+        Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
+        Width="660" Height="520"
+        MinWidth="660" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowDecorations="None"
+        Background="{StaticResource SurfaceBrush}"
+        Cursor="{Binding Cursor}">
+
+  <Window.Styles>
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+    </Style>
+  </Window.Styles>
+
+  <Border BorderBrush="#447F3E" BorderThickness="2" Margin="1">
+    <Grid RowDefinitions="32,*" ColumnDefinitions="164,*">
+
+      <!-- Title Bar -->
+      <Grid Grid.ColumnSpan="2" Height="32"
+            PointerPressed="OnTitleBarPointerPressed"
+            Background="{StaticResource TitleGradient}">
+        <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
+        <TextBlock Text="Update All Apps Wizard"
+                   Foreground="#1A1A1A"
+                   FontSize="14"
+                   FontWeight="Bold"
+                   VerticalAlignment="Center"
+                   Margin="12,0"/>
+        <Button Grid.Column="1" Classes="WindowClose"
+                IsEnabled="{Binding CanCancel}"
+                Click="OnCloseClick" ToolTip.Tip="Close"/>
+      </Grid>
+
+      <!-- Left Panel: InstallShield-style wizard sidebar -->
+      <Border Grid.Row="1" Grid.Column="0">
+        <Border.Background>
+          <ImageBrush Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-sidebarbg.png"
+                      Stretch="UniformToFill"/>
+        </Border.Background>
+        <Grid RowDefinitions="Auto,*,Auto" Margin="0,20,0,16">
+
+          <!-- Wizard icon -->
+          <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-update-100.png"
+                 Width="80" Height="80"
+                 Stretch="Uniform"
+                 HorizontalAlignment="Center"
+                 Opacity="0.9"/>
+
+          <!-- Step indicators -->
+          <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="20" Margin="20,0">
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="10">
+              <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step1-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsScanStep}"/>
+              <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step1-disabled-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsScanStep, Converter={StaticResource BoolInverse}}"/>
+              <TextBlock Grid.Column="1" Text="Scan"
+                         FontSize="12" FontWeight="Bold"
+                         VerticalAlignment="Center"
+                         Foreground="{Binding IsScanStep, Converter={StaticResource StepLabelFg}}"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="10">
+              <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step2-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsSelectStep}"/>
+              <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step2-disabled-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsSelectStep, Converter={StaticResource BoolInverse}}"/>
+              <TextBlock Grid.Column="1" Text="Select Apps"
+                         FontSize="12" FontWeight="Bold"
+                         VerticalAlignment="Center"
+                         Foreground="{Binding IsSelectStep, Converter={StaticResource StepLabelFg}}"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="10">
+              <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step3-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsConfirmStep}"/>
+              <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step3-disabled-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsConfirmStep, Converter={StaticResource BoolInverse}}"/>
+              <TextBlock Grid.Column="1" Text="Confirm"
+                         FontSize="12" FontWeight="Bold"
+                         VerticalAlignment="Center"
+                         Foreground="{Binding IsConfirmStep, Converter={StaticResource StepLabelFg}}"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="10">
+              <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step4-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsInstallStep}"/>
+              <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step4-disabled-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsInstallStep, Converter={StaticResource BoolInverse}}"/>
+              <TextBlock Grid.Column="1" Text="Update"
+                         FontSize="12" FontWeight="Bold"
+                         VerticalAlignment="Center"
+                         Foreground="{Binding IsInstallStep, Converter={StaticResource StepLabelFg}}"/>
+            </Grid>
+          </StackPanel>
+
+          <!-- Bottom branding -->
+          <TextBlock Grid.Row="2"
+                     Text="XB Homebrew Vault"
+                     FontSize="10"
+                     Foreground="#447F3E"
+                     HorizontalAlignment="Center"
+                     Opacity="0.5"/>
+        </Grid>
+      </Border>
+
+      <!-- Right Panel: Wizard Content -->
+      <Border Grid.Row="1" Grid.Column="1" BorderThickness="0" Background="{StaticResource SurfaceBrush}">
+        <Grid RowDefinitions="*,Auto" Margin="20,16,20,16">
+
+          <!-- Step 0: Scanning -->
+          <StackPanel Grid.Row="0"
+                      IsVisible="{Binding IsScanStep}"
+                      VerticalAlignment="Center"
+                      HorizontalAlignment="Center"
+                      Spacing="12">
+            <Image x:Name="ScanSpinner"
+                   Source="avares://XBVault/Assets/Views/InstalledView/installed-spinner-48.png"
+                   Width="48" Height="48"
+                   Stretch="Uniform"
+                   HorizontalAlignment="Center"
+                   RenderTransformOrigin="50% 50%">
+              <Image.RenderTransform>
+                <RotateTransform Angle="0"/>
+              </Image.RenderTransform>
+            </Image>
+            <TextBlock Text="Scanning for updates..."
+                       FontSize="16" FontWeight="SemiBold"
+                       HorizontalAlignment="Center"/>
+            <TextBlock Text="{Binding ScanStatusText}"
+                       FontSize="12"
+                       Foreground="{StaticResource TextMutedBrush}"
+                       HorizontalAlignment="Center"/>
+            <ProgressBar IsIndeterminate="True"
+                         Width="220" Height="4"
+                         Foreground="{StaticResource AccentBrush}"/>
+          </StackPanel>
+
+          <!-- Step 1: Select Apps -->
+          <Grid Grid.Row="0"
+                IsVisible="{Binding IsSelectStep}"
+                RowDefinitions="Auto,Auto,*,Auto">
+
+            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
+              <TextBlock Text="Select apps to update"
+                         FontSize="16" FontWeight="SemiBold"/>
+              <TextBlock Text="Choose which outdated apps should be updated in this batch."
+                         FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                         TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <!-- Scan error -->
+            <Border Grid.Row="1"
+                    IsVisible="{Binding HasScanError}"
+                    Background="#22E74C3C"
+                    BorderBrush="{StaticResource DangerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12,10"
+                    Margin="0,0,0,10">
+              <TextBlock Text="{Binding ScanError}"
+                         FontSize="12"
+                         Foreground="{StaticResource DangerBrush}"
+                         TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- Select All bar -->
+            <Grid Grid.Row="1"
+                  IsVisible="{Binding HasItems}"
+                  ColumnDefinitions="*,Auto"
+                  Margin="0,0,0,8">
+              <TextBlock Text="{Binding SelectionSummary}"
+                         FontSize="12"
+                         Foreground="{StaticResource TextMutedBrush}"
+                         VerticalAlignment="Center"/>
+              <Button Grid.Column="1"
+                      Content="{Binding SelectAllButtonText}"
+                      Command="{Binding ToggleSelectAllCommand}"
+                      Padding="10,4"
+                      FontSize="12"/>
+            </Grid>
+
+            <!-- Empty state (all up to date) -->
+            <StackPanel Grid.Row="2"
+                        IsVisible="{Binding HasNoUpdates}"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="10">
+              <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-success-100.png"
+                     Width="72" Height="72" Stretch="Uniform"
+                     HorizontalAlignment="Center"/>
+              <TextBlock Text="Everything is up to date!"
+                         FontSize="16" FontWeight="SemiBold"
+                         HorizontalAlignment="Center"/>
+              <TextBlock Text="No installed apps currently have newer versions in the catalog."
+                         FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                         HorizontalAlignment="Center"
+                         TextWrapping="Wrap"
+                         TextAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Outdated apps list -->
+            <Border Grid.Row="2"
+                    IsVisible="{Binding HasItems}"
+                    Background="{StaticResource SurfaceAltBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="6">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Items}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:UpdateAllItem">
+                      <Border Padding="8,7"
+                              Margin="0,2"
+                              CornerRadius="4"
+                              Background="{StaticResource SurfaceBrush}"
+                              BorderBrush="{StaticResource BorderBrush}"
+                              BorderThickness="1">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                          <CheckBox Grid.Column="0"
+                                    IsChecked="{Binding IsSelected}"
+                                    IsEnabled="{Binding CanSelect}"
+                                    VerticalAlignment="Center"/>
+                          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}"
+                                       FontSize="13" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding VersionSummary}"
+                                       FontSize="11"
+                                       Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="{Binding StatusDetail}"
+                                       FontSize="10"
+                                       Foreground="#F39C12"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding NeedsMigration}"/>
+                          </StackPanel>
+                          <Border Grid.Column="2"
+                                  IsVisible="{Binding NeedsMigration}"
+                                  Background="#33F39C12"
+                                  BorderBrush="#88F39C12"
+                                  BorderThickness="1"
+                                  CornerRadius="4"
+                                  Padding="6,2"
+                                  VerticalAlignment="Center">
+                            <TextBlock Text="LEGACY ID"
+                                       FontSize="10"
+                                       FontWeight="Bold"
+                                       Foreground="#F39C12"/>
+                          </Border>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Border>
+
+            <!-- Migration note -->
+            <Border Grid.Row="3"
+                    IsVisible="{Binding HasMigrationItems}"
+                    Margin="0,8,0,0"
+                    Padding="10,6"
+                    CornerRadius="6"
+                    Background="#1AF39C12"
+                    BorderBrush="#55F39C12"
+                    BorderThickness="1">
+              <TextBlock Text="Apps marked LEGACY ID require individual migration from Browse/Installed to preserve save data."
+                         FontSize="11"
+                         Foreground="#F39C12"
+                         TextWrapping="Wrap"/>
+            </Border>
+          </Grid>
+
+          <!-- Step 2: Confirm -->
+          <Grid Grid.Row="0"
+                IsVisible="{Binding IsConfirmStep}"
+                RowDefinitions="Auto,*,Auto">
+
+            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
+              <TextBlock Text="Confirm batch update"
+                         FontSize="16" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding ConfirmHeaderText}"
+                         FontSize="13"
+                         Foreground="{StaticResource AccentBrush}"
+                         FontWeight="SemiBold"/>
+            </StackPanel>
+
+            <Border Grid.Row="1"
+                    Background="{StaticResource SurfaceAltBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="6">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding SelectedItems}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:UpdateAllItem">
+                      <Border Padding="10,7"
+                              Margin="0,2"
+                              CornerRadius="4"
+                              Background="{StaticResource SurfaceBrush}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                          <TextBlock Text="{Binding Name}"
+                                     FontSize="13" FontWeight="SemiBold"
+                                     VerticalAlignment="Center"
+                                     TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Grid.Column="1"
+                                     Text="{Binding VersionSummary}"
+                                     FontSize="12"
+                                     Foreground="{StaticResource AccentBrush}"
+                                     VerticalAlignment="Center"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Border>
+
+            <Border Grid.Row="2"
+                    Margin="0,10,0,0"
+                    Padding="10,8"
+                    CornerRadius="6"
+                    Background="#1A9ACA3C"
+                    BorderBrush="#449ACA3C"
+                    BorderThickness="1">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Updates install sequentially over each existing package to preserve your save data."
+                           FontSize="11"
+                           Foreground="{StaticResource TextBrush}"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="Keep your Xbox powered on and connected until all updates finish. If an app fails, remaining apps will still continue."
+                           FontSize="11"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- Step 3: Updating & Summary -->
+          <Grid Grid.Row="0"
+                IsVisible="{Binding IsInstallStep}"
+                RowDefinitions="Auto,*">
+
+            <!-- Progress header while updating -->
+            <StackPanel Grid.Row="0"
+                        IsVisible="{Binding IsUpdating}"
+                        Spacing="8"
+                        Margin="0,0,0,12">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Image x:Name="InstallSpinner"
+                       Source="avares://XBVault/Assets/Views/InstalledView/installed-spinner-48.png"
+                       Width="32" Height="32"
+                       Stretch="Uniform"
+                       VerticalAlignment="Center"
+                       RenderTransformOrigin="50% 50%">
+                  <Image.RenderTransform>
+                    <RotateTransform Angle="0"/>
+                  </Image.RenderTransform>
+                </Image>
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding UpdatingHeaderText}"
+                             FontSize="14" FontWeight="SemiBold"
+                             TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding CurrentStatusText}"
+                             FontSize="12"
+                             Foreground="{StaticResource TextMutedBrush}"
+                             TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Grid>
+
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Overall progress" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding OverallProgress, StringFormat={}{0:P0}}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                </Grid>
+                <ProgressBar Value="{Binding OverallProgress}" Minimum="0" Maximum="1" Height="6"
+                             Foreground="{StaticResource AccentBrush}"/>
+              </StackPanel>
+
+              <ProgressBar Value="{Binding ItemProgress}" Minimum="0" Maximum="1" Height="4"
+                           Foreground="#6B8F2A"/>
+            </StackPanel>
+
+            <!-- Final summary banner when complete -->
+            <Border Grid.Row="0"
+                    IsVisible="{Binding IsComplete}"
+                    Margin="0,0,0,12"
+                    Padding="12,10"
+                    CornerRadius="6"
+                    Background="{StaticResource SurfaceAltBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Grid VerticalAlignment="Center">
+                  <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-success-100.png"
+                         Width="40" Height="40" Stretch="Uniform"
+                         IsVisible="{Binding AllSucceeded}"/>
+                  <Image Source="avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-status-warning-20.png"
+                         Width="32" Height="32" Stretch="Uniform"
+                         IsVisible="{Binding HasPartialFailure}"/>
+                  <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-failure-100.png"
+                         Width="40" Height="40" Stretch="Uniform"
+                         IsVisible="{Binding AllFailedOrCancelled}"/>
+                </Grid>
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SummaryTitle}"
+                             FontSize="15" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding SummarySubtitle}"
+                             FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                             TextWrapping="Wrap"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Per-app live status list -->
+            <Border Grid.Row="1"
+                    Background="{StaticResource SurfaceAltBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="6">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding SelectedItems}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:UpdateAllItem">
+                      <Border Padding="8,7"
+                              Margin="0,2"
+                              CornerRadius="4"
+                              Background="{StaticResource SurfaceBrush}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                          <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}"
+                                       FontSize="13" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding VersionSummary}"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextMutedBrush}"/>
+                            <TextBlock Text="{Binding StatusDetail}"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextDimBrush}"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding HasStatusDetail}"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding StatusLabel}"
+                                       FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       IsVisible="{Binding IsPending}"/>
+                            <TextBlock Text="{Binding StatusLabel}"
+                                       FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       IsVisible="{Binding IsUpdating}"/>
+                            <TextBlock Text="✓ Updated"
+                                       FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource SuccessBrush}"
+                                       IsVisible="{Binding IsSucceeded}"/>
+                            <TextBlock Text="✗ Failed"
+                                       FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource DangerBrush}"
+                                       IsVisible="{Binding IsFailed}"/>
+                            <TextBlock Text="Cancelled"
+                                       FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource WarningBrush}"
+                                       IsVisible="{Binding IsCancelled}"/>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Border>
+          </Grid>
+
+          <!-- Footer Buttons -->
+          <Grid Grid.Row="1"
+                ColumnDefinitions="Auto,*,Auto,Auto"
+                Margin="0,14,0,0">
+
+            <Button Grid.Column="0"
+                    Command="{Binding GoBackCommand}"
+                    IsVisible="{Binding CanGoBack}"
+                    Padding="12,6">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-back-20.png"
+                       Width="16" Height="16" Stretch="Uniform"/>
+                <TextBlock Text="Back" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+
+            <Button Grid.Column="2"
+                    Content="Cancel"
+                    Command="{Binding CancelCommand}"
+                    IsVisible="{Binding CanCancel}"
+                    Padding="14,6"
+                    Margin="0,0,8,0"/>
+
+            <Button Grid.Column="2"
+                    Classes="Danger"
+                    Command="{Binding AbortCommand}"
+                    IsVisible="{Binding ShowAbortButton}"
+                    Padding="14,6"
+                    Margin="0,0,8,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-stop-16.png"
+                       Width="14" Height="14" Stretch="Uniform"/>
+                <TextBlock Text="Stop" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+
+            <Button Grid.Column="3"
+                    Classes="Accent"
+                    Content="Next &gt;"
+                    Command="{Binding GoNextCommand}"
+                    IsVisible="{Binding ShowNextButton}"
+                    IsEnabled="{Binding CanGoNext}"
+                    Padding="16,6"/>
+
+            <Button Grid.Column="3"
+                    Classes="Accent"
+                    Command="{Binding GoNextCommand}"
+                    IsVisible="{Binding ShowStartButton}"
+                    IsEnabled="{Binding CanGoNext}"
+                    Padding="16,6">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-update-20.png"
+                       Width="16" Height="16" Stretch="Uniform"/>
+                <TextBlock Text="{Binding StartButtonText}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+
+            <Button Grid.Column="3"
+                    Classes="Accent"
+                    Content="Done"
+                    Command="{Binding CloseCommand}"
+                    IsVisible="{Binding ShowFinishButton}"
+                    Padding="18,6"/>
+          </Grid>
+
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

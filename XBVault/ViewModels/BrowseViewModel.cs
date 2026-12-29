@@ -45,6 +45,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     public Action<CatalogItem>? ShowDetailAction { get; set; }
     public Action? CloseDetailAction { get; set; }
     public Action? ShowCustomInstallAction { get; set; }
+    public Action? ShowUpdateAllAction { get; set; }
     public Func<string, Task>? OpenCustomInstallWithFileAction { get; set; }
     public Action? OnCatalogLoaded { get; set; }
     public Func<InstalledPackage, Task<bool>>? ConfirmUninstallAsync { get; set; }
@@ -113,6 +114,9 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     private void OpenCustomInstall() => ShowCustomInstallAction?.Invoke();
 
     [RelayCommand]
+    private void OpenUpdateAll() => ShowUpdateAllAction?.Invoke();
+
+    [RelayCommand]
     private void AbortInstall()
     {
         if (_installCts is { IsCancellationRequested: false })
@@ -173,6 +177,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
                     item.IsInstalledOnXbox = false;
                     item.IsOutdatedOnXbox = false;
                 }
+                OutdatedCount = 0;
                 Logger.Debug("Disconnected — cleared installed badges");
             }
             RaiseDetailDerived();
@@ -193,7 +198,20 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Cursor))]
     [NotifyPropertyChangedFor(nameof(ShowNoItems))]
+    [NotifyPropertyChangedFor(nameof(CanUpdateAll))]
     private bool _isLoading;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanUpdateAll))]
+    [NotifyPropertyChangedFor(nameof(UpdateAllButtonText))]
+    [NotifyPropertyChangedFor(nameof(UpdateAllTooltip))]
+    private int _outdatedCount;
+
+    public bool CanUpdateAll => IsConnected && !IsLoading && OutdatedCount > 0;
+    public string UpdateAllButtonText => OutdatedCount > 0 ? $"Update All ({OutdatedCount})" : "Update All";
+    public string UpdateAllTooltip => OutdatedCount > 0
+        ? $"Update all {OutdatedCount} outdated app(s)"
+        : "All installed apps are up to date";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Cursor))]
@@ -372,7 +390,11 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             _ = UpdateInstalledBadgesAsync();
     }
 
-    partial void OnIsConnectedChanged(bool value) => RaiseDetailDerived();
+    partial void OnIsConnectedChanged(bool value)
+    {
+        RaiseDetailDerived();
+        OnPropertyChanged(nameof(CanUpdateAll));
+    }
 
     partial void OnIsUninstallingDetailChanged(bool value)
     {
@@ -484,7 +506,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     /// Fetches installed packages from Xbox and cross-references all catalog items
     /// to set IsInstalledOnXbox/IsOutdatedOnXbox for badge display.
     /// </summary>
-    private async Task UpdateInstalledBadgesAsync()
+    public async Task UpdateInstalledBadgesAsync()
     {
         if (!_authService.IsConfigured || !_authService.IsConnected) return;
 
@@ -498,6 +520,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             // so a stale leftover never makes the catalog item look outdated.
             var resolved = _versionChecker.ResolveInstalledPackages(packages);
             var summary = CatalogBadgeUpdater.Apply(_allItems, resolved);
+            OutdatedCount = summary.Outdated;
 
             Logger.Info($"Badge update: {summary.Matched} installed, {summary.Outdated} outdated of {_allItems.Count} catalog items");
         }

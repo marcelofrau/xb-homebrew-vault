@@ -193,6 +193,8 @@ public sealed class MobileUiActions
 
         _s.Tools.ShowCustomInstallAction = () => ShowMobileCustomInstall().FireAndForget("App.ShowMobileCustomInstall");
         _s.Browse.ShowCustomInstallAction = () => ShowMobileCustomInstall().FireAndForget("App.ShowMobileCustomInstall");
+        _s.Browse.ShowUpdateAllAction = OpenMobileUpdateAllWizard;
+        _s.Installed.ShowUpdateAllAction = OpenMobileUpdateAllWizard;
         _s.Browse.OpenUrlAction = url => PlatformHelper.OpenUrl(url);
         _s.Tools.OpenUrlAction = url => PlatformHelper.OpenUrl(url);
 
@@ -628,6 +630,37 @@ public sealed class MobileUiActions
             ShowMobileCustomInstallWithFile(filePath);
             return Task.CompletedTask;
         };
+    }
+
+    private void OpenMobileUpdateAllWizard()
+    {
+        if (!Auth.IsConnected)
+        {
+            ShowInfoDialogAsync(
+                "Not Connected",
+                "Connect to an Xbox first before updating apps.",
+                "Open Connection settings and connect to your Xbox Developer Mode console.")
+                .FireAndForget("MobileUiActions.UpdateAllNotConnected");
+            return;
+        }
+
+        var vm = new UpdateAllWizardViewModel(Auth, Package, _s.Install, _s.VersionChecker);
+        vm.OnUpdatesCompleted = () =>
+        {
+            _ = _s.Installed.RefreshPackagesCommand.ExecuteAsync(null);
+            _ = _s.Browse.UpdateInstalledBadgesAsync();
+            _ = _s.Update.ScanAsync();
+        };
+
+        var view = new MobileUpdateAllView();
+        vm.CloseAction = () =>
+        {
+            _main.CloseOverlay();
+            vm.Dispose();
+        };
+        view.SetViewModel(vm);
+        _main.ShowOverlay(view);
+        vm.ScanCommand.ExecuteAsync(null).FireAndForget("MobileUpdateAllView.Scan");
     }
 
     private void OpenBrowseDetail()

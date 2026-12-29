@@ -33,6 +33,7 @@ public partial class InstalledViewModel : ObservableObject
 
     public Func<string, Task>? OpenCustomInstallWithFileAction { get; set; }
     public Action? ShowCustomInstallAction { get; set; }
+    public Action? ShowUpdateAllAction { get; set; }
     public Func<Task>? RescanUpdatesAction { get; set; }
 
     public InstalledViewModel(
@@ -106,6 +107,7 @@ public partial class InstalledViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsPackageSelectedNotRunning))]
     [NotifyPropertyChangedFor(nameof(CanToggleAutostart))]
     [NotifyPropertyChangedFor(nameof(CanUpdateSelected))]
+    [NotifyPropertyChangedFor(nameof(CanUpdateAll))]
     [NotifyPropertyChangedFor(nameof(UpdateTooltipMessage))]
     private bool _isLoading;
 
@@ -122,6 +124,7 @@ public partial class InstalledViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanToggleAutostart))]
     [NotifyPropertyChangedFor(nameof(CanRefresh))]
     [NotifyPropertyChangedFor(nameof(CanUpdateSelected))]
+    [NotifyPropertyChangedFor(nameof(CanUpdateAll))]
     [NotifyPropertyChangedFor(nameof(UpdateTooltipMessage))]
     private bool _isUninstalling;
 
@@ -191,6 +194,7 @@ public partial class InstalledViewModel : ObservableObject
         OnPropertyChanged(nameof(IsPackageSelectedNotRunning));
         OnPropertyChanged(nameof(IsSelectedPackageAutostart));
         OnPropertyChanged(nameof(CanToggleAutostart));
+        NotifyUpdateAllState();
     }
 
     partial void OnIsLoadingChanged(bool value)
@@ -221,6 +225,20 @@ public partial class InstalledViewModel : ObservableObject
     public bool CanToggleAutostart => IsPackageSelected && !IsSelectedPackageAutostart;
     public bool CanRefresh => !IsUninstalling && IsConnected;
     public bool CanUpdateSelected => IsPackageSelected && (SelectedPackage?.IsOutdated ?? false);
+    public int OutdatedCount => _allPackages.Count(p => p.IsOutdated);
+    public bool CanUpdateAll => IsConnected && !IsLoading && !IsUninstalling && OutdatedCount > 0;
+    public string UpdateAllButtonText => OutdatedCount > 0 ? $"Update All ({OutdatedCount})" : "Update All";
+    public string UpdateAllTooltip => OutdatedCount > 0
+        ? $"Update all {OutdatedCount} outdated app(s)"
+        : "All installed apps are up to date";
+
+    private void NotifyUpdateAllState()
+    {
+        OnPropertyChanged(nameof(OutdatedCount));
+        OnPropertyChanged(nameof(CanUpdateAll));
+        OnPropertyChanged(nameof(UpdateAllButtonText));
+        OnPropertyChanged(nameof(UpdateAllTooltip));
+    }
     public string UpdateActionLabel => SelectedPackage?.NeedsMigration == true
         ? "Update & migrate data"
         : "Update";
@@ -319,6 +337,9 @@ public partial class InstalledViewModel : ObservableObject
 
     [RelayCommand]
     private void OpenCustomInstall() => ShowCustomInstallAction?.Invoke();
+
+    [RelayCommand]
+    private void OpenUpdateAll() => ShowUpdateAllAction?.Invoke();
 
     [RelayCommand]
     private async Task UpdateSelectedAsync()
@@ -466,6 +487,7 @@ public partial class InstalledViewModel : ObservableObject
             {
                 var (_, outdated) = await CheckOutdatedAsync(pkg);
                 pkg.IsOutdated = outdated;
+                NotifyUpdateAllState();
             }
             catch (Exception ex)
             {
@@ -796,6 +818,7 @@ public partial class InstalledViewModel : ObservableObject
                 SyncIgnoreUpdateFlags();
             }
 
+            NotifyUpdateAllState();
             LastUpdated = "Updated: " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
             Logger.Info($"User-installed packages shown: {Packages.Count}, running: {_allPackages.Count(p => p.IsRunning)}");
 

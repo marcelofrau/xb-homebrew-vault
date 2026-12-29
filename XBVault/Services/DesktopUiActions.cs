@@ -105,6 +105,8 @@ public sealed class DesktopUiActions
         _s.Tools.ShowCustomInstallAction = OpenCustomInstall;
         _s.Browse.ShowCustomInstallAction = OpenCustomInstall;
         _s.Installed.ShowCustomInstallAction = OpenCustomInstall;
+        _s.Browse.ShowUpdateAllAction = OpenUpdateAllWizard;
+        _s.Installed.ShowUpdateAllAction = OpenUpdateAllWizard;
 
         _s.Browse.OpenCustomInstallWithFileAction = OpenCustomInstallWithFileAsync;
         _s.Installed.OpenCustomInstallWithFileAction = OpenCustomInstallWithFileAsync;
@@ -604,6 +606,34 @@ public sealed class DesktopUiActions
         };
         vm.CloseAction = win.Close;
         win.Opened += async (_, _) => await vm.LoadCommand.ExecuteAsync(null);
+        win.ShowDialog(_main);
+    }
+
+    private void OpenUpdateAllWizard()
+    {
+        if (!Auth.IsConnected)
+        {
+            var errDlg = new ErrorDialog(
+                "Not Connected",
+                "Connect to an Xbox first before updating apps.",
+                "Go to the sidebar and connect to your Xbox Developer Mode console.",
+                ErrorDialogType.Warn);
+            errDlg.ConnectAction = () => _s.Main.ConnectCommand.ExecuteAsync(null);
+            errDlg.ShowDialog(_main);
+            return;
+        }
+
+        var vm = new UpdateAllWizardViewModel(Auth, Package, _s.Install, _s.VersionChecker);
+        vm.OnUpdatesCompleted = () =>
+        {
+            _ = _s.Installed.RefreshPackagesCommand.ExecuteAsync(null);
+            _ = _s.Browse.UpdateInstalledBadgesAsync();
+            _ = _s.Update.ScanAsync();
+        };
+        var win = new UpdateAllWizardWindow { DataContext = vm };
+        vm.CloseAction = () => win.Close();
+        win.Opened += async (_, _) => await vm.ScanCommand.ExecuteAsync(null);
+        win.Closed += (_, _) => vm.Dispose();
         win.ShowDialog(_main);
     }
 
