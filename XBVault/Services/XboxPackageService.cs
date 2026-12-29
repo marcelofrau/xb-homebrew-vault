@@ -9,12 +9,14 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using XBVault.Helpers;
 using XBVault.Models;
 
 namespace XBVault.Services;
 
 public class XboxPackageService : IXboxPackageService
 {
+    public string? LastInstallError { get; private set; }
     // Time budgets. Instance settable so integration tests can shrink them (and the
     // poll delays) to run fast against a stubbed HTTP layer.
     internal TimeSpan MainPollTimeout { get; set; } = TimeSpan.FromSeconds(40);
@@ -22,6 +24,7 @@ public class XboxPackageService : IXboxPackageService
     internal TimeSpan IdlePollTimeout { get; set; } = TimeSpan.FromSeconds(20);
     internal TimeSpan PollDelay { get; set; } = TimeSpan.FromSeconds(2);
     internal TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(3);
+    internal TimeSpan VerifyRetryDelay { get; set; } = TimeSpan.FromSeconds(5);
 
     private readonly XboxAuthService _auth;
 
@@ -251,6 +254,7 @@ public class XboxPackageService : IXboxPackageService
 
     public async Task<bool> InstallPackageAsync(string packagePath, string[] dependencies, IProgress<InstallProgressInfo>? progress = null, CancellationToken cancellationToken = default)
     {
+        LastInstallError = null;
         if (!_auth.IsConfigured)
         {
             Logger.Warn("Install called but not configured");
@@ -264,8 +268,10 @@ public class XboxPackageService : IXboxPackageService
 
         var totalFiles = 1 + dependencies.Length;
         var mainName = Path.GetFileName(packagePath);
-        var targetIdentity = XboxResponseParser.ParseMsixPackageName(packagePath)
+        var manifestIdentity = XboxResponseParser.ParseMsixIdentity(packagePath);
+        var targetIdentity = manifestIdentity?.Name
             ?? Path.GetFileNameWithoutExtension(packagePath);
+        var expectedVersion = manifestIdentity?.Version;
 
         try
         {
@@ -302,7 +308,7 @@ public class XboxPackageService : IXboxPackageService
             if (mainWait == PackageManagerWaitResult.Failed)
             {
                 Logger.Error($"Main package install reported failure: {mainName}");
-                return await ResolveFinalResultAsync(mainName, targetIdentity);
+                return false;
             }
 
             // Upload dependencies one at a time. A dependency is a framework (VCLibs,
@@ -355,7 +361,7 @@ public class XboxPackageService : IXboxPackageService
                         skippedDependencies++;
                         continue;
                     case PackageManagerWaitResult.Cancelled:
-                        return await ResolveFinalResultAsync(mainName, targetIdentity, skippedDependencies, failedDependencies);
+                        return await ResolveFinalResultAsync(mainName, targetIdentity, expectedVersion, skippedDependencies, failedDependencies);
                     case PackageManagerWaitResult.Failed:
                     case PackageManagerWaitResult.TimedOut:
                         Logger.Warn($"  Dependency deploy unresolved ({depWait}): {depName} — continuing; final check decides");
@@ -384,13 +390,19 @@ public class XboxPackageService : IXboxPackageService
             if (finalWait == PackageManagerWaitResult.Ready)
                 return ReportSuccess(mainName, skippedDependencies, failedDependencies, await TryLogInstalledIdentityAsync(targetIdentity));
 
-            return await ResolveFinalResultAsync(mainName, targetIdentity, skippedDependencies, failedDependencies);
+            if (finalWait == PackageManagerWaitResult.Failed)
+            {
+                Logger.Error($"Package install reported final failure: {mainName}");
+                return false;
+            }
+
+            return await ResolveFinalResultAsync(mainName, targetIdentity, expectedVersion, skippedDependencies, failedDependencies);
         }
         catch (OperationCanceledException)
         {
             // User aborted mid-deploy — resolve the true result via the installed-packages
             // API instead of blindly reporting failure.
-            return await ResolveFinalResultAsync(Path.GetFileName(packagePath), targetIdentity);
+            return await ResolveFinalResultAsync(Path.GetFileName(packagePath), targetIdentity, expectedVersion);
         }
         catch (Exception ex)
         {
@@ -407,14 +419,19 @@ public class XboxPackageService : IXboxPackageService
     /// the console). Uses no caller token, so a user abort does not turn an installed
     /// app into a "failed" result.
     /// </summary>
-    private async Task<bool> ResolveFinalResultAsync(string mainName, string targetIdentity, int skippedDependencies = 0, int failedDependencies = 0)
+    private async Task<bool> ResolveFinalResultAsync(
+        string mainName,
+        string targetIdentity,
+        string? expectedVersion = null,
+        int skippedDependencies = 0,
+        int failedDependencies = 0)
     {
         var present = false;
+        string? staleVersionFound = null;
         try
         {
             var installed = await GetInstalledPackagesAsync();
-            var found = installed.FirstOrDefault(p =>
-                p.FullName?.StartsWith(targetIdentity + "_", StringComparison.OrdinalIgnoreCase) == true);
+            var found = FindInstalledTarget(installed, targetIdentity, expectedVersion, out staleVersionFound);
             present = found is not null;
             if (found is not null)
                 Logger.Info($"Install verified via installed-packages API: {found.FullName}");
@@ -422,11 +439,12 @@ public class XboxPackageService : IXboxPackageService
             // Xbox package list can lag behind the settle signal — retry once after a brief delay
             if (!present)
             {
-                Logger.Warn("Package not found in installed list, retrying in 5 s (Xbox package list may lag)...");
-                await Task.Delay(5000);
+                Logger.Warn(staleVersionFound is not null
+                    ? $"Installed list still shows older version {staleVersionFound} (expected {expectedVersion}), retrying in {VerifyRetryDelay.TotalSeconds:0.#} s..."
+                    : $"Package not found in installed list, retrying in {VerifyRetryDelay.TotalSeconds:0.#} s (Xbox package list may lag)...");
+                await Task.Delay(VerifyRetryDelay);
                 installed = await GetInstalledPackagesAsync();
-                found = installed.FirstOrDefault(p =>
-                    p.FullName?.StartsWith(targetIdentity + "_", StringComparison.OrdinalIgnoreCase) == true);
+                found = FindInstalledTarget(installed, targetIdentity, expectedVersion, out staleVersionFound);
                 present = found is not null;
                 if (found is not null)
                     Logger.Info($"Install verified on retry: {found.FullName}");
@@ -448,8 +466,57 @@ public class XboxPackageService : IXboxPackageService
             return true;
         }
 
-        Logger.Error($"Install result: FAILED — {mainName} not present in installed packages");
+        if (staleVersionFound is not null)
+        {
+            LastInstallError ??= $"Update did not apply: Xbox still has v{staleVersionFound} installed (expected v{expectedVersion}).";
+            Logger.Error($"Install result: FAILED — {mainName} did not update (still v{staleVersionFound}, expected v{expectedVersion})");
+        }
+        else
+        {
+            Logger.Error($"Install result: FAILED — {mainName} not present in installed packages");
+        }
         return false;
+    }
+
+    private static InstalledPackage? FindInstalledTarget(
+        List<InstalledPackage> installed,
+        string targetIdentity,
+        string? expectedVersion,
+        out string? staleVersionFound)
+    {
+        staleVersionFound = null;
+        var matches = installed
+            .Where(p => p.FullName?.StartsWith(targetIdentity + "_", StringComparison.OrdinalIgnoreCase) == true)
+            .ToList();
+
+        if (matches.Count == 0)
+            return null;
+
+        if (string.IsNullOrWhiteSpace(expectedVersion))
+            return matches[0];
+
+        foreach (var pkg in matches)
+        {
+            var ver = ExtractInstalledVersion(pkg);
+            if (string.IsNullOrWhiteSpace(ver) || !VersionComparison.IsNewer(expectedVersion, ver))
+                return pkg;
+
+            staleVersionFound = ver;
+        }
+
+        return null;
+    }
+
+    private static string? ExtractInstalledVersion(InstalledPackage pkg)
+    {
+        if (!string.IsNullOrWhiteSpace(pkg.Version))
+            return pkg.Version;
+
+        if (string.IsNullOrWhiteSpace(pkg.FullName))
+            return null;
+
+        var parts = pkg.FullName.Split('_');
+        return parts.Length >= 2 && !string.IsNullOrWhiteSpace(parts[1]) ? parts[1] : null;
     }
 
     private static bool ReportSuccess(string mainName, int skippedDependencies, int failedDependencies, string? resolvedIdentity)
@@ -742,6 +809,7 @@ public class XboxPackageService : IXboxPackageService
                     if (XboxResponseParser.IsFatalDeploymentError(body, out var deployError))
                     {
                         Logger.Error($"Package manager deployment failed: {deployError}");
+                        LastInstallError = FormatDeploymentError(body, deployError);
                         return PackageManagerWaitResult.Failed;
                     }
 
@@ -765,6 +833,34 @@ public class XboxPackageService : IXboxPackageService
         }
         Logger.Warn("Timed out waiting for package manager");
         return PackageManagerWaitResult.TimedOut;
+    }
+
+    private static string FormatDeploymentError(string body, string fallback)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            var root = doc.RootElement;
+            var code = root.TryGetProperty("Code", out var c) ? c.GetInt32() : 0;
+            var reason = root.TryGetProperty("Reason", out var r) ? r.GetString()?.Trim() : null;
+
+            // 0x80073CFB (-2147009285): ERROR_PACKAGE_ALREADY_EXISTS — e.g., an unpackaged
+            // (Visual Studio / loose folder) deploy cannot be overwritten by a packaged MSIX.
+            if (code == unchecked((int)0x80073CFB))
+            {
+                var baseMsg = !string.IsNullOrWhiteSpace(reason) ? reason : "A conflicting version of this package is already installed.";
+                return $"{baseMsg} Uninstall the existing unpackaged (Visual Studio) version on Xbox first, then install again.";
+            }
+
+            if (!string.IsNullOrWhiteSpace(reason))
+                return reason;
+        }
+        catch
+        {
+            // Fall through to fallback
+        }
+
+        return fallback;
     }
 
     /// <summary>

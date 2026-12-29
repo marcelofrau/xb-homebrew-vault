@@ -425,7 +425,9 @@ public class PackageInstallService
         return result
             ? InstallResult.Ok()
             : InstallResult.Fail(InstallFailureStage.Install,
-                "Xbox rejected the install. The package may be incompatible, corrupted during transfer, or the console rejected it. Check the logs for details.");
+                !string.IsNullOrWhiteSpace(_packageService.LastInstallError)
+                    ? _packageService.LastInstallError!
+                    : "Xbox rejected the install. The package may be incompatible, corrupted during transfer, or the console rejected it. Check the logs for details.");
     }
 
     private void RecordVersionOverrideIfNeeded(CatalogItem item, string? installedManifestVersion)

@@ -87,7 +87,8 @@ public class XboxPackageInstallFlowTests : IDisposable
             DepPollTimeout = TimeSpan.FromSeconds(1),
             IdlePollTimeout = TimeSpan.FromSeconds(1),
             PollDelay = TimeSpan.FromMilliseconds(1),
-            RetryDelay = TimeSpan.FromMilliseconds(1)
+            RetryDelay = TimeSpan.FromMilliseconds(1),
+            VerifyRetryDelay = TimeSpan.FromMilliseconds(1)
         };
         return (svc, handler, portal);
     }
@@ -152,9 +153,13 @@ public class XboxPackageInstallFlowTests : IDisposable
                 "devhome" => Json(BlockerBody, HttpStatusCode.OK),
                 "target" => Json(BlockerTargetBody, HttpStatusCode.OK),
                 "deploying" => Json("{\"Reason\":\"deployment in progress\"}", HttpStatusCode.OK),
+                "unpackaged-conflict" => Json(UnpackagedConflictBody, HttpStatusCode.OK),
                 _ => new HttpResponseMessage(HttpStatusCode.NoContent)
             };
         }
+
+        public string UnpackagedConflictBody =>
+            "{\"Code\":-2147009285,\"CodeText\":\"Package already installed.\",\"Reason\":\"Another user has already installed an unpackaged version of this app.\",\"Success\":false}";
 
         public string BlockerBody => $"{{\"Code\":-2147009278,\"CodeText\":\"The package could not be installed because resources it modifies are currently in use.\\r\\n\",\"Reason\":\"{ResourceInUseReason}{DevHomePfn}.\",\"Success\":false}}";
 
@@ -355,5 +360,46 @@ public class XboxPackageInstallFlowTests : IDisposable
             .Where(r => r.Method == HttpMethod.Delete && r.RequestUri?.AbsolutePath == "/api/taskmanager/app")
             .ToList();
         Assert.Empty(kills);
+    }
+
+    [Fact]
+    public async Task Install_FatalUnpackagedConflictDuringUpdate_FailsInsteadOfVerifyingOldInstalledVersion()
+    {
+        // Regression: when updating an app already installed via loose/unpackaged deploy,
+        // Xbox returns 0x80073CFB (-2147009285, Success=false). Previously, InstallPackageAsync
+        // fell through to ResolveFinalResultAsync, saw the OLD installed version still present,
+        // and falsely reported SUCCESS.
+        var portal = new Portal
+        {
+            BlockMode = "unpackaged-conflict",
+            PackagesJson = "{\"HolographicAvailable\":false,\"InstalledPackages\":[{\"PackageFullName\":\"XFiles.Xbox_1.7.0.1524_x64__jgz7qwhvc5jpc\",\"Name\":\"X-Files\",\"PackageFamilyName\":\"XFiles.Xbox\"}]}"
+        };
+        var (svc, _, _) = CreateService(portal);
+        var main = CreateBundle("XFiles_1.8.0.1527_x64.msixbundle", "XFiles.Xbox", "1.8.0.1527");
+
+        var ok = await svc.InstallPackageAsync(main, []);
+
+        Assert.False(ok);
+        Assert.NotNull(svc.LastInstallError);
+        Assert.Contains("unpackaged", svc.LastInstallError, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Install_VerificationRejectsStaleOlderVersionOnUpdate()
+    {
+        // When verification runs after a non-target blocker (0x80073D02) during an update,
+        // seeing only the OLD version (1.7.0.1524) when installing 1.8.0.1527 must NOT count as success.
+        var portal = new Portal
+        {
+            BlockMode = "devhome",
+            PackagesJson = "{\"HolographicAvailable\":false,\"InstalledPackages\":[{\"PackageFullName\":\"XFiles.Xbox_1.7.0.1524_x64__jgz7qwhvc5jpc\",\"Name\":\"X-Files\",\"PackageFamilyName\":\"XFiles.Xbox\"}]}"
+        };
+        var (svc, _, _) = CreateService(portal);
+        var main = CreateBundle("XFiles_1.8.0.1527_x64.msixbundle", "XFiles.Xbox", "1.8.0.1527");
+
+        var ok = await svc.InstallPackageAsync(main, []);
+
+        Assert.False(ok);
+        Assert.Contains("1.7.0.1524", svc.LastInstallError ?? string.Empty);
     }
 }

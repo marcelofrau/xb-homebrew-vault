@@ -55,4 +55,9 @@ public interface IXboxPackageService
     /// Installs a package and its dependency files, reporting staged progress.
     /// </summary>
     Task<bool> InstallPackageAsync(string packagePath, string[] dependencies, IProgress<InstallProgressInfo>? progress = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Human-readable reason from the most recent failed <see cref="InstallPackageAsync"/> call, when available.
+    /// </summary>
+    string? LastInstallError => null;
 }
