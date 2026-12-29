@@ -45,6 +45,18 @@ public static class AppUrls
     public const string DriveDownloadTemplate =
         "https://drive.google.com/uc?export=download&id={0}";
 
+    public const string GitHubReleaseByTagTemplate =
+        "https://api.github.com/repos/{0}/{1}/releases/tags/{2}";
+
+    public const string GitHubReleaseLatestTemplate =
+        "https://api.github.com/repos/{0}/{1}/releases/latest";
+
+    public const string GitHubReleasesListTemplate =
+        "https://api.github.com/repos/{0}/{1}/releases?per_page=1";
+
+    public const string GitHubExpandedAssetsTemplate =
+        "https://github.com/{0}/{1}/releases/expanded_assets/{2}";
+
     public const string DiscordRevives =
         "https://discord.gg/cBYsQCS7j7";
 
@@ -69,7 +81,23 @@ public static class AppUrls
 
     public static string DriveDownload(string fileId) => string.Format(CultureInfo.InvariantCulture, DriveDownloadFormat, fileId);
 
+    public static string GitHubReleaseByTag(string owner, string repo, string tag) =>
+        string.Format(CultureInfo.InvariantCulture, GitHubReleaseByTagFormat, Uri.EscapeDataString(owner), Uri.EscapeDataString(repo), Uri.EscapeDataString(tag));
+
+    public static string GitHubReleaseLatest(string owner, string repo) =>
+        string.Format(CultureInfo.InvariantCulture, GitHubReleaseLatestFormat, Uri.EscapeDataString(owner), Uri.EscapeDataString(repo));
+
+    public static string GitHubReleasesList(string owner, string repo) =>
+        string.Format(CultureInfo.InvariantCulture, GitHubReleasesListFormat, Uri.EscapeDataString(owner), Uri.EscapeDataString(repo));
+
+    public static string GitHubExpandedAssets(string owner, string repo, string tag) =>
+        string.Format(CultureInfo.InvariantCulture, GitHubExpandedAssetsFormat, Uri.EscapeDataString(owner), Uri.EscapeDataString(repo), Uri.EscapeDataString(tag));
+
     private static readonly CompositeFormat GoFileUploadFormat = CompositeFormat.Parse(GoFileUploadTemplate);
     private static readonly CompositeFormat GoFileContentsFormat = CompositeFormat.Parse(GoFileContentsTemplate);
     private static readonly CompositeFormat DriveDownloadFormat = CompositeFormat.Parse(DriveDownloadTemplate);
+    private static readonly CompositeFormat GitHubReleaseByTagFormat = CompositeFormat.Parse(GitHubReleaseByTagTemplate);
+    private static readonly CompositeFormat GitHubReleaseLatestFormat = CompositeFormat.Parse(GitHubReleaseLatestTemplate);
+    private static readonly CompositeFormat GitHubReleasesListFormat = CompositeFormat.Parse(GitHubReleasesListTemplate);
+    private static readonly CompositeFormat GitHubExpandedAssetsFormat = CompositeFormat.Parse(GitHubExpandedAssetsTemplate);
 }

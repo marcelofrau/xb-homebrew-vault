@@ -158,7 +158,7 @@
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"
                   Margin="16,0,0,0">
               <TextBox Text="{Binding SourceUrl}"
-                       PlaceholderText="https://example.com/package.appx"
+                       PlaceholderText="https://github.com/user/repo/releases/tag/... or direct package URL"
                        FontSize="12"/>
               <Button Grid.Column="1"
                       Padding="12,6"

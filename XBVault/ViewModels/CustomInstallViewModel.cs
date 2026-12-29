@@ -355,7 +355,8 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
                     CurrentStep = 2;
                     return;
                 }
-                if (!Uri.TryCreate(SourceUrl, UriKind.Absolute, out var parsedUri) ||
+                var trimmedUrl = SourceUrl.Trim();
+                if (!Uri.TryCreate(trimmedUrl, UriKind.Absolute, out var parsedUri) ||
                     (parsedUri.Scheme != "http" && parsedUri.Scheme != "https"))
                 {
                     Logger.Warn($"AnalyzeAsync: invalid URL — {SourceUrl}");
@@ -364,11 +365,11 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
                     CurrentStep = 2;
                     return;
                 }
-                Logger.Debug($"AnalyzeAsync: download mode — {SourceUrl}");
+                Logger.Debug($"AnalyzeAsync: download mode — {trimmedUrl}");
                 StatusText = "Resolving URL...";
-                var (resolvedUrl, suggestedName) = await UrlResolverService.ResolveAsync(SourceUrl);
-                if (resolvedUrl != SourceUrl)
-                    Logger.Info($"AnalyzeAsync: URL resolved — {SourceUrl} → {resolvedUrl}");
+                var (resolvedUrl, suggestedName) = await UrlResolverService.ResolveAsync(trimmedUrl, ct);
+                if (resolvedUrl != trimmedUrl)
+                    Logger.Info($"AnalyzeAsync: URL resolved — {trimmedUrl} → {resolvedUrl}");
                 StatusText = "Downloading and analyzing...";
                 await DownloadAndAnalyzeAsync(resolvedUrl, suggestedName);
             }
