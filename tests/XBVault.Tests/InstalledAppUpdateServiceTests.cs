@@ -309,4 +309,53 @@ public class InstalledAppUpdateServiceTests : IDisposable
         service.Stop();
         tasks.Stop();
     }
+
+    [Fact]
+    public async Task ScanAsync_SideBySideOldAndNewInstall_DoesNotNotifyWhenLatestAlreadyInstalled()
+    {
+        // Regression: having both an older copy (1.1.9.0) and the current release (1.2.0.2)
+        // of the same catalog app installed side-by-side must NOT fire an update toast.
+        var oldDolphin = new InstalledPackage
+        {
+            Name = "Dolphin Emulator",
+            Version = "1.1.9.0",
+            FullName = "3143e227_1.1.9.0_x64__abc",
+            PackageFamilyName = "3143e227",
+            Publisher = "CN=Stern",
+            Origin = InstalledPackage.OriginDeveloperSigned,
+            CanUninstall = true
+        };
+        var currentDolphin = new InstalledPackage
+        {
+            Name = "Dolphin",
+            Version = "1.2.0.2",
+            FullName = "DolphinEmulator.DolphinUWP_1.2.0.2_x64__xyz",
+            PackageFamilyName = "DolphinEmulator.DolphinUWP",
+            Publisher = "CN=DanP142",
+            Origin = InstalledPackage.OriginDeveloperSigned,
+            CanUninstall = true
+        };
+        var outdatedXFiles = new InstalledPackage
+        {
+            Name = "X-Files",
+            Version = "1.7.0.1524",
+            FullName = "XFiles.Xbox_1.7.0.1524_x64__jgz",
+            PackageFamilyName = "XFiles.Xbox",
+            Publisher = "CN=X-Files",
+            Origin = InstalledPackage.OriginDeveloperSigned,
+            CanUninstall = true
+        };
+
+        var (service, _, notifications, _, _) = Build(
+            [Item("Dolphin", "1.2.0.2"), Item("X-Files", "1.8.0.1527")],
+            [oldDolphin, currentDolphin, outdatedXFiles]);
+
+        await service.ScanAsync();
+
+        var toast = Assert.Single(notifications.Active);
+        Assert.Equal("1 app update available", toast.Title);
+        var action = Assert.Single(toast.Actions);
+        Assert.Contains("X-Files", action.Label);
+        Assert.DoesNotContain("Dolphin", action.Label);
+    }
 }

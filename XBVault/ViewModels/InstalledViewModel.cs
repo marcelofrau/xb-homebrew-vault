@@ -225,7 +225,33 @@ public partial class InstalledViewModel : ObservableObject
     public bool CanToggleAutostart => IsPackageSelected && !IsSelectedPackageAutostart;
     public bool CanRefresh => !IsUninstalling && IsConnected;
     public bool CanUpdateSelected => IsPackageSelected && (SelectedPackage?.IsOutdated ?? false);
-    public int OutdatedCount => _allPackages.Count(p => p.IsOutdated);
+    public int OutdatedCount => CountDistinctOutdatedApps(_allPackages);
+
+    private static int CountDistinctOutdatedApps(IEnumerable<InstalledPackage> packages)
+    {
+        var count = 0;
+        var byCatalog = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var pkg in packages)
+        {
+            if (string.IsNullOrWhiteSpace(pkg.MatchedCatalogId))
+            {
+                if (pkg.IsOutdated)
+                    count++;
+                continue;
+            }
+
+            // A catalog app is only outdated for batch updates when ALL installed copies
+            // of that app are outdated (if the latest version is already installed side-by-side,
+            // do not count the stale sibling copy).
+            if (byCatalog.TryGetValue(pkg.MatchedCatalogId, out var currentlyOutdated))
+                byCatalog[pkg.MatchedCatalogId] = currentlyOutdated && pkg.IsOutdated;
+            else
+                byCatalog[pkg.MatchedCatalogId] = pkg.IsOutdated;
+        }
+
+        return count + byCatalog.Values.Count(v => v);
+    }
     public bool CanUpdateAll => IsConnected && !IsLoading && !IsUninstalling && OutdatedCount > 0;
     public string UpdateAllButtonText => OutdatedCount > 0 ? $"Update All ({OutdatedCount})" : "Update All";
     public string UpdateAllTooltip => OutdatedCount > 0

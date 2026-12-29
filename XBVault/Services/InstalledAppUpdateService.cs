@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using XBVault.Models;
+using XBVault.ViewModels;
 
 namespace XBVault.Services;
 
@@ -81,30 +82,33 @@ public class InstalledAppUpdateService
 
         try
         {
-            var packages = await _packageService.GetInstalledPackagesAsync();
+            var rawPackages = await _packageService.GetInstalledPackagesAsync();
+            var packages = rawPackages
+                .Where(InstalledViewModel.ShouldDisplayInInstalledList)
+                .ToList();
+
+            ct.ThrowIfCancellationRequested();
+
+            // Deduplicate by catalog item keeping the highest installed version (matching
+            // Browse badges and the Update All wizard) so an older side-by-side install
+            // never triggers a false update toast when the latest version is already present.
+            var resolved = _versionChecker.ResolveInstalledPackages(packages, ignoreSuppression: true);
             var outdated = new List<OutdatedPackage>();
-            var matched = 0;
-            var unmatched = new List<string>();
-            foreach (var pkg in packages)
+            foreach (var (_, (pkg, isOutdated)) in resolved)
             {
                 ct.ThrowIfCancellationRequested();
+                if (!isOutdated) continue;
                 var op = _versionChecker.FindOutdated(pkg, ignoreSuppression: true);
                 if (op is not null)
-                {
                     outdated.Add(op);
-                    matched++;
-                }
-                else
-                {
-                    var (catalogMatch, _) = _versionChecker.FindCatalogMatch(pkg, ignoreSuppression: true);
-                    if (catalogMatch is not null)
-                        matched++;
-                    else
-                        unmatched.Add(pkg.Name);
-                }
             }
 
-            Logger.Info($"InstalledAppUpdateService: scan found {outdated.Count} outdated of {packages.Count} packages ({matched} matched, {unmatched.Count} unmatched)");
+            var unmatched = packages
+                .Where(p => _versionChecker.FindCatalogMatch(p, ignoreSuppression: true).match is null)
+                .Select(p => p.Name)
+                .ToList();
+
+            Logger.Info($"InstalledAppUpdateService: scan found {outdated.Count} outdated of {packages.Count} user packages ({resolved.Count} matched, {unmatched.Count} unmatched)");
             foreach (var op in outdated)
                 Logger.Info($"  {op.Catalog.Name}: {op.InstalledVersion} → {op.AvailableVersion}");
             if (unmatched.Count > 0)
