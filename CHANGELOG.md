@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.3.0] — 2026-12-29
+
+### Added
+
+- **Update All multi-step wizard (Desktop & Mobile)** — new **Update All (N)** buttons on both **Browse** and **Installed** open a dedicated 4-step wizard (**Scan** → **Select Apps** → **Confirm** → **Update**) showing every outdated app (`installed → available`), per-app checkboxes with *Select All / Deselect All*, explicit confirmation before installing, live overall and per-app progress, an **Abort/Stop** button, resilient sequential execution (continuing remaining apps if one fails), and a per-app summary with automatic refresh of Installed, Browse badges, and update notifications; apps requiring legacy package identity migration are clearly badged (`LEGACY ID`) and excluded from batch overwrite to protect save data
+- **GitHub Releases URL resolution in Custom Install** — `UrlResolverService` now resolves GitHub release URLs (`/releases/tag/<tag>`, `/releases/latest`, `/releases`, and repository root URLs) directly to the best Xbox/UWP asset (`.msixbundle`, `.appxbundle`, `.msix`, `.appx`, `.zip`), automatically skipping dependency runtimes (`VCLibs`, `.NET.Native`, etc.) and non-Xbox platform builds (Linux/macOS/ARM), with automatic pre-release fallback when `/releases/latest` returns 404 and HTML `expanded_assets` fallback if GitHub API rate-limits unauthenticated requests
+
+### Fixed
+
+- **Xbox OS / Microsoft Store apps leaking into Installed tab** — fixed `InstalledPackage` to use the real Windows `Windows.ApplicationModel.PackageOrigin` enum (`2 = Inbox`, `3 = Store`, `4 = DeveloperUnsigned`, `5 = DeveloperSigned`) instead of the inverted legacy mapping (`1 = Store`, `3 = Developer`); `InstalledViewModel.ShouldDisplayInInstalledList` now hides all Inbox (`2`) and Store/OS Microsoft packages (e.g. `XdashLauncher`, `AdsLauncher`, `Microsoft.XboxDevices`, `Xbox.BroadcastSetup`, `Dev Home`, `Microsoft Edge`) while still preserving uninstallable developer/sideloaded apps (including mouse-hacked builds); also aligned `VersionCheckerService`, `PackageIdentityComparer`, `PortalAppFilesService`, and `LoopbackExemptViewModel` to the real `PackageOrigin` constants
+- **False "SUCCESS" on failed updates & stale version verification** — `XboxPackageService.InstallPackageAsync` no longer masks fatal Xbox Device Portal deployment failures (`Success: false`, such as `0x80073CFB` unpackaged/Visual Studio deploy conflicts) as success by matching the previously installed version; fallback verification now checks that the installed version is `>=` the incoming manifest version, and surfaces the real Xbox deployment reason (`LastInstallError`, with an actionable hint for `0x80073CFB`) directly in the UI
+- **Duplicate update toasts for side-by-side installs** — `InstalledAppUpdateService.ScanAsync` and `InstalledViewModel.OutdatedCount` now filter system packages and deduplicate by catalog ID keeping the highest installed version, matching Browse badges and the Update All wizard so older side-by-side copies no longer trigger false update notifications
+
 ## [2.2.0] — 2026-12-25
 
 ### Added
