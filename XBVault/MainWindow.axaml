@@ -3,10 +3,11 @@
         xmlns:vm="using:XBVault.ViewModels"
         xmlns:v="using:XBVault.Views"
         xmlns:models="using:XBVault.Models"
+        xmlns:loc="using:XBVault.Localization"
          x:Class="XBVault.MainWindow"
          x:DataType="vm:MainViewModel"
          x:Name="Root"
-        Title="XBVault - Home"
+        Title="{loc:Tr Main.WindowTitle}"
         Width="1140" Height="1000"
         MinWidth="960" MinHeight="720"
         CanResize="True"
@@ -225,7 +226,7 @@
               Padding="0" BorderThickness="0"
               Click="OnMinimizeClick"
               Cursor="Hand" Focusable="False"
-              ToolTip.Tip="Minimize">
+              ToolTip.Tip="{loc:Tr Main.Minimize}">
         <Grid>
           <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-minimize-20.png"
                  Width="20" Height="20" Stretch="Uniform"/>
@@ -247,7 +248,7 @@
               Padding="0" BorderThickness="0"
               Click="OnMaximizeRestoreClick"
               Cursor="Hand" Focusable="False"
-              ToolTip.Tip="Maximize">
+              ToolTip.Tip="{loc:Tr Main.Maximize}">
         <Grid>
           <Image x:Name="MaximizeIcon"
                  Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-maximize-20.png"
@@ -270,7 +271,7 @@
         </Button.Styles>
       </Button>
       <Button Grid.Column="3" Classes="WindowClose"
-              Click="OnCloseClick" ToolTip.Tip="Close"/>
+              Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
     </Grid>
 
     <!-- Sidebar -->
@@ -284,7 +285,7 @@
         <!-- Brand -->
         <Border Padding="16,16,16,12"
                 Grid.Row="0" Cursor="Hand"
-                ToolTip.Tip="Visit marcelofrau.github.io/xb-homebrew-vault"
+                ToolTip.Tip="{loc:Tr Main.BrandTooltip}"
                 PointerPressed="OnBrandClick">
           <StackPanel HorizontalAlignment="Center" Classes="brand-logo">
             <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-xbox-80.png"
@@ -320,7 +321,7 @@
                  SelectionChanged="OnNavSelectionChanged"
                  SelectionMode="Single">
           <ListBoxItem Tag="Browse" Classes="nav-item" Padding="16,7" Focusable="False"
-                       ToolTip.Tip="Browse homebrew catalog">
+                       ToolTip.Tip="{loc:Tr Nav.BrowseTooltip}">
              <Grid ColumnDefinitions="3,Auto,*" ColumnSpacing="10">
               <Border Background="Transparent" Opacity="0"
                       Width="3" CornerRadius="2" VerticalAlignment="Stretch"/>
@@ -328,7 +329,7 @@
                      Width="32" Height="32"
                      Grid.Column="1"
                      Stretch="Uniform"/>
-              <TextBlock Text="BROWSE"
+              <TextBlock Text="{loc:Tr Nav.Browse}"
                          Grid.Column="2"
                          VerticalAlignment="Center"
                          FontSize="12"
@@ -338,7 +339,7 @@
             </Grid>
           </ListBoxItem>
           <ListBoxItem Tag="Installed" Classes="nav-item" Padding="16,7" Focusable="False"
-                       ToolTip.Tip="Manage installed packages">
+                       ToolTip.Tip="{loc:Tr Nav.InstalledTooltip}">
              <Grid ColumnDefinitions="3,Auto,*" ColumnSpacing="10">
               <Border Background="Transparent" Opacity="0"
                       Width="3" CornerRadius="2" VerticalAlignment="Stretch"/>
@@ -346,7 +347,7 @@
                      Width="32" Height="32"
                      Grid.Column="1"
                      Stretch="Uniform"/>
-              <TextBlock Text="INSTALLED"
+              <TextBlock Text="{loc:Tr Nav.Installed}"
                          Grid.Column="2"
                          VerticalAlignment="Center"
                          FontSize="12"
@@ -356,7 +357,7 @@
             </Grid>
           </ListBoxItem>
           <ListBoxItem Tag="FileExplorer" Classes="nav-item" Padding="16,7" Focusable="False"
-                       ToolTip.Tip="Browse Xbox filesystem">
+                       ToolTip.Tip="{loc:Tr Nav.FileExplorerTooltip}">
              <Grid ColumnDefinitions="3,Auto,*" ColumnSpacing="10">
               <Border Background="Transparent" Opacity="0"
                       Width="3" CornerRadius="2" VerticalAlignment="Stretch"/>
@@ -364,7 +365,7 @@
                      Width="32" Height="32"
                      Grid.Column="1"
                      Stretch="Uniform"/>
-              <TextBlock Text="FILE EXPLORER"
+              <TextBlock Text="{loc:Tr Nav.FileExplorer}"
                          Grid.Column="2"
                          VerticalAlignment="Center"
                          FontSize="12"
@@ -374,7 +375,7 @@
             </Grid>
           </ListBoxItem>
           <ListBoxItem Tag="Tools" Classes="nav-item" Padding="16,7" Focusable="False"
-                       ToolTip.Tip="Utilities and diagnostics">
+                       ToolTip.Tip="{loc:Tr Nav.ToolsTooltip}">
              <Grid ColumnDefinitions="3,Auto,*" ColumnSpacing="10">
               <Border Background="Transparent" Opacity="0"
                       Width="3" CornerRadius="2" VerticalAlignment="Stretch"/>
@@ -382,7 +383,7 @@
                      Width="32" Height="32"
                      Grid.Column="1"
                      Stretch="Uniform"/>
-              <TextBlock Text="TOOLS"
+              <TextBlock Text="{loc:Tr Nav.Tools}"
                          Grid.Column="2"
                          VerticalAlignment="Center"
                          FontSize="12"
@@ -392,7 +393,7 @@
             </Grid>
           </ListBoxItem>
            <ListBoxItem Tag="Inspector" Classes="nav-item" Padding="16,7" Focusable="False"
-                        ToolTip.Tip="Xbox connection inspector">
+                        ToolTip.Tip="{loc:Tr Nav.InspectorTooltip}">
                <Grid ColumnDefinitions="3,Auto,*" ColumnSpacing="10">
                <Border Background="Transparent" Opacity="0"
                        Width="3" CornerRadius="2" VerticalAlignment="Stretch"/>
@@ -400,7 +401,7 @@
                       Width="32" Height="32"
                       Grid.Column="1"
                       Stretch="Uniform"/>
-               <TextBlock Text="INSPECTOR"
+               <TextBlock Text="{loc:Tr Nav.Inspector}"
                           Grid.Column="2"
                           VerticalAlignment="Center"
                           FontSize="12"
@@ -417,7 +418,7 @@
                      Width="32" Height="32"
                      Grid.Column="1"
                      Stretch="Uniform"/>
-              <TextBlock Text="SETTINGS"
+              <TextBlock Text="{loc:Tr Nav.Settings}"
                          Grid.Column="2"
                          VerticalAlignment="Center"
                          FontSize="12"
@@ -437,7 +438,7 @@
                   BorderThickness="0"
                   Focusable="False"
                   HorizontalAlignment="Center"
-                  ToolTip.Tip="Visit Emulation Revival website"
+                  ToolTip.Tip="{loc:Tr Common.VisitErTooltip}"
                   Click="OnErLinkClick">
             <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-erlogo.png"
                    Width="140"
@@ -456,14 +457,14 @@
                   BorderThickness="0"
                   CornerRadius="6"
                   Cursor="Hand"
-                  ToolTip.Tip="Join our Discord community">
+                  ToolTip.Tip="{loc:Tr Main.DiscordTooltip}">
             <StackPanel Orientation="Horizontal" Spacing="4"
                         HorizontalAlignment="Center">
               <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-discord-20.png"
                      Width="18" Height="18"
                      Stretch="Uniform"
                      VerticalAlignment="Center"/>
-              <TextBlock Text="JOIN US"
+              <TextBlock Text="{loc:Tr Nav.JoinUs}"
                          FontSize="11"
                          FontWeight="Bold"
                          Foreground="White"
@@ -488,7 +489,7 @@
                      Stretch="Uniform"
                      VerticalAlignment="Center"/>
               <TextBlock Grid.Column="1"
-                           Text="CONNECT"
+                           Text="{loc:Tr Nav.Connect}"
                            VerticalAlignment="Center"/>
             </Grid>
           </Button>
@@ -506,7 +507,7 @@
                      Stretch="Uniform"
                      VerticalAlignment="Center"/>
               <TextBlock Grid.Column="1"
-                          Text="CONNECTING"
+                          Text="{loc:Tr Nav.Connecting}"
                           VerticalAlignment="Center"/>
             </Grid>
           </Button>
@@ -523,7 +524,7 @@
                      Stretch="Uniform"
                      VerticalAlignment="Center"/>
               <TextBlock Grid.Column="1"
-                          Text="DISCONNECT"
+                          Text="{loc:Tr Nav.Disconnect}"
                           VerticalAlignment="Center"/>
             </Grid>
           </Button>
@@ -539,7 +540,7 @@
                      Stretch="Uniform"
                      VerticalAlignment="Center"/>
               <TextBlock Grid.Column="1"
-                           Text="ABOUT"
+                           Text="{loc:Tr Nav.About}"
                            VerticalAlignment="Center"/>
             </Grid>
           </Button>
@@ -576,7 +577,7 @@
           <Button x:Name="NotificationsButton"
                   Classes="topbar-icon"
                   Click="OnBellClick"
-                  ToolTip.Tip="Notifications">
+                  ToolTip.Tip="{loc:Tr Main.Notifications}">
             <Grid>
               <Image x:Name="BellIcon"
                      Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-bell-20.png"
@@ -604,7 +605,7 @@
           <Button x:Name="TaskIndicator"
                   Classes="topbar-icon"
                   Click="OnTaskIndicatorClick"
-                  ToolTip.Tip="Tasks">
+                  ToolTip.Tip="{loc:Tr Main.Tasks}">
             <Grid>
               <Image x:Name="TaskIndicatorIcon"
                      Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-tasks-20.png"
@@ -697,8 +698,7 @@
                            </DataTemplate>
                          </ItemsControl.ItemTemplate>
                        </ItemsControl>
-                       <Button Content="{Binding Item.ToastMoreCount, StringFormat=+{0} more}"
-                               IsVisible="{Binding Item.HasMore}"
+                       <Button IsVisible="{Binding Item.HasMore}"
                                Margin="30,0,0,0"
                                Padding="8,3"
                                HorizontalContentAlignment="Left"
@@ -710,7 +710,12 @@
                                BorderThickness="1"
                                CornerRadius="4"
                                Cursor="Hand"
-                               Click="OnToastMoreClick"/>
+                               Click="OnToastMoreClick">
+                         <StackPanel Orientation="Horizontal" Spacing="3">
+                           <TextBlock Text="{Binding Item.ToastMoreCount, StringFormat='+{0}'}"/>
+                           <TextBlock Text="{loc:Tr Main.ToastMoreSuffix}"/>
+                         </StackPanel>
+                       </Button>
                     </StackPanel>
                   </Grid>
                 </Border>

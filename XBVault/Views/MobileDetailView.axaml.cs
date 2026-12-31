@@ -154,7 +154,7 @@ public partial class MobileDetailView : UserControl
         {
             flyout.Items.Add(new MenuItem
             {
-                Header = new TextBlock { Text = "No links available", Foreground = Brushes.Gray },
+                Header = new TextBlock { Text = Loc.T("Mobile.Detail.NoLinksAvailable"), Foreground = Brushes.Gray },
                 IsEnabled = false
             });
         }

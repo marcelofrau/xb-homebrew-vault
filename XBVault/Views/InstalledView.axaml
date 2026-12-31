@@ -4,6 +4,7 @@
              xmlns:models="using:XBVault.Models"
              xmlns:conv="using:XBVault.Converters"
              xmlns:controls="using:XBVault.Controls"
+             xmlns:loc="using:XBVault.Localization"
 
              x:Class="XBVault.Views.InstalledView"
              x:Name="ThisRoot"
@@ -29,9 +30,9 @@
     <!-- Header -->
     <Grid Grid.Row="0" Margin="0,14,0,16" ColumnDefinitions="*,Auto,Auto">
       <StackPanel>
-        <TextBlock Text="INSTALLED"
+        <TextBlock Text="{loc:Tr Installed.Title}"
                    Classes="PageTitle"/>
-        <TextBlock Text="Manage apps and emulators installed on your Xbox"
+        <TextBlock Text="{loc:Tr Installed.Subtitle}"
                    Classes="Muted"
                    FontSize="14"
                    Margin="0,4,0,0"/>
@@ -61,7 +62,7 @@
               Command="{Binding RefreshPackagesCommand}"
               IsEnabled="{Binding CanRefresh}"
               Padding="10,6"
-              ToolTip.Tip="Refresh">
+              ToolTip.Tip="{loc:Tr Common.Refresh}">
         <Grid>
           <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-refresh-20.png"
                  IsVisible="{Binding #RefreshBtn.IsEnabled}"
@@ -81,7 +82,7 @@
               Padding="10,6"
               IsEnabled="{Binding IsPackageSelected}"
               Margin="8,0,0,0"
-              ToolTip.Tip="Uninstall">
+              ToolTip.Tip="{loc:Tr Common.Uninstall}">
         <Grid>
           <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-uninstall-20.png"
                  IsVisible="{Binding #UninstallBtn.IsEnabled}"
@@ -146,10 +147,10 @@
               Grid.Column="4"
               Padding="10,6"
               Margin="8,0,0,0"
-              ToolTip.Tip="Actions">
+              ToolTip.Tip="{loc:Tr Installed.Actions}">
         <Button.Flyout>
           <MenuFlyout>
-            <MenuItem Header="Launch"
+            <MenuItem Header="{loc:Tr Installed.Launch}"
                       IsEnabled="{Binding IsPackageSelectedNotRunning}"
                       Command="{Binding LaunchSelectedCommand}">
               <MenuItem.Icon>
@@ -163,7 +164,7 @@
                 </Grid>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Suspend"
+            <MenuItem Header="{loc:Tr Installed.Suspend}"
                       IsEnabled="{Binding IsPackageRunning}"
                       Command="{Binding SuspendSelectedCommand}">
               <MenuItem.Icon>
@@ -177,7 +178,7 @@
                 </Grid>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Terminate"
+            <MenuItem Header="{loc:Tr Installed.Terminate}"
                       IsEnabled="{Binding IsPackageRunning}"
                       Command="{Binding TerminateSelectedCommand}">
               <MenuItem.Icon>
@@ -192,7 +193,7 @@
               </MenuItem.Icon>
             </MenuItem>
             <Separator/>
-            <MenuItem Header="Autostart on connect"
+            <MenuItem Header="{loc:Tr Installed.AutostartOnConnect}"
                       IsVisible="{Binding CanToggleAutostart}"
                       Command="{Binding ToggleAutostartCommand}"
                       CommandParameter="{Binding SelectedPackage}">
@@ -201,7 +202,7 @@
                        Width="16" Height="16" Stretch="Uniform"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Remove autostart"
+            <MenuItem Header="{loc:Tr Installed.RemoveAutostart}"
                       IsVisible="{Binding IsSelectedPackageAutostart}"
                       Command="{Binding ToggleAutostartCommand}"
                       CommandParameter="{Binding SelectedPackage}">
@@ -211,7 +212,7 @@
               </MenuItem.Icon>
             </MenuItem>
             <Separator/>
-            <MenuItem Header="Ignore update alerts"
+            <MenuItem Header="{loc:Tr Installed.IgnoreUpdateAlerts}"
                       ToggleType="CheckBox"
                       IsChecked="{Binding SelectedPackage.IgnoreUpdateAlerts, Mode=OneWay}"
                       IsEnabled="{Binding IsPackageSelected}"
@@ -237,7 +238,7 @@
                   Opacity="0.45">
         <Image Source="avares://XBVault/Assets/Icons/droppackage-64.png"
                Width="14" Height="14" Stretch="Uniform"/>
-        <TextBlock Text="Drop .appx/.msix/.msixbundle to install"
+        <TextBlock Text="{loc:Tr Installed.DropHint}"
                    FontSize="11"
                    Foreground="{StaticResource TextMutedBrush}"
                    VerticalAlignment="Center"/>
@@ -251,7 +252,7 @@
               HorizontalAlignment="Right"
               Padding="10,6"
               Margin="8,0,12,0"
-              ToolTip.Tip="Install a package from a local file or URL">
+              ToolTip.Tip="{loc:Tr Common.CustomInstallTooltip}">
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
           <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-install-20.png"
                  Width="20" Height="20"
@@ -261,13 +262,13 @@
                  Width="20" Height="20"
                  Stretch="Uniform"
                  IsVisible="{Binding #CustomInstallBtn.IsEnabled, Converter={StaticResource BoolInverse}}"/>
-          <TextBlock Grid.Column="1" Text="Custom Install" FontSize="13" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Common.CustomInstall}" FontSize="13" VerticalAlignment="Center"/>
         </Grid>
       </Button>
 
       <TextBox Grid.Column="7"
                Text="{Binding SearchText}"
-               PlaceholderText="Filter packages..."
+               PlaceholderText="{loc:Tr Installed.FilterPlaceholder}"
                FontSize="13"
                Width="180"
                VerticalAlignment="Center"
@@ -298,7 +299,7 @@
         <ProgressBar IsIndeterminate="True"
                      Width="200"
                      Foreground="{StaticResource AccentBrush}"/>
-        <TextBlock Text="Loading packages..."
+        <TextBlock Text="{loc:Tr Installed.LoadingPackages}"
                    Foreground="{StaticResource TextMutedBrush}"
                    FontSize="13"
                    HorizontalAlignment="Center"/>
@@ -314,12 +315,12 @@
                Stretch="Uniform"
                HorizontalAlignment="Center"
                Opacity="0.6"/>
-        <TextBlock Text="Not connected"
+        <TextBlock Text="{loc:Tr Common.NotConnected}"
                    FontSize="16"
                    FontWeight="SemiBold"
                    Foreground="{StaticResource TextMutedBrush}"
                    HorizontalAlignment="Center"/>
-        <TextBlock Text="Connect to access installed packages"
+        <TextBlock Text="{loc:Tr Installed.ConnectPrompt}"
                    FontSize="13"
                    Foreground="{StaticResource TextDimBrush}"
                    HorizontalAlignment="Center"/>
@@ -330,7 +331,7 @@
           <StackPanel Orientation="Horizontal" Spacing="6">
             <Image Source="avares://XBVault/Assets/Views/ConnectionWindow/connection-connect-20.png"
                    Width="20" Height="20" Stretch="Uniform"/>
-            <TextBlock Text="Connect" VerticalAlignment="Center"/>
+            <TextBlock Text="{loc:Tr Common.Connect}" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
       </StackPanel>
@@ -361,7 +362,7 @@
                Stretch="Uniform"
                HorizontalAlignment="Center"
                Opacity="0.6"/>
-        <TextBlock Text="No packages loaded"
+        <TextBlock Text="{loc:Tr Installed.NoPackagesLoaded}"
                    FontSize="16"
                    FontWeight="SemiBold"
                    Foreground="{StaticResource TextMutedBrush}"
@@ -373,7 +374,7 @@
           <StackPanel Orientation="Horizontal" Spacing="6">
             <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-refresh-20.png"
                    Width="20" Height="20" Stretch="Uniform"/>
-            <TextBlock Text="Refresh" VerticalAlignment="Center"/>
+            <TextBlock Text="{loc:Tr Common.Refresh}" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
       </StackPanel>
@@ -395,7 +396,7 @@
           </Image>
           <ProgressBar IsIndeterminate="True" Width="200"
                        Foreground="{StaticResource AccentBrush}"/>
-          <TextBlock Text="Loading catalog..."
+          <TextBlock Text="{loc:Tr Common.LoadingCatalog}"
                      Foreground="White"
                      FontSize="13" HorizontalAlignment="Center"/>
         </StackPanel>
@@ -451,7 +452,7 @@
                                 VerticalAlignment="Top"
                                 Margin="8,8,0,0"
                                 IsVisible="{Binding IsAutostart}">
-                          <TextBlock Text="AUTOSTART"
+                          <TextBlock Text="{loc:Tr Installed.BadgeAutostart}"
                                      Foreground="White"
                                      FontSize="11"
                                      FontWeight="Bold"/>
@@ -465,7 +466,7 @@
                                 Margin="8,0,0,8"
                                 IsVisible="{Binding IsLegacyIdentity}"
                                 ToolTip.Tip="{Binding PackageFamilyName}">
-                          <TextBlock Text="LEGACY IDENTITY"
+                          <TextBlock Text="{loc:Tr Installed.BadgeLegacyIdentity}"
                                      Foreground="White"
                                      FontSize="10"
                                      FontWeight="Bold"/>
@@ -478,7 +479,7 @@
                                 VerticalAlignment="Top"
                                 Margin="0,8,8,0"
                                 IsVisible="{Binding IsOutdated}">
-                          <TextBlock Text="UPDATE AVAILABLE"
+                          <TextBlock Text="{loc:Tr Installed.BadgeUpdateAvailable}"
                                      Foreground="White"
                                      FontSize="11"
                                      FontWeight="Bold"/>
@@ -524,12 +525,12 @@
                       <!-- Bottom row: state label left, buttons right -->
                       <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4" Margin="0,2,0,0">
                         <!-- State label -->
-                        <TextBlock Text="Running"
+                        <TextBlock Text="{loc:Tr Installed.Running}"
                                    Foreground="{StaticResource RunningStateFgBrush}"
                                    FontSize="11" FontWeight="Bold"
                                    VerticalAlignment="Center"
                                    IsVisible="{Binding IsRunning}"/>
-                        <TextBlock Text="Not Running"
+                        <TextBlock Text="{loc:Tr Installed.NotRunning}"
                                    Foreground="{StaticResource TextMutedBrush}"
                                    FontSize="10" FontWeight="Bold"
                                    VerticalAlignment="Center"
@@ -582,7 +583,7 @@
                                 IsEnabled="{Binding #ThisRoot.DataContext.IsConnected}">
                           <Button.Flyout>
                             <MenuFlyout>
-                              <MenuItem Header="Launch"
+                              <MenuItem Header="{loc:Tr Installed.Launch}"
                                         IsVisible="{Binding IsRunning, Converter={StaticResource BoolInverse}}"
                                         Command="{Binding #ThisRoot.DataContext.LaunchPackageCommand}"
                                         CommandParameter="{Binding}">
@@ -600,7 +601,7 @@
                                          Width="16" Height="16" Stretch="Uniform"/>
                                 </MenuItem.Icon>
                               </MenuItem>
-                              <MenuItem Header="Ignore update alerts"
+                              <MenuItem Header="{loc:Tr Installed.IgnoreUpdateAlerts}"
                                         ToggleType="CheckBox"
                                         IsChecked="{Binding IgnoreUpdateAlerts, Mode=OneWay}"
                                         Command="{Binding #ThisRoot.DataContext.ToggleIgnoreUpdateCommand}"
@@ -610,7 +611,7 @@
                                          Width="16" Height="16" Stretch="Uniform"/>
                                 </MenuItem.Icon>
                               </MenuItem>
-                              <MenuItem Header="Autostart on connect"
+                              <MenuItem Header="{loc:Tr Installed.AutostartOnConnect}"
                                         IsVisible="{Binding IsAutostart, Converter={StaticResource BoolInverse}}"
                                         Command="{Binding #ThisRoot.DataContext.ToggleAutostartCommand}"
                                         CommandParameter="{Binding}">
@@ -619,7 +620,7 @@
                                          Width="16" Height="16" Stretch="Uniform"/>
                                 </MenuItem.Icon>
                               </MenuItem>
-                              <MenuItem Header="Remove autostart"
+                              <MenuItem Header="{loc:Tr Installed.RemoveAutostart}"
                                         IsVisible="{Binding IsAutostart}"
                                         Command="{Binding #ThisRoot.DataContext.ToggleAutostartCommand}"
                                         CommandParameter="{Binding}">
@@ -628,7 +629,7 @@
                                          Width="16" Height="16" Stretch="Uniform"/>
                                 </MenuItem.Icon>
                               </MenuItem>
-                              <MenuItem Header="Uninstall"
+                              <MenuItem Header="{loc:Tr Common.Uninstall}"
                                         Command="{Binding #ThisRoot.DataContext.UninstallPackageCommand}"
                                         CommandParameter="{Binding}">
                                 <MenuItem.Icon>
@@ -651,7 +652,7 @@
                           Margin="10"
                           IsVisible="{Binding IsUninstalling}">
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
-                      <TextBlock Text="Uninstalling..."
+                      <TextBlock Text="{loc:Tr Common.Uninstalling}"
                                  FontSize="13"
                                  FontWeight="SemiBold"
                                  Foreground="White"
@@ -683,12 +684,12 @@
                Stretch="Uniform"
                HorizontalAlignment="Center"
                Opacity="0.8"/>
-        <TextBlock Text="Drop a package to install"
+        <TextBlock Text="{loc:Tr Common.DropPackageToInstall}"
                    FontSize="16"
                    FontWeight="SemiBold"
                    Foreground="White"
                    HorizontalAlignment="Center"/>
-        <TextBlock Text=".appx, .msix, .appxbundle, .msixbundle or .zip"
+        <TextBlock Text="{loc:Tr Common.SupportedFormatsHint}"
                    FontSize="12"
                    Foreground="#CCFFFFFF"
                    HorizontalAlignment="Center"/>

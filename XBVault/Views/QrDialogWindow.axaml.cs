@@ -40,10 +40,10 @@ public partial class QrDialogWindow : Window
             }
         }
         catch (Exception ex) { Logger.Warn($"QR window clipboard write failed: {ex.Message}"); }
-        CopyButtonText.Text = "Copied!";
+        CopyButtonText.Text = Loc.T("Common.Copied");
         Task.Delay(2000).ContinueWith(_ =>
         {
-            Dispatcher.UIThread.Post(() => CopyButtonText.Text = "Copy");
+            Dispatcher.UIThread.Post(() => CopyButtonText.Text = Loc.T("Common.Copy"));
         });
     }
 

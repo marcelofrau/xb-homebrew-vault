@@ -42,7 +42,7 @@ public partial class PerformanceViewModel : ObservableObject, IDisposable
 
     public Views.PerformanceChart CpuChart { get; } = new() { Title = "CPU", Stroke = Brushes.Lime };
     public Views.PerformanceChart GpuChart { get; } = new() { Title = "GPU", Stroke = Brushes.Cyan };
-    public Views.PerformanceChart MemoryChart { get; } = new() { Title = "MEMORY", Stroke = Brushes.Orange };
+    public Views.PerformanceChart MemoryChart { get; } = new() { Title = Loc.T("Performance.Chart.Memory"), Stroke = Brushes.Orange };
     public Views.PerformanceChart IoChart { get; } = new() { Title = "I/O", Stroke = Brushes.Magenta };
 
     [RelayCommand]

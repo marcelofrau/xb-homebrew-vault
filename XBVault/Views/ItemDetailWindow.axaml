@@ -4,10 +4,11 @@
         xmlns:models="using:XBVault.Models"
         xmlns:sys="using:System"
         xmlns:controls="using:XBVault.Controls"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.ItemDetailWindow"
         Classes="dialogWindow"
         x:DataType="vm:BrowseViewModel"
-        Title="XBVault - Item Details"
+        Title="{loc:Tr ItemDetail.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         Width="540" Height="740"
         WindowStartupLocation="CenterOwner"
@@ -29,14 +30,14 @@
             PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="Item Details"
+        <TextBlock Text="{loc:Tr ItemDetail.HeaderTitle}"
                    Foreground="#1A1A1A"
                    FontSize="14"
                    FontWeight="Bold"
                    VerticalAlignment="Center"
                    Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Content -->
@@ -81,7 +82,7 @@
                         BorderThickness="1"
                         CornerRadius="6"
                         Padding="12,8">
-                  <TextBlock Text="⚠ This is a Windows tool — not installable on Xbox"
+                  <TextBlock Text="{loc:Tr ItemDetail.WindowsToolBanner}"
                              FontSize="12"
                              Foreground="#EEE"
                              TextWrapping="Wrap"/>
@@ -99,9 +100,9 @@
                            Width="26" Height="26" Stretch="Uniform"
                            VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                      <TextBlock Text="Not connected to Xbox"
+                      <TextBlock Text="{loc:Tr ItemDetail.NotConnectedTitle}"
                                  FontSize="13" FontWeight="SemiBold" Foreground="#EEE"/>
-                      <TextBlock Text="Install status appears after you connect."
+                      <TextBlock Text="{loc:Tr ItemDetail.NotConnectedSubtitle}"
                                  FontSize="11" Foreground="{StaticResource TextMutedBrush}"
                                  TextWrapping="Wrap"/>
                     </StackPanel>
@@ -147,7 +148,7 @@
                         CornerRadius="6"
                         Padding="12,8">
                   <StackPanel Spacing="2">
-                    <TextBlock Text="Legacy identity"
+                    <TextBlock Text="{loc:Tr ItemDetail.LegacyIdentity}"
                                FontSize="12" FontWeight="SemiBold"
                                Foreground="#F39C12"/>
                     <TextBlock Text="{Binding LegacyIdentitySubtitle}"
@@ -171,14 +172,14 @@
 
                 <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                       RowSpacing="8">
-                  <TextBlock Text="Version"
+                  <TextBlock Text="{loc:Tr ItemDetail.Version}"
                              Foreground="{StaticResource TextDimBrush}"
                              FontSize="12" Grid.Row="0"/>
                   <TextBlock Grid.Column="1"
                              Text="{Binding SelectedItem.VersionDisplay}"
                              FontSize="12" Grid.Row="0"/>
 
-                  <TextBlock Text="Developer"
+                  <TextBlock Text="{loc:Tr ItemDetail.Developer}"
                              Foreground="{StaticResource TextDimBrush}"
                              FontSize="12" Grid.Row="1"/>
                   <Button Grid.Column="1"
@@ -191,7 +192,7 @@
                           Padding="0"
                           HorizontalAlignment="Left"
                           Grid.Row="1"
-                          ToolTip.Tip="Click for links">
+                          ToolTip.Tip="{loc:Tr ItemDetail.ClickForLinks}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                       <TextBlock Text="{Binding SelectedItem.Developer}"
                                  VerticalAlignment="Center"/>
@@ -201,7 +202,7 @@
                     </StackPanel>
                   </Button>
 
-                  <TextBlock Text="UWP Port by"
+                  <TextBlock Text="{loc:Tr ItemDetail.UwpPortBy}"
                              Foreground="{StaticResource TextDimBrush}"
                              FontSize="12" Grid.Row="2"
                              IsVisible="{Binding SelectedItem.UwpPortBy, Converter={StaticResource StringNotEmpty}}"/>
@@ -216,7 +217,7 @@
                           HorizontalAlignment="Left"
                           Grid.Row="2"
                           IsVisible="{Binding SelectedItem.UwpPortBy, Converter={StaticResource StringNotEmpty}}"
-                          ToolTip.Tip="Click for links">
+                          ToolTip.Tip="{loc:Tr ItemDetail.ClickForLinks}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                       <TextBlock Text="{Binding SelectedItem.UwpPortBy}"
                                  VerticalAlignment="Center"/>
@@ -226,7 +227,7 @@
                     </StackPanel>
                   </Button>
 
-                  <TextBlock Text="Maintained by"
+                  <TextBlock Text="{loc:Tr ItemDetail.MaintainedBy}"
                              Foreground="{StaticResource TextDimBrush}"
                              FontSize="12" Grid.Row="3"
                              IsVisible="{Binding SelectedItem.MaintainedBy, Converter={StaticResource StringNotEmpty}}"/>
@@ -241,7 +242,7 @@
                           HorizontalAlignment="Left"
                           Grid.Row="3"
                           IsVisible="{Binding SelectedItem.MaintainedBy, Converter={StaticResource StringNotEmpty}}"
-                          ToolTip.Tip="Click for links">
+                          ToolTip.Tip="{loc:Tr ItemDetail.ClickForLinks}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                       <TextBlock Text="{Binding SelectedItem.MaintainedBy}"
                                  VerticalAlignment="Center"/>
@@ -251,14 +252,14 @@
                     </StackPanel>
                   </Button>
 
-                  <TextBlock Text="Release date"
+                  <TextBlock Text="{loc:Tr ItemDetail.ReleaseDate}"
                              Foreground="{StaticResource TextDimBrush}"
                              FontSize="12" Grid.Row="4"/>
                   <TextBlock Grid.Column="1"
                              Text="{Binding SelectedItem.ReleaseDate}"
                              FontSize="12" Grid.Row="4"/>
 
-                  <TextBlock Text="Compatibility"
+                  <TextBlock Text="{loc:Tr ItemDetail.Compatibility}"
                              Foreground="{StaticResource TextDimBrush}"
                              FontSize="12" Grid.Row="5"/>
                   <TextBlock Grid.Column="1"
@@ -268,7 +269,7 @@
 
                 <StackPanel Spacing="4"
                             IsVisible="{Binding SelectedItem.Requirements.Count, Converter={StaticResource IntToBool}}">
-                  <TextBlock Text="Requirements"
+                  <TextBlock Text="{loc:Tr ItemDetail.Requirements}"
                              FontSize="12"
                              FontWeight="SemiBold"/>
                   <ItemsControl ItemsSource="{Binding SelectedItem.Requirements}">
@@ -285,7 +286,7 @@
 
                 <StackPanel Spacing="4"
                             IsVisible="{Binding SelectedItem.Features.Count, Converter={StaticResource IntToBool}}">
-                  <TextBlock Text="Features"
+                  <TextBlock Text="{loc:Tr ItemDetail.Features}"
                              FontSize="12"
                              FontWeight="SemiBold"/>
                   <ItemsControl ItemsSource="{Binding SelectedItem.Features}">
@@ -303,7 +304,7 @@
                 <!-- Contributors -->
                 <StackPanel Spacing="4"
                             IsVisible="{Binding SelectedItem.HasContributors}">
-                  <TextBlock Text="Contributors"
+                  <TextBlock Text="{loc:Tr ItemDetail.Contributors}"
                              FontSize="12"
                              FontWeight="SemiBold"/>
                   <ItemsControl ItemsSource="{Binding SelectedItem.Contributors}">
@@ -321,7 +322,7 @@
                                 CornerRadius="4"
                                 Padding="8,4"
                                 Margin="0,2,6,2"
-                                ToolTip.Tip="Click for links">
+                                ToolTip.Tip="{loc:Tr ItemDetail.ClickForLinks}">
                           <TextBlock Text="{Binding Name}"
                                      FontSize="11"
                                      Foreground="{StaticResource AccentBrush}"/>
@@ -361,7 +362,7 @@
                   <Image Source="avares://XBVault/Assets/Views/ItemDetailWindow/itemdetail-success-100.png"
                          Width="100" Height="100" Stretch="Uniform"
                          HorizontalAlignment="Center"/>
-                  <TextBlock Text="Install complete!"
+                  <TextBlock Text="{loc:Tr ItemDetail.InstallComplete}"
                              FontSize="22" FontWeight="Bold"
                              Foreground="{StaticResource SuccessBrush}"
                              TextAlignment="Center"/>
@@ -373,7 +374,7 @@
                   <Image Source="avares://XBVault/Assets/Views/ItemDetailWindow/itemdetail-failure-100.png"
                          Width="100" Height="100" Stretch="Uniform"
                          HorizontalAlignment="Center"/>
-                  <TextBlock Text="Install failed"
+                  <TextBlock Text="{loc:Tr ItemDetail.InstallFailed}"
                              FontSize="22" FontWeight="Bold"
                              Foreground="{StaticResource DangerBrush}"
                              TextAlignment="Center"/>
@@ -437,7 +438,7 @@
                   <Image Source="avares://XBVault/Assets/Views/ItemDetailWindow/itemdetail-failure-100.png"
                          Width="100" Height="100" Stretch="Uniform"
                          HorizontalAlignment="Center"/>
-                  <TextBlock Text="Uninstall failed"
+                  <TextBlock Text="{loc:Tr ItemDetail.UninstallFailed}"
                              FontSize="22" FontWeight="Bold"
                              Foreground="{StaticResource DangerBrush}"
                              TextAlignment="Center"/>
@@ -451,7 +452,7 @@
                 </StackPanel>
                 <StackPanel Spacing="6"
                             IsVisible="{Binding UninstallDetailFailed, Converter={StaticResource BoolInverse}}">
-                  <TextBlock Text="Uninstalling..."
+                  <TextBlock Text="{loc:Tr Common.Uninstalling}"
                              FontSize="20" FontWeight="Bold"
                              Foreground="{StaticResource SuccessBrush}"
                              TextAlignment="Center"/>
@@ -477,7 +478,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="3">
                   <Image Source="avares://XBVault/Assets/Views/ItemDetailWindow/itemdetail-guide-20.png"
                          Width="14" Height="14" Stretch="Uniform"/>
-                  <TextBlock Text="Guide" FontSize="10" VerticalAlignment="Center"/>
+                  <TextBlock Text="{loc:Tr ItemDetail.LinkGuide}" FontSize="10" VerticalAlignment="Center"/>
                 </StackPanel>
               </Button>
               <!-- Tutorial -->
@@ -489,7 +490,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="3">
                   <Image Source="avares://XBVault/Assets/Views/ItemDetailWindow/itemdetail-youtube-20.png"
                          Width="14" Height="14" Stretch="Uniform"/>
-                  <TextBlock Text="Tutorial" FontSize="10" VerticalAlignment="Center"/>
+                  <TextBlock Text="{loc:Tr ItemDetail.LinkTutorial}" FontSize="10" VerticalAlignment="Center"/>
                 </StackPanel>
               </Button>
               <!-- Release Notes -->
@@ -501,7 +502,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="3">
                   <Image Source="avares://XBVault/Assets/Views/ItemDetailWindow/itemdetail-notes-20.png"
                          Width="14" Height="14" Stretch="Uniform"/>
-                  <TextBlock Text="Notes" FontSize="10" VerticalAlignment="Center"/>
+                  <TextBlock Text="{loc:Tr ItemDetail.LinkNotes}" FontSize="10" VerticalAlignment="Center"/>
                 </StackPanel>
               </Button>
               <!-- Source Code -->
@@ -513,7 +514,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="3">
                   <Image Source="avares://XBVault/Assets/Views/ItemDetailWindow/itemdetail-github-20.png"
                          Width="14" Height="14" Stretch="Uniform"/>
-                  <TextBlock Text="Source" FontSize="10" VerticalAlignment="Center"/>
+                  <TextBlock Text="{loc:Tr ItemDetail.LinkSource}" FontSize="10" VerticalAlignment="Center"/>
                 </StackPanel>
               </Button>
               <!-- Website -->
@@ -525,7 +526,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="3">
                   <Image Source="avares://XBVault/Assets/Views/ItemDetailWindow/itemdetail-globe-16.png"
                          Width="14" Height="14" Stretch="Uniform"/>
-                  <TextBlock Text="Website" FontSize="10" VerticalAlignment="Center"/>
+                  <TextBlock Text="{loc:Tr ItemDetail.LinkWebsite}" FontSize="10" VerticalAlignment="Center"/>
                 </StackPanel>
               </Button>
             </WrapPanel>
@@ -544,7 +545,7 @@
                   <Image Source="avares://XBVault/Assets/Icons/close-20.png"
                          Width="20" Height="20"
                          Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Close"
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Common.Close}"
                              FontSize="13"
                              FontWeight="SemiBold"
                              VerticalAlignment="Center"/>
@@ -560,7 +561,7 @@
                   <Image Source="avares://XBVault/Assets/Icons/close-20.png"
                          Width="20" Height="20"
                          Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Abort"
+                  <TextBlock Grid.Column="1" Text="{loc:Tr ItemDetail.Abort}"
                              FontSize="13"
                              FontWeight="SemiBold"
                              VerticalAlignment="Center"/>
@@ -580,7 +581,7 @@
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-connect-32.png"
                            Width="20" Height="20" Stretch="Uniform"/>
-                    <TextBlock Grid.Column="1" Text="Connect"
+                    <TextBlock Grid.Column="1" Text="{loc:Tr Common.Connect}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"/>
@@ -602,7 +603,7 @@
                              IsVisible="{Binding #InstallBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                              Width="20" Height="20" Stretch="Uniform"/>
                     </Grid>
-                    <TextBlock Grid.Column="1" Text="Install"
+                    <TextBlock Grid.Column="1" Text="{loc:Tr Common.Install}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"/>
@@ -639,7 +640,7 @@
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <Image Source="avares://XBVault/Assets/Views/ItemDetailWindow/itemdetail-success-16.png"
                            Width="20" Height="20" Stretch="Uniform"/>
-                    <TextBlock Grid.Column="1" Text="Finish"
+                    <TextBlock Grid.Column="1" Text="{loc:Tr ItemDetail.Finish}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"/>
@@ -654,7 +655,7 @@
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-update-20.png"
                            Width="20" Height="20" Stretch="Uniform"/>
-                    <TextBlock Grid.Column="1" Text="Reinstall"
+                    <TextBlock Grid.Column="1" Text="{loc:Tr ItemDetail.Reinstall}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"/>
@@ -669,7 +670,7 @@
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-uninstall-20.png"
                            Width="20" Height="20" Stretch="Uniform"/>
-                    <TextBlock Grid.Column="1" Text="Uninstall"
+                    <TextBlock Grid.Column="1" Text="{loc:Tr Common.Uninstall}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"/>

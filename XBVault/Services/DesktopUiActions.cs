@@ -113,7 +113,7 @@ public sealed class DesktopUiActions
         _s.FileExplorer.OpenCustomInstallWithFileAction = OpenCustomInstallWithFileAsync;
 
         _s.FileExplorer.ShowConfirmAction = async (title, message, confirmText, cancelText) =>
-            await ShowConfirmAsync(title, message, confirmText ?? "OK", cancelText ?? "Cancel", null, null);
+            await ShowConfirmAsync(title, message, confirmText ?? Loc.T("Ui.Ok"), cancelText ?? Loc.T("Ui.Cancel"), null, null);
 
         _s.Tools.ShowConfirmAsync = ShowConfirmWideAsync;
         _s.Settings.ShowConfirmAsync = ShowConfirmWideAsync;
@@ -178,7 +178,7 @@ public sealed class DesktopUiActions
                     await Auth.FetchSmbPasswordAsync();
                     _s.Main.IsXboxConnected = true;
                     Auth.MarkConnected();
-                    _s.Main.ConnectionStatusText = "Connected";
+                    _s.Main.ConnectionStatusText = Loc.T("Ui.Connected");
                 }
             }
         }
@@ -187,9 +187,9 @@ public sealed class DesktopUiActions
             && !CryptoService.TryDeobfuscate(SettingsService.Current.XboxConnection.EncryptedPassword, out _))
         {
             var pvm = new ConfirmViewModel(
-                "Stored password unavailable",
-                "The saved Xbox password could not be decrypted — the configuration file came from another machine/user or is corrupt. Would you like to run the Setup Wizard again to reconfigure?",
-                "Reconfigure", "Not now");
+                Loc.T("Ui.StoredPasswordUnavailableTitle"),
+                Loc.T("Ui.StoredPasswordUnavailableMessage"),
+                Loc.T("Ui.Reconfigure"), Loc.T("Ui.NotNow"));
             var pwin = new ConfirmWindow { DataContext = pvm };
             await pwin.ShowDialog(_main);
             if (pvm.Confirmed && _s.Settings.ReconfigureCredentialsRequested is not null)
@@ -198,12 +198,12 @@ public sealed class DesktopUiActions
 
         if (SettingsService.Current.AutoConnect && Auth.IsConfigured && !Auth.IsConnected)
         {
-            var connectTask = _s.BackgroundTasks.RunAsync("Connecting to Xbox…",
+            var connectTask = _s.BackgroundTasks.RunAsync(Loc.T("Ui.ConnectingToXbox"),
                 async (task, ct) =>
                 {
                     var ok = await Auth.EnsureConnectedAsync(ct);
                     if (!ok)
-                        throw new InvalidOperationException("Could not connect to the Xbox console. Check that it's powered on and on the same network.");
+                        throw new InvalidOperationException(Loc.T("Ui.AutoconnectError"));
                 });
             _ = App.NotifyAutoconnectResultAsync(_s.Notifications, connectTask);
         }
@@ -256,14 +256,9 @@ public sealed class DesktopUiActions
             if (!connVm.IsSuccess && !connVm.IsCancelled)
             {
                 var errDlg = new ErrorDialog(
-                    "Connection Failed",
-                    "Could not establish a connection to the Xbox. Verify the address and credentials in Settings.",
-                    "Check your Xbox Developer Mode settings:\n" +
-                    "- Ensure Xbox is in Developer Mode\n" +
-                    "- Verify the IP address is correct\n" +
-                    "- Confirm the username and password are correct\n" +
-                    "- Make sure the Xbox is powered on and didn't go to sleep\n" +
-                    "- Make sure both devices are on the same network",
+                    Loc.T("Ui.ConnectionFailedTitle"),
+                    Loc.T("Ui.ConnectionFailedDescription"),
+                    Loc.T("Ui.ConnectionFailedDetails"),
                     ErrorDialogType.Warn);
                 await errDlg.ShowDialog(_main);
             }
@@ -304,9 +299,9 @@ public sealed class DesktopUiActions
             if (exitConfirmed) return;
             e.Cancel = true;
             var confirmVm = new ConfirmViewModel(
-                "Exit",
-                "Are you sure you want to exit?",
-                "Exit", "Cancel",
+                Loc.T("Ui.ExitTitle"),
+                Loc.T("Ui.ExitMessage"),
+                Loc.T("Ui.ExitTitle"), Loc.T("Ui.Cancel"),
                 "avares://XBVault/Assets/Views/ConfirmWindow/fluentui-collision-20.png",
                 "avares://XBVault/Assets/Views/ConfirmWindow/confirmwindow-exit-48.png",
                 isDestructive: true);
@@ -325,9 +320,9 @@ public sealed class DesktopUiActions
         _s.Installed.ConfirmUninstallAsync = async pkg =>
         {
             var confirmVm = new ConfirmViewModel(
-                "Uninstall Package",
-                $"Are you sure you want to uninstall {pkg.Name}?",
-                "Uninstall", "Cancel",
+                Loc.T("Ui.UninstallPackageTitle"),
+                Loc.F("Ui.UninstallPackageMessage", pkg.Name),
+                Loc.T("Ui.Uninstall"), Loc.T("Ui.Cancel"),
                 "avares://XBVault/Assets/Views/InstalledView/installed-uninstall-20.png",
                 "avares://XBVault/Assets/Views/ErrorDialog/errordialog-trash-48.png",
                 isDestructive: true);
@@ -339,12 +334,12 @@ public sealed class DesktopUiActions
         _s.Installed.ConfirmAutostartAction = async (pkg, previousName) =>
         {
             var message = string.IsNullOrEmpty(previousName)
-                ? $"Launch {pkg.Name} automatically when XBVault connects to the Xbox?"
-                : $"Replace {previousName} with {pkg.Name} as the app that launches automatically on connect?";
+                ? Loc.F("Ui.AutostartMessage", pkg.Name)
+                : Loc.F("Ui.AutostartReplaceMessage", previousName, pkg.Name);
             var confirmVm = new ConfirmViewModel(
-                "Autostart on Connect",
+                Loc.T("Ui.AutostartTitle"),
                 message,
-                "Enable", "Cancel",
+                Loc.T("Ui.Enable"), Loc.T("Ui.Cancel"),
                 "avares://XBVault/Assets/Views/InstalledView/installed-autostart-20.png",
                 "avares://XBVault/Assets/Views/InstalledView/installed-autostart-48.png");
             var confirmWindow = new ConfirmWindow { DataContext = confirmVm };
@@ -355,7 +350,7 @@ public sealed class DesktopUiActions
         _s.Installed.NotifyAutostartAction = message =>
         {
             _s.Notifications.Notify(
-                "Autostart",
+                Loc.T("Ui.AutostartNotificationTitle"),
                 message,
                 "avares://XBVault/Assets/Views/InstalledView/installed-autostart-16.png");
         };
@@ -433,9 +428,9 @@ public sealed class DesktopUiActions
         _s.Installed.ConfirmReinstallAsync = async pkg =>
         {
             var confirmVm = new ConfirmViewModel(
-                            "Confirm Reinstall",
-                            $"Reinstall \"{pkg.Name}\"? This will reinstall over the existing installation and keep your app data.",
-                            "Reinstall", "Cancel",
+                            Loc.T("Ui.ConfirmReinstallTitle"),
+                            Loc.F("Ui.ConfirmReinstallMessage", pkg.Name),
+                            Loc.T("Ui.Reinstall"), Loc.T("Ui.Cancel"),
                             "avares://XBVault/Assets/Views/InstalledView/installed-update-20.png",
                             "avares://XBVault/Assets/Views/InstalledView/installed-update-100.png",
                             isDestructive: true);
@@ -446,9 +441,9 @@ public sealed class DesktopUiActions
         _s.Browse.ConfirmUninstallAsync = async pkg =>
         {
             var confirmVm = new ConfirmViewModel(
-                            "Confirm Uninstall",
-                            $"Uninstall \"{pkg.Name}\"? This will remove the app from your Xbox.",
-                            "Uninstall", "Cancel",
+                            Loc.T("Ui.ConfirmUninstallTitle"),
+                            Loc.F("Ui.ConfirmUninstallMessage", pkg.Name),
+                            Loc.T("Ui.Uninstall"), Loc.T("Ui.Cancel"),
                             "avares://XBVault/Assets/Views/InstalledView/installed-uninstall-20.png",
                             "avares://XBVault/Assets/Views/InstalledView/installed-uninstall-100.png",
                             isDestructive: true);
@@ -464,13 +459,9 @@ public sealed class DesktopUiActions
             var newId = item.PackageIdentity?.Name ?? item.Name;
             var backupDir = _s.Migration.GetBackupDirectory(item.Id);
             var confirmVm = new ConfirmViewModel(
-                "Update & Migrate Data",
-                $"\"{item.Name}\" changed package identity:\n\n" +
-                $"• Current: {oldId}\n" +
-                $"• New: {newId}\n\n" +
-                $"XBVault will back up LocalState to:\n{backupDir}\n\n" +
-                $"The new package will be installed with your copied data, and the old package will be removed only after migration succeeds.",
-                "Update & migrate", "Cancel",
+                Loc.T("Ui.UpdateMigrateTitle"),
+                Loc.F("Ui.UpdateMigrateMessageDesktop", item.Name, oldId, newId, backupDir),
+                Loc.T("Ui.UpdateAndMigrate"), Loc.T("Ui.Cancel"),
                 "avares://XBVault/Assets/Views/InstalledView/installed-update-20.png",
                 "avares://XBVault/Assets/Views/InstalledView/installed-update-100.png");
             var confirmWindow = new ConfirmWindow { DataContext = confirmVm };
@@ -483,14 +474,9 @@ public sealed class DesktopUiActions
             var oldId = oldPkg.PackageFamilyName ?? oldPkg.Name;
             var backupDir = _s.Migration.GetBackupDirectory(item.Id);
             var confirmVm = new ConfirmViewModel(
-                "Confirm Same-Identity Swap",
-                $"\"{item.Name}\" uses the exact same package identity as \"{oldName}\" ({oldId}).\n\n" +
-                $"Because both cannot coexist on Xbox, XBVault must:\n" +
-                $"1. Back up LocalState to:\n{backupDir}\n" +
-                $"2. Uninstall \"{oldName}\"\n" +
-                $"3. Install \"{item.Name}\" and restore LocalState\n\n" +
-                $"Proceed with uninstalling \"{oldName}\" after backup?",
-                "Backup & swap", "Cancel",
+                Loc.T("Ui.SwapMigrationTitle"),
+                Loc.F("Ui.SwapMigrationMessageDesktop", item.Name, oldName, oldId, backupDir),
+                Loc.T("Ui.BackupAndSwap"), Loc.T("Ui.Cancel"),
                 "avares://XBVault/Assets/Views/InstalledView/installed-update-20.png",
                 "avares://XBVault/Assets/Views/InstalledView/installed-update-100.png",
                 isDestructive: true);
@@ -514,7 +500,7 @@ public sealed class DesktopUiActions
                         DefaultExtension = "png",
                         FileTypeChoices =
                         [
-                            new FilePickerFileType("PNG Image") { Patterns = ["*.png"] }
+                            new FilePickerFileType(Loc.T("Ui.PngImageFileType")) { Patterns = ["*.png"] }
                         ]
                     });
                     if (file is null) return null;
@@ -614,9 +600,9 @@ public sealed class DesktopUiActions
         if (!Auth.IsConnected)
         {
             var errDlg = new ErrorDialog(
-                "Not Connected",
-                "Connect to an Xbox first before updating apps.",
-                "Go to the sidebar and connect to your Xbox Developer Mode console.",
+                Loc.T("Ui.NotConnectedTitle"),
+                Loc.T("Ui.NotConnectedUpdateMessage"),
+                Loc.T("Ui.NotConnectedDesktopDetails"),
                 ErrorDialogType.Warn);
             errDlg.ConnectAction = () => _s.Main.ConnectCommand.ExecuteAsync(null);
             errDlg.ShowDialog(_main);
@@ -642,9 +628,9 @@ public sealed class DesktopUiActions
         if (!Auth.IsConnected)
         {
             var errDlg = new ErrorDialog(
-                "Not Connected",
-                "Connect to an Xbox first before using Custom Install.",
-                "Go to the sidebar and connect to your Xbox Developer Mode console.",
+                Loc.T("Ui.NotConnectedTitle"),
+                Loc.T("Ui.NotConnectedCustomInstallMessage"),
+                Loc.T("Ui.NotConnectedDesktopDetails"),
                 ErrorDialogType.Warn);
             errDlg.ConnectAction = () => _s.Main.ConnectCommand.ExecuteAsync(null);
             errDlg.ShowDialog(_main);
@@ -665,9 +651,9 @@ public sealed class DesktopUiActions
         if (!Auth.IsConnected)
         {
             var errDlg = new ErrorDialog(
-                "Not Connected",
-                "Connect to an Xbox first before using Custom Install.",
-                "Go to the sidebar and connect to your Xbox Developer Mode console.",
+                Loc.T("Ui.NotConnectedTitle"),
+                Loc.T("Ui.NotConnectedCustomInstallMessage"),
+                Loc.T("Ui.NotConnectedDesktopDetails"),
                 ErrorDialogType.Warn);
             errDlg.ConnectAction = () => _s.Main.ConnectCommand.ExecuteAsync(null);
             await errDlg.ShowDialog(_main);
@@ -694,11 +680,11 @@ public sealed class DesktopUiActions
         {
             var files = await _main.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Select Package",
+                Title = Loc.T("Ui.SelectPackageTitle"),
                 AllowMultiple = false,
                 FileTypeFilter =
                 [
-                    new FilePickerFileType("Package files")
+                    new FilePickerFileType(Loc.T("Ui.PackageFilesType"))
                     {
                         Patterns = ["*.appx", "*.msix", "*.appxbundle", "*.msixbundle", "*.zip"]
                     }
@@ -719,11 +705,11 @@ public sealed class DesktopUiActions
         {
             var files = await _main.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Select Dependencies",
+                Title = Loc.T("Ui.SelectDependenciesTitle"),
                 AllowMultiple = true,
                 FileTypeFilter =
                 [
-                    new FilePickerFileType("Package files")
+                    new FilePickerFileType(Loc.T("Ui.PackageFilesType"))
                     {
                         Patterns = ["*.appx", "*.msix", "*.appxbundle", "*.msixbundle", "*.zip"]
                     }

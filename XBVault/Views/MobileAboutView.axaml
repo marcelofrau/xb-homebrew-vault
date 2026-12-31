@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:XBVault.Views"
              xmlns:controls="using:XBVault.Controls"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileAboutView">
 
   <UserControl.Styles>
@@ -105,7 +106,7 @@
       <!-- Title Bar with back button -->
       <views:MobileTitleBar Grid.Row="0"
                             x:Name="TitleBar"
-                            Title="About"
+                            Title="{loc:Tr Mobile.About.Title}"
                             ShowBackButton="True"
                             ShowAppIcon="False"/>
 
@@ -140,7 +141,7 @@
                      LetterSpacing="4"
                      Margin="0,-4,0,0"/>
 
-          <TextBlock Text="Companion for Xbox Dev Mode"
+          <TextBlock Text="{loc:Tr Mobile.About.Tagline}"
                      FontFamily="{StaticResource BodyFont}"
                      FontSize="13"
                      Foreground="#999"
@@ -182,7 +183,7 @@
           <Separator Width="120" Height="1"            Background="{StaticResource TextMutedBrush}" Margin="0,16" HorizontalAlignment="Center"/>
 
           <!-- Discord -->
-          <TextBlock Text="Community" FontSize="12" FontWeight="Bold"
+          <TextBlock Text="{loc:Tr Mobile.About.Community}" FontSize="12" FontWeight="Bold"
                      Foreground="{StaticResource TextMutedBrush}"
                      HorizontalAlignment="Center" Margin="0,0,0,8"/>
           <Button Classes="DiscordBtn" Click="OnDiscordClick">
@@ -190,7 +191,7 @@
               <Flyout Placement="Bottom">
                 <StackPanel Width="260" Spacing="4" Margin="10"
                             Background="{StaticResource SurfaceAltBrush}">
-                  <TextBlock Text="Choose a server to join:"
+                  <TextBlock Text="{loc:Tr Mobile.About.ChooseServer}"
                              FontSize="12" Foreground="{StaticResource TextMutedBrush}"
                              Margin="6,6,6,0"/>
                   <Button Classes="DiscordServerBtn" Click="OnDiscordRevives">
@@ -220,7 +221,7 @@
             <Grid ColumnDefinitions="20,*" ColumnSpacing="10" HorizontalAlignment="Center">
               <Image Source="avares://XBVault/Assets/Views/DiscordPopup/discordpopup-discord-48.png"
                      Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" Text="JOIN DISCORD" VerticalAlignment="Center"
+              <TextBlock Grid.Column="1" Text="{loc:Tr Mobile.About.JoinDiscord}" VerticalAlignment="Center"
                          FontSize="15" FontWeight="Bold"/>
             </Grid>
           </Button>
@@ -234,7 +235,7 @@
                      Width="150" Height="42"
                      Stretch="Uniform"
                      HorizontalAlignment="Center"/>
-              <TextBlock Text="Catalog powered by Emulation Revival"
+              <TextBlock Text="{loc:Tr Mobile.About.CatalogPoweredBy}"
                          FontSize="11" Foreground="#777"
                          HorizontalAlignment="Center"
                          FontFamily="{StaticResource BodyFont}"/>

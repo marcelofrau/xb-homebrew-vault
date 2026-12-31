@@ -3,6 +3,7 @@
              xmlns:models="using:XBVault.Models"
               xmlns:controls="using:XBVault.Controls"
               xmlns:vm="using:XBVault.ViewModels"
+              xmlns:loc="using:XBVault.Localization"
 
 
               Cursor="{Binding Cursor}" x:Class="XBVault.Views.FileExplorerView" x:DataType="vm:FileExplorerViewModel">
@@ -21,9 +22,9 @@
     <!-- Row 0: Header -->
     <Grid Grid.Row="0" Margin="0,14,0,16" ColumnDefinitions="*,Auto">
       <StackPanel>
-        <TextBlock Text="FILE EXPLORER"
+        <TextBlock Text="{loc:Tr FileExplorer.Title}"
                    Classes="PageTitle"/>
-        <TextBlock Text="Browse and manage files on your Xbox"
+        <TextBlock Text="{loc:Tr FileExplorer.Subtitle}"
                    Classes="Muted"
                    FontSize="14"
                    TextWrapping="Wrap"
@@ -54,7 +55,7 @@
                    IsVisible="{Binding #BrowseBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                    Width="20" Height="20" Stretch="Uniform"/>
           </Grid>
-          <TextBlock Text="Browse"
+          <TextBlock Text="{loc:Tr FileExplorer.Browse}"
                      FontSize="13"
                      VerticalAlignment="Center"/>
         </StackPanel>
@@ -75,7 +76,7 @@
                    IsVisible="{Binding #RefreshBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                    Width="20" Height="20" Stretch="Uniform"/>
           </Grid>
-          <TextBlock Text="Refresh"
+          <TextBlock Text="{loc:Tr Common.Refresh}"
                      FontSize="13"
                      VerticalAlignment="Center"/>
         </StackPanel>
@@ -97,7 +98,7 @@
                    IsVisible="{Binding #SftpInfoBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                    Width="20" Height="20" Stretch="Uniform"/>
           </Grid>
-          <TextBlock Text="SFTP Info"
+          <TextBlock Text="{loc:Tr FileExplorer.SftpInfo}"
                      FontSize="13"
                      VerticalAlignment="Center"/>
         </StackPanel>
@@ -134,12 +135,12 @@
               Margin="6,0,0,0"
               IsVisible="{ReflectionBinding IsWindows}"
               IsEnabled="{ReflectionBinding IsConnected}"
-              ToolTip.Tip="Open an SSH terminal on the console (uses PuTTY plink if installed, otherwise the OpenSSH ssh client)">
+              ToolTip.Tip="{loc:Tr FileExplorer.TerminalTooltip}">
         <StackPanel Orientation="Horizontal" Spacing="5">
           <Image Source="avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-terminal-24.png"
                  Width="20" Height="20" Stretch="Uniform"
                  Opacity="{Binding #TerminalBtn.IsEnabled, Converter={StaticResource BoolToOpacity}}"/>
-          <TextBlock Text="Terminal"
+          <TextBlock Text="{loc:Tr FileExplorer.Terminal}"
                      FontSize="13"
                      VerticalAlignment="Center"/>
         </StackPanel>
@@ -150,7 +151,7 @@
                     IsChecked="{ReflectionBinding ShowAllDrives}"
                     Padding="10,6"
                     Margin="6,0,0,0"
-                    ToolTip.Tip="Show all system drives (default: D: and E: only)">
+                    ToolTip.Tip="{loc:Tr FileExplorer.AllDrivesTooltip}">
         <ToggleButton.Styles>
           <Style Selector="ToggleButton Image">
             <Setter Property="Source" Value="avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-drives-off-20.png"/>
@@ -162,7 +163,7 @@
         <StackPanel Orientation="Horizontal" Spacing="5">
           <Image Width="20" Height="20"
                  Stretch="Uniform"/>
-          <TextBlock Text="All drives"
+          <TextBlock Text="{loc:Tr FileExplorer.AllDrives}"
                      FontSize="12"
                      VerticalAlignment="Center"/>
         </StackPanel>
@@ -216,12 +217,12 @@
              Stretch="Uniform"
              HorizontalAlignment="Center"
              Opacity="0.6"/>
-      <TextBlock Text="Not connected"
+      <TextBlock Text="{loc:Tr Common.NotConnected}"
                  FontSize="16"
                  FontWeight="SemiBold"
                  Foreground="{StaticResource TextMutedBrush}"
                  HorizontalAlignment="Center"/>
-      <TextBlock Text="Connect to browse Xbox files"
+      <TextBlock Text="{loc:Tr FileExplorer.ConnectPrompt}"
                  FontSize="13"
                  Foreground="{StaticResource TextDimBrush}"
                  HorizontalAlignment="Center"/>
@@ -232,7 +233,7 @@
         <StackPanel Orientation="Horizontal" Spacing="6">
           <Image Source="avares://XBVault/Assets/Views/ConnectionWindow/connection-connect-20.png"
                  Width="20" Height="20" Stretch="Uniform"/>
-          <TextBlock Text="Connect" VerticalAlignment="Center"/>
+          <TextBlock Text="{loc:Tr Common.Connect}" VerticalAlignment="Center"/>
         </StackPanel>
       </Button>
     </StackPanel>
@@ -248,12 +249,12 @@
              Stretch="Uniform"
              HorizontalAlignment="Center"
              Opacity="0.6"/>
-      <TextBlock Text="Ready to browse"
+      <TextBlock Text="{loc:Tr FileExplorer.ReadyToBrowse}"
                  FontSize="16"
                  FontWeight="SemiBold"
                  Foreground="{StaticResource TextMutedBrush}"
                  HorizontalAlignment="Center"/>
-      <TextBlock Text="Click Browse to explore Xbox file system"
+      <TextBlock Text="{loc:Tr FileExplorer.ClickBrowsePrompt}"
                  FontSize="13"
                  Foreground="{StaticResource TextDimBrush}"
                  HorizontalAlignment="Center"/>
@@ -265,7 +266,7 @@
           <Image Source="avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-folder-20.png"
                  Width="20" Height="20"
                  Stretch="Uniform"/>
-          <TextBlock Text="Browse Files" VerticalAlignment="Center"/>
+          <TextBlock Text="{loc:Tr FileExplorer.BrowseFiles}" VerticalAlignment="Center"/>
         </StackPanel>
       </Button>
     </StackPanel>
@@ -319,12 +320,12 @@
               Padding="6,4"
               Margin="4,0,0,0"
               HorizontalContentAlignment="Stretch"
-              ToolTip.Tip="Navigate to path">
+              ToolTip.Tip="{loc:Tr FileExplorer.GoTooltip}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <Image Source="avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-play-24.png"
                  Width="24" Height="24"
                  Stretch="Uniform"/>
-          <TextBlock Text="Go"
+          <TextBlock Text="{loc:Tr FileExplorer.Go}"
                      FontSize="12"
                      VerticalAlignment="Center"/>
         </StackPanel>
@@ -424,10 +425,10 @@
                      Width="18" Height="18" Stretch="Uniform"
                      VerticalAlignment="Top" Margin="0,2,0,0"/>
               <StackPanel Grid.Column="1" Spacing="2">
-                <TextBlock Text="Web Portal mode"
+                <TextBlock Text="{loc:Tr FileExplorer.WebPortalMode}"
                            FontSize="12" FontWeight="SemiBold"
                            Foreground="#F39C12"/>
-                <TextBlock Text="File navigation uses the Xbox Web Portal (REST) — may be more limited than traditional drive access."
+                <TextBlock Text="{loc:Tr FileExplorer.WebPortalNotice}"
                            FontSize="11"
                            Foreground="{StaticResource TextMutedBrush}"
                            TextWrapping="Wrap"
@@ -458,7 +459,7 @@
                      IsVisible="{Binding #NewFolderBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                      Width="24" Height="24" Stretch="Uniform"/>
             </Grid>
-            <TextBlock Text="New Folder"
+            <TextBlock Text="{loc:Tr FileExplorer.NewFolder}"
                        FontSize="12"
                        VerticalAlignment="Center"/>
           </StackPanel>
@@ -471,19 +472,19 @@
               ToolTip.Tip="{ReflectionBinding OperationLockedTooltip}">
         <Button.Flyout>
           <MenuFlyout>
-            <MenuItem Header="Upload Files" x:Name="UploadFilesMenuItem">
+            <MenuItem Header="{loc:Tr FileExplorer.UploadFiles}" x:Name="UploadFilesMenuItem">
               <MenuItem.Icon>
                 <Image Source="avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-add-file-20.png"
                        Width="16" Height="16" Stretch="Uniform"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Upload Folder" x:Name="UploadFolderMenuItem">
+            <MenuItem Header="{loc:Tr FileExplorer.UploadFolder}" x:Name="UploadFolderMenuItem">
               <MenuItem.Icon>
                 <Image Source="avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-folder-20.png"
                        Width="16" Height="16" Stretch="Uniform"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Upload ZIP &amp; Extract" x:Name="UploadZipMenuItem">
+            <MenuItem Header="{loc:Tr FileExplorer.UploadZipExtract}" x:Name="UploadZipMenuItem">
               <MenuItem.Icon>
                 <Image Source="avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-zip-20.png"
                        Width="16" Height="16" Stretch="Uniform"/>
@@ -500,7 +501,7 @@
                    IsVisible="{Binding #UploadButton.IsEnabled, Converter={StaticResource BoolInverse}}"
                    Width="24" Height="24" Stretch="Uniform"/>
           </Grid>
-          <TextBlock Text="Upload"
+          <TextBlock Text="{loc:Tr FileExplorer.Upload}"
                      FontSize="12"
                      VerticalAlignment="Center"/>
         </StackPanel>
@@ -521,7 +522,7 @@
                      IsVisible="{Binding #DownloadBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                      Width="24" Height="24" Stretch="Uniform"/>
             </Grid>
-            <TextBlock Text="Download"
+            <TextBlock Text="{loc:Tr Common.Download}"
                        FontSize="12"
                        VerticalAlignment="Center"/>
           </StackPanel>
@@ -542,7 +543,7 @@
                      IsVisible="{Binding #DeleteBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                      Width="24" Height="24" Stretch="Uniform"/>
             </Grid>
-            <TextBlock Text="Delete"
+            <TextBlock Text="{loc:Tr Common.Delete}"
                        FontSize="12"
                        VerticalAlignment="Center"/>
           </StackPanel>
@@ -563,7 +564,7 @@
                      IsVisible="{Binding #RenameBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                      Width="24" Height="24" Stretch="Uniform"/>
             </Grid>
-            <TextBlock Text="Rename"
+            <TextBlock Text="{loc:Tr FileExplorer.Rename}"
                        FontSize="12"
                        VerticalAlignment="Center"/>
           </StackPanel>
@@ -633,7 +634,7 @@
                   Padding="0"
                   HorizontalAlignment="Right"
                   VerticalAlignment="Center"
-                  ToolTip.Tip="Cancel">
+                  ToolTip.Tip="{loc:Tr Common.Cancel}">
             <Image Source="avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-cancel-16.png"
                    Width="14" Height="14"
                    Stretch="Uniform"/>
@@ -643,14 +644,19 @@
                       IsVisible="{ReflectionBinding ShowIdle}"
                       Spacing="2"
                       VerticalAlignment="Center">
-            <TextBlock Text="Drop files here to upload"
+            <TextBlock Text="{loc:Tr FileExplorer.DropFilesHere}"
                        FontSize="14"
                        FontWeight="SemiBold"
                        Foreground="{StaticResource TextMutedBrush}"/>
-            <TextBlock Text="{ReflectionBinding CurrentPath, StringFormat='Destination: {0}'}"
-                       FontSize="12"
-                       Foreground="{StaticResource TextDimBrush}"/>
-            <TextBlock Text="Drag &amp; drop multiple files from your PC"
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{loc:Tr FileExplorer.DestinationLabel}"
+                         FontSize="12"
+                         Foreground="{StaticResource TextDimBrush}"/>
+              <TextBlock Text="{ReflectionBinding CurrentPath}"
+                         FontSize="12"
+                         Foreground="{StaticResource TextDimBrush}"/>
+            </StackPanel>
+            <TextBlock Text="{loc:Tr FileExplorer.DragDropMultipleHint}"
                        FontSize="11"
                        Foreground="{StaticResource TextDimBrush}"/>
             <Button Padding="8,4"
@@ -663,7 +669,7 @@
                         Width="16" Height="16"
                         Stretch="Uniform"
                         Opacity="0.7"/>
-                <TextBlock Text="Browse Files" VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Tr FileExplorer.BrowseFiles}" VerticalAlignment="Center"/>
               </StackPanel>
             </Button>
           </StackPanel>
@@ -693,7 +699,7 @@
           <ProgressBar IsIndeterminate="True"
                        Width="180" Height="4"
                        Foreground="{StaticResource AccentBrush}"/>
-          <TextBlock Text="Loading..."
+          <TextBlock Text="{loc:Tr Common.Loading}"
                      Foreground="{StaticResource TextMutedBrush}"
                      FontSize="13"
                      HorizontalAlignment="Center"/>

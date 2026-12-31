@@ -1,10 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.PerformanceWindow"
         Classes="dialogWindow"
         x:DataType="vm:PerformanceViewModel"
-        Title="XBVault - Xbox Performance"
+        Title="{loc:Tr Performance.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         WindowStartupLocation="CenterOwner"
         Width="960" Height="640"
@@ -25,11 +26,11 @@
       <Grid Height="32" PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="Xbox Performance"
+        <TextBlock Text="{loc:Tr Performance.Title}"
                    Foreground="#1A1A1A" FontSize="14" FontWeight="Bold"
                    VerticalAlignment="Center" Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <Border Grid.Row="1" Padding="16">
@@ -39,16 +40,17 @@
             <Button Command="{Binding StopMonitoringCommand}"
                     IsEnabled="{Binding IsMonitoring}"
                     Padding="14,8">
-              <TextBlock Text="Stop"/>
+              <TextBlock Text="{loc:Tr Common.Stop}"/>
             </Button>
             <Button Command="{Binding StartMonitoringCommand}"
                     IsEnabled="{Binding IsMonitoring, Converter={StaticResource BoolInverse}}"
                     Padding="14,8">
-              <TextBlock Text="Start Monitoring"/>
+              <TextBlock Text="{loc:Tr Performance.StartMonitoring}"/>
             </Button>
-            <TextBlock Text="{Binding LastUpdate, StringFormat='Last update: {0}'}"
-                       FontSize="12" Foreground="{StaticResource TextMutedBrush}"
-                       VerticalAlignment="Center" Margin="12,0,0,0"/>
+            <TextBlock FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                       VerticalAlignment="Center" Margin="12,0,0,0">
+              <Run Text="{loc:Tr Performance.LastUpdatePrefix}"/><Run Text="{Binding LastUpdate}"/>
+            </TextBlock>
           </StackPanel>
 
           <Grid Grid.Row="1"
@@ -84,7 +86,7 @@
               <Grid RowDefinitions="*,Auto">
                 <ContentControl Content="{Binding IoChart}"/>
                 <TextBlock Grid.Row="1"
-                           Text="R / W / Other"
+                           Text="{loc:Tr Performance.IoLegend}"
                            FontSize="11"
                            Foreground="{StaticResource TextMutedBrush}"
                            HorizontalAlignment="Center"
@@ -95,7 +97,7 @@
           </Grid>
 
           <TextBlock Grid.Row="2"
-                     Text="Real-time performance data from Xbox Device Portal"
+                     Text="{loc:Tr Performance.Footer}"
                      FontSize="11" Foreground="{StaticResource TextDimBrush}"
                      HorizontalAlignment="Center" Margin="0,8,0,0"/>
 

@@ -70,7 +70,7 @@ public partial class MobileScreenshotViewModel : ObservableObject, IDisposable
             var data = await _systemService.CaptureScreenshotAsync();
             if (data is null)
             {
-                StatusMessage = "Screenshot not available — Xbox Dev Mode may not support this API";
+                StatusMessage = Loc.T("Mobile.Screenshot.NotAvailable");
                 IsCapturing = false;
                 return;
             }
@@ -85,7 +85,7 @@ public partial class MobileScreenshotViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            StatusMessage = "Screenshot failed";
+            StatusMessage = Loc.T("Mobile.Screenshot.Failed");
             Services.Logger.Error(ex, "Mobile screenshot failed");
         }
         finally
@@ -106,7 +106,7 @@ public partial class MobileScreenshotViewModel : ObservableObject, IDisposable
         var path = await SaveScreenshotDialog(ms);
         if (!string.IsNullOrWhiteSpace(path))
         {
-            StatusMessage = $"Saved to {path}";
+            StatusMessage = Loc.F("Mobile.Screenshot.SavedTo", path);
             OnPropertyChanged(nameof(HasStatus));
         }
     }

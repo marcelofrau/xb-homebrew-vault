@@ -114,7 +114,13 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private int _currentStep;
 
-    public static string[] StepLabels => ["Source", "Analysis", "Dependencies", "Install"];
+    public static string[] StepLabels =>
+    [
+        Loc.T("CustomInstall.Step.Source"),
+        Loc.T("CustomInstall.Step.Analysis"),
+        Loc.T("CustomInstall.Step.Dependencies"),
+        Loc.T("CustomInstall.Step.Install")
+    ];
 
     [ObservableProperty]
     private bool _useFileSource = true;
@@ -144,7 +150,12 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
         get
         {
             var c = DependencyCount;
-            return c == 0 ? "No dependencies" : $"{c} dependenc{(c == 1 ? "y" : "ies")}";
+            return c switch
+            {
+                0 => Loc.T("CustomInstall.Deps.None"),
+                1 => Loc.T("CustomInstall.Deps.One"),
+                _ => Loc.F("CustomInstall.Deps.Many", c)
+            };
         }
     }
 
@@ -276,20 +287,19 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
             {
                 Logger.Warn($"BrowseFileAsync: unsupported file type — {path}");
                 SourcePath = null;
-                StatusText = $"Unsupported file type: {Path.GetExtension(path) ?? "(none)"}. " +
-                              "Supported: .appx, .msix, .appxbundle, .msixbundle, .zip, or a folder.";
+                StatusText = Loc.F("CustomInstall.Error.UnsupportedFileWithFolder", Path.GetExtension(path) ?? Loc.T("CustomInstall.NoExtension"));
                 return;
             }
             SourcePath = path;
             var fi = new FileInfo(path);
             StatusText = fi.Exists
-                ? $"Selected: {fi.Name} ({fi.Length / 1024} KB)"
-                : $"Selected: {Path.GetFileName(path)}";
+                ? Loc.F("CustomInstall.SelectedWithSize", fi.Name, fi.Length / 1024)
+                : Loc.F("CustomInstall.Selected", Path.GetFileName(path));
         }
         catch (Exception ex)
         {
             Logger.Error(ex, "BrowseFileAsync: file picker failed");
-            StatusText = $"Error: {ex.Message}";
+            StatusText = Loc.F("CustomInstall.Error.Generic", ex.Message);
         }
     }
 
@@ -315,7 +325,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(DependencyText));
 
         IsAnalyzing = true;
-        StatusText = "Analyzing package...";
+        StatusText = Loc.T("CustomInstall.Status.AnalyzingPackage");
         Logger.Debug($"AnalyzeAsync: step 0 → 1 (analysis)");
         CurrentStep = 1;
 
@@ -327,7 +337,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
                 if (string.IsNullOrWhiteSpace(SourcePath))
                 {
                     Logger.Warn("AnalyzeAsync: no file path provided");
-                    AnalysisResultText = "No file selected.";
+                    AnalysisResultText = Loc.T("CustomInstall.Error.NoFileSelected");
                     Logger.Debug($"AnalyzeAsync: step 1 → 2 (empty path, no analysis)");
                     CurrentStep = 2;
                     return;
@@ -335,14 +345,13 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
                 if (!PackageInstallService.IsSupportedSourceFile(SourcePath))
                 {
                     Logger.Warn($"AnalyzeAsync: unsupported source file type — {SourcePath}");
-                    AnalysisResultText = $"Unsupported file type: {Path.GetExtension(SourcePath) ?? "(none)"}. " +
-                                         "Supported: .appx, .msix, .appxbundle, .msixbundle, .zip.";
+                    AnalysisResultText = Loc.F("CustomInstall.Error.UnsupportedFile", Path.GetExtension(SourcePath) ?? Loc.T("CustomInstall.NoExtension"));
                     Logger.Debug($"AnalyzeAsync: step 1 → 2 (unsupported file, no analysis)");
                     CurrentStep = 2;
                     return;
                 }
                 Logger.Debug($"AnalyzeAsync: local file mode — {SourcePath}");
-                StatusText = "Analyzing local file...";
+                StatusText = Loc.T("CustomInstall.Status.AnalyzingLocal");
                 await Task.Run(() => AnalyzeLocalFile(SourcePath), ct);
             }
             else
@@ -350,7 +359,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
                 if (string.IsNullOrWhiteSpace(SourceUrl))
                 {
                     Logger.Warn("AnalyzeAsync: no URL provided");
-                    AnalysisResultText = "No URL entered.";
+                    AnalysisResultText = Loc.T("CustomInstall.Error.NoUrlEntered");
                     Logger.Debug($"AnalyzeAsync: step 1 → 2 (empty URL, no analysis)");
                     CurrentStep = 2;
                     return;
@@ -360,17 +369,17 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
                     (parsedUri.Scheme != "http" && parsedUri.Scheme != "https"))
                 {
                     Logger.Warn($"AnalyzeAsync: invalid URL — {SourceUrl}");
-                    AnalysisResultText = "Invalid URL. Must start with http:// or https://";
+                    AnalysisResultText = Loc.T("CustomInstall.Error.InvalidUrl");
                     Logger.Debug($"AnalyzeAsync: step 1 → 2 (invalid URL, no analysis)");
                     CurrentStep = 2;
                     return;
                 }
                 Logger.Debug($"AnalyzeAsync: download mode — {trimmedUrl}");
-                StatusText = "Resolving URL...";
+                StatusText = Loc.T("CustomInstall.Status.ResolvingUrl");
                 var (resolvedUrl, suggestedName) = await UrlResolverService.ResolveAsync(trimmedUrl, ct);
                 if (resolvedUrl != trimmedUrl)
                     Logger.Info($"AnalyzeAsync: URL resolved — {trimmedUrl} → {resolvedUrl}");
-                StatusText = "Downloading and analyzing...";
+                StatusText = Loc.T("CustomInstall.Status.DownloadingAndAnalyzing");
                 await DownloadAndAnalyzeAsync(resolvedUrl, suggestedName);
             }
 
@@ -391,9 +400,9 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
 
                     DisambiguateDepNames();
 
-                    var main = _analysis.MainPackage is not null ? Path.GetFileName(_analysis.MainPackage) : "None";
+                    var main = _analysis.MainPackage is not null ? Path.GetFileName(_analysis.MainPackage) : Loc.T("CustomInstall.MainPackageNone");
                     var depCount = _analysis.Dependencies?.Length ?? 0;
-                    AnalysisResultText = $"Main: {main}\nDependencies: {depCount}";
+                    AnalysisResultText = Loc.F("CustomInstall.AnalysisSummary", main, depCount);
                     OnPropertyChanged(nameof(MainPackageName));
                     OnPropertyChanged(nameof(DependencyCount));
                     OnPropertyChanged(nameof(DependencyText));
@@ -409,7 +418,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
                 Logger.Warn("AnalyzeAsync: no installable packages found after analysis");
                 await XBVault.Helpers.UIHelpers.RunOnUIAsync(() =>
                 {
-                    AnalysisResultText = "Analysis failed — no installable packages found.";
+                    AnalysisResultText = Loc.T("CustomInstall.Error.NoInstallablePackages");
                     OnPropertyChanged(nameof(CanGoNext));
                     Logger.Debug($"AnalyzeAsync: step 1 → 2 (analysis failed)");
                     CurrentStep = 2;
@@ -422,7 +431,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
             Logger.Error(ex, "AnalyzeAsync: analysis failed with exception");
             await XBVault.Helpers.UIHelpers.RunOnUIAsync(() =>
             {
-                AnalysisResultText = $"Error: {ex.Message}";
+                AnalysisResultText = Loc.F("CustomInstall.Error.Generic", ex.Message);
                 Logger.Debug($"AnalyzeAsync: step 1 → 2 (exception)");
                 CurrentStep = 2;
                 return Task.CompletedTask;
@@ -476,7 +485,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
     private async Task DownloadAndAnalyzeAsync(string url, string? suggestedFileName = null)
     {
         Logger.Info($"DownloadAndAnalyzeAsync: starting download from {url}");
-        StatusText = "Downloading...";
+        StatusText = Loc.T("CustomInstall.Status.Downloading");
         var fileName = suggestedFileName ?? PackageInstallService.GetFileNameFromUrl(url);
         var tempDir = Path.Combine(Path.GetTempPath(), "XBVault", "custom");
         Directory.CreateDirectory(tempDir);
@@ -524,7 +533,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
         {
             sw.Stop();
             Logger.Error(ex, $"DownloadAndAnalyzeAsync: download failed for {url} after {sw.ElapsedMilliseconds}ms");
-            StatusText = $"Download failed: {ex.Message}";
+            StatusText = Loc.F("CustomInstall.Error.DownloadFailed", ex.Message);
             throw;
         }
 
@@ -605,8 +614,8 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
         InstallProgress = 0;
         PackageProgress = 0;
         InstallResultMessage = null;
-        PackageStatus = "Starting...";
-        InstallStatus = "Starting...";
+        PackageStatus = Loc.T("CustomInstall.Status.Starting");
+        InstallStatus = Loc.T("CustomInstall.Status.Starting");
         CurrentFile = Path.GetFileName(analysis.MainPackage);
 
         var progress = new Progress<InstallProgressInfo>(info =>
@@ -631,7 +640,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
             {
                 try
                 {
-                    InstallStatus = "Checking for existing version...";
+                    InstallStatus = Loc.T("CustomInstall.Status.CheckingExisting");
                     var packages = await _packageService.GetInstalledPackagesAsync();
                     var existing = packages.FirstOrDefault(p =>
                         string.Equals(p.Name, identityName, StringComparison.OrdinalIgnoreCase));
@@ -641,17 +650,17 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
                         if (ShouldSkipCleanUninstallForMigration(existing, newManifest, _versionChecker))
                         {
                             Logger.Warn($"InstallAsync: skipping clean-install uninstall of '{existing.FullName}' — package matches via identity alias and requires migration to preserve LocalState");
-                            InstallStatus = $"Preserving {existing.DisplayName ?? existing.Name} (migration required)...";
+                            InstallStatus = Loc.F("CustomInstall.Status.PreservingForMigration", existing.DisplayName ?? existing.Name);
                         }
                         else
                         {
                             Logger.Info($"InstallAsync: found existing version — {existing.Name} v{existing.Version}, uninstalling...");
-                            InstallStatus = $"Uninstalling {existing.DisplayName ?? existing.Name}...";
+                            InstallStatus = Loc.F("CustomInstall.Status.Uninstalling", existing.DisplayName ?? existing.Name);
                             var uninstalled = await _packageService.UninstallPackageAsync(existing.FullName);
                             if (!uninstalled)
                             {
                                 Logger.Warn("InstallAsync: uninstall returned false, continuing anyway");
-                                InstallStatus = "Warning: uninstall failed, continuing anyway...";
+                                InstallStatus = Loc.T("CustomInstall.Status.UninstallFailedContinuing");
                                 await Task.Delay(UninstallRetryDelayMs);
                             }
                             else
@@ -678,7 +687,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
                 catch (Exception ex)
                 {
                     Logger.Error(ex, "Clean install: failed to check/uninstall existing package");
-                    InstallStatus = "Warning: could not check for existing version...";
+                    InstallStatus = Loc.T("CustomInstall.Status.CheckExistingFailed");
                     await Task.Delay(UninstallRetryDelayMs);
                 }
             }
@@ -704,15 +713,15 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
         if (result)
         {
             Logger.Info($"InstallAsync: SUCCESS — {Path.GetFileName(analysis.MainPackage)} installed");
-            InstallStatus = "Complete!";
+            InstallStatus = Loc.T("CustomInstall.Status.Complete");
             InstallResultMessage = null;
             OnInstallComplete?.Invoke();
         }
         else
         {
             Logger.Error($"InstallAsync: FAILED — {Path.GetFileName(analysis.MainPackage)}");
-            InstallStatus = "Install failed";
-            InstallResultMessage = "Install failed";
+            InstallStatus = Loc.T("CustomInstall.Error.InstallFailed");
+            InstallResultMessage = Loc.T("CustomInstall.Error.InstallFailed");
         }
 
         InstallProgress = result ? 1.0 : 0;
@@ -740,7 +749,7 @@ public partial class CustomInstallViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            StatusText = $"Error adding dependency: {ex.Message}";
+            StatusText = Loc.F("CustomInstall.Error.AddDepFailed", ex.Message);
         }
     }
 

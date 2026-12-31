@@ -50,7 +50,10 @@ public partial class MainWindow : Window
         NotificationsPopup.Opened += OnNotificationsPopupOpened;
         NotificationsPopup.Closed += OnNotificationsPopupClosed;
         Opened += (_, _) => ApplyUiScale();
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
     }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) => UpdateWindowStateIcons();
 
     public void ApplyUiScale() => WindowFitHelper.ApplyScale(this, SettingsService.Current.UiScale);
 
@@ -360,6 +363,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
+        LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
         if (WindowState == WindowState.Normal)
         {
             var (designWidth, designHeight) = WindowFitHelper.GetDesignSize(this);
@@ -384,7 +388,7 @@ public partial class MainWindow : Window
         var isMaximized = WindowState == WindowState.Maximized;
         MaximizeIcon.IsVisible = !isMaximized;
         RestoreIcon.IsVisible = isMaximized;
-        ToolTip.SetTip(MaximizeRestoreButton, isMaximized ? "Restore" : "Maximize");
+        ToolTip.SetTip(MaximizeRestoreButton, isMaximized ? Loc.T("Main.Restore") : Loc.T("Main.Maximize"));
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -646,9 +650,9 @@ public partial class MainWindow : Window
                 if (DataContext is not MainViewModel vm) return;
 
                 var confirmVm = new ConfirmViewModel(
-                    "Disconnect",
-                    "Are you sure you want to disconnect from the Xbox?",
-                    "Disconnect", "Cancel",
+                    Loc.T("Main.DisconnectConfirmTitle"),
+                    Loc.T("Main.DisconnectConfirmMessage"),
+                    Loc.T("Common.Disconnect"), Loc.T("Common.Cancel"),
                     "avares://XBVault/Assets/Views/ConfirmWindow/confirmwindow-disconnect-20.png",
                     "avares://XBVault/Assets/Views/ConfirmWindow/confirmwindow-disconnect-48.png",
                     isDestructive: true);

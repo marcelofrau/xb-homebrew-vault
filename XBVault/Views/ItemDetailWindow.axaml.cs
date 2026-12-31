@@ -191,7 +191,7 @@ public partial class ItemDetailWindow : Window
         {
             flyout.Items.Add(new MenuItem
             {
-                Header = new TextBlock { Text = "No links available", Foreground = Brushes.Gray },
+                Header = new TextBlock { Text = Loc.T("ItemDetail.NoLinksAvailable"), Foreground = Brushes.Gray },
                 IsEnabled = false
             });
         }

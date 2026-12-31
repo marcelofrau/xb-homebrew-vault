@@ -3,6 +3,7 @@
              xmlns:vm="using:XBVault.ViewModels"
              xmlns:models="using:XBVault.Models"
              xmlns:controls="using:XBVault.Controls"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileInstalledView"
              x:DataType="vm:InstalledViewModel"
              Background="{StaticResource BgBrush}">
@@ -76,11 +77,11 @@
 
     <!-- Header -->
     <StackPanel Grid.Row="0" Margin="16,12,16,8">
-      <TextBlock Text="INSTALLED"
+      <TextBlock Text="{loc:Tr Mobile.Installed.Header}"
                  FontFamily="{StaticResource TitleFont}"
                  FontSize="18" FontWeight="Bold"
                  Foreground="{StaticResource TextBrush}"/>
-      <TextBlock Text="Manage apps and emulators on your Xbox"
+      <TextBlock Text="{loc:Tr Mobile.Installed.Subtitle}"
                  FontSize="13" Foreground="{StaticResource TextMutedBrush}"
                  Margin="0,2,0,0"/>
     </StackPanel>
@@ -95,18 +96,18 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <TextBox Grid.Column="0"
                    x:Name="SearchBox"
-                   PlaceholderText="Search installed..."
+                   PlaceholderText="{loc:Tr Mobile.Installed.SearchPlaceholder}"
                    Text="{Binding SearchText}"
                    FontSize="15" Padding="12,10"/>
           <Button Grid.Column="1"
                   x:Name="SideloadBtn"
                   Click="OnSideloadClick"
                   Padding="14,10"
-                  ToolTip.Tip="Install a custom package from file">
+                  ToolTip.Tip="{loc:Tr Mobile.Browse.SideloadTooltip}">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
               <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-install-20.png"
                      Width="20" Height="20" Stretch="Uniform"/>
-              <TextBlock Grid.Column="1" Text="Sideload" FontSize="14" FontWeight="SemiBold"
+              <TextBlock Grid.Column="1" Text="{loc:Tr Mobile.Browse.Sideload}" FontSize="14" FontWeight="SemiBold"
                          VerticalAlignment="Center"/>
             </Grid>
           </Button>
@@ -136,7 +137,7 @@
           <controls:CdSpinner/>
           <ProgressBar IsIndeterminate="True" Width="200"
                        Foreground="{StaticResource AccentBrush}"/>
-          <TextBlock Text="Loading packages..."
+          <TextBlock Text="{loc:Tr Mobile.Installed.Loading}"
                      Foreground="{StaticResource TextMutedBrush}"
                      FontSize="13" HorizontalAlignment="Center"/>
         </StackPanel>
@@ -149,9 +150,9 @@
           <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-disconnected-64.png"
                  Width="64" Height="64" Stretch="Uniform"
                  HorizontalAlignment="Center" Opacity="0.6"/>
-          <TextBlock Text="Not connected" FontSize="16" FontWeight="SemiBold"
+          <TextBlock Text="{loc:Tr Mobile.Explorer.NotConnected}" FontSize="16" FontWeight="SemiBold"
                      Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
-          <TextBlock Text="Connect to access installed packages"
+          <TextBlock Text="{loc:Tr Mobile.Installed.ConnectHint}"
                      FontSize="13" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
           <Button Command="{Binding ConnectCommand}"
                   Padding="20,12" FontSize="15"
@@ -159,7 +160,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Image Source="avares://XBVault/Assets/Views/ConnectionWindow/connection-connect-20.png"
                      Width="22" Height="22" Stretch="Uniform"/>
-              <TextBlock Text="Connect" VerticalAlignment="Center"/>
+              <TextBlock Text="{loc:Tr Mobile.Connection.Connect}" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
         </StackPanel>
@@ -182,7 +183,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-refresh-20.png"
                      Width="18" Height="18" Stretch="Uniform"/>
-              <TextBlock Text="Refresh" VerticalAlignment="Center"/>
+              <TextBlock Text="{loc:Tr Mobile.Common.Refresh}" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
         </StackPanel>
@@ -195,10 +196,10 @@
           <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-package-32.png"
                  Width="48" Height="48" Stretch="Uniform"
                  HorizontalAlignment="Center" Opacity="0.5"/>
-          <TextBlock Text="No packages loaded"
+          <TextBlock Text="{loc:Tr Mobile.Installed.NoPackagesLoaded}"
                      FontSize="16" FontWeight="SemiBold"
                      Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
-          <TextBlock Text="Refresh to fetch installed packages from your Xbox"
+          <TextBlock Text="{loc:Tr Mobile.Installed.RefreshHint}"
                      FontSize="13" Foreground="{StaticResource TextDimBrush}"
                      HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="260"
                      TextAlignment="Center"/>
@@ -208,7 +209,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-refresh-20.png"
                      Width="18" Height="18" Stretch="Uniform"/>
-              <TextBlock Text="Refresh" VerticalAlignment="Center"/>
+              <TextBlock Text="{loc:Tr Mobile.Common.Refresh}" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
         </StackPanel>
@@ -249,7 +250,7 @@
                         CornerRadius="12">
                   <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
                     <ProgressBar IsIndeterminate="True" Width="50" Height="6" IsHitTestVisible="False"/>
-                    <TextBlock Text="Uninstalling..." FontSize="13" FontWeight="SemiBold"
+                    <TextBlock Text="{loc:Tr Mobile.Detail.Uninstalling}" FontSize="13" FontWeight="SemiBold"
                                Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
                   </StackPanel>
                 </Border>
@@ -263,22 +264,22 @@
                     <Border CornerRadius="5" Padding="6,2"
                             Background="{StaticResource AccentBrush}"
                             IsVisible="{Binding IsAutostart}">
-                      <TextBlock Text="AUTOSTART" FontSize="8" FontWeight="Bold" Foreground="White"/>
+                      <TextBlock Text="{loc:Tr Mobile.Installed.BadgeAutostart}" FontSize="8" FontWeight="Bold" Foreground="White"/>
                     </Border>
                     <Border CornerRadius="5" Padding="6,2"
                             Background="#FF6B35"
                             IsVisible="{Binding IsOutdated}">
-                      <TextBlock Text="UPDATE AVAILABLE" FontSize="8" FontWeight="Bold" Foreground="White"/>
+                      <TextBlock Text="{loc:Tr Mobile.Installed.BadgeUpdateAvailable}" FontSize="8" FontWeight="Bold" Foreground="White"/>
                     </Border>
                     <Border CornerRadius="5" Padding="6,2"
                             Background="#E67E22"
                             IsVisible="{Binding IsLegacyIdentity}">
-                      <TextBlock Text="LEGACY IDENTITY" FontSize="8" FontWeight="Bold" Foreground="White"/>
+                      <TextBlock Text="{loc:Tr Mobile.Installed.BadgeLegacyIdentity}" FontSize="8" FontWeight="Bold" Foreground="White"/>
                     </Border>
                     <Border CornerRadius="5" Padding="6,2"
                             Background="#229ACA3C"
                             IsVisible="{Binding IsRunning}">
-                      <TextBlock Text="RUNNING" FontSize="8" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                      <TextBlock Text="{loc:Tr Mobile.Installed.BadgeRunning}" FontSize="8" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
                     </Border>
                   </StackPanel>
                   <!-- Name (Xbox reports a user-friendly name here; matches desktop) -->
@@ -316,7 +317,7 @@
                           CommandParameter="{Binding}"
                           IsVisible="{Binding IsRunning, Converter={StaticResource BoolInverse}}"
                           IsEnabled="{Binding $parent[ListBox].((vm:InstalledViewModel)DataContext).IsConnected}"
-                          ToolTip.Tip="Launch">
+                          ToolTip.Tip="{loc:Tr Mobile.Installed.Launch}">
                     <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-launch-20.png"
                            Width="22" Height="22" Stretch="Uniform"/>
                   </Button>
@@ -324,13 +325,13 @@
                           Command="{Binding $parent[ListBox].((vm:InstalledViewModel)DataContext).TerminatePackageCommand}"
                           CommandParameter="{Binding}"
                           IsVisible="{Binding IsRunning}"
-                          ToolTip.Tip="Stop">
+                          ToolTip.Tip="{loc:Tr Mobile.Installed.Stop}">
                     <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-stop-20.png"
                            Width="22" Height="22" Stretch="Uniform"/>
                   </Button>
                   <!-- Menu flyout -->
                   <Button Classes="CardAction"
-                          ToolTip.Tip="More actions">
+                          ToolTip.Tip="{loc:Tr Mobile.Installed.MoreActions}">
                     <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-menu-16.png"
                            Width="22" Height="22" Stretch="Uniform"/>
                     <Button.Flyout>
@@ -344,7 +345,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="12">
                               <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-launch-20.png"
                                      Width="20" Height="20" Stretch="Uniform"/>
-                              <TextBlock Text="Launch" VerticalAlignment="Center" FontSize="14"/>
+                              <TextBlock Text="{loc:Tr Mobile.Installed.Launch}" VerticalAlignment="Center" FontSize="14"/>
                             </StackPanel>
                           </Button>
                           <Button Classes="HamburgerItem"
@@ -355,7 +356,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="12">
                               <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-stop-16.png"
                                      Width="20" Height="20" Stretch="Uniform"/>
-                              <TextBlock Text="Stop" VerticalAlignment="Center" FontSize="14"/>
+                              <TextBlock Text="{loc:Tr Mobile.Installed.Stop}" VerticalAlignment="Center" FontSize="14"/>
                             </StackPanel>
                           </Button>
                           <Button Classes="HamburgerItem"
@@ -366,7 +367,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="12">
                               <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-terminate-20.png"
                                      Width="20" Height="20" Stretch="Uniform"/>
-                              <TextBlock Text="Terminate" VerticalAlignment="Center" FontSize="14"/>
+                              <TextBlock Text="{loc:Tr Mobile.Installed.Terminate}" VerticalAlignment="Center" FontSize="14"/>
                             </StackPanel>
                           </Button>
                           <Border Height="1" Background="{StaticResource BorderBrush}" Margin="8,4"/>
@@ -378,7 +379,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="12">
                               <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-autostart-20.png"
                                      Width="20" Height="20" Stretch="Uniform"/>
-                              <TextBlock Text="Autostart on connect" VerticalAlignment="Center" FontSize="14"/>
+                              <TextBlock Text="{loc:Tr Mobile.Installed.AutostartOnConnect}" VerticalAlignment="Center" FontSize="14"/>
                             </StackPanel>
                           </Button>
                           <Button Classes="HamburgerItem"
@@ -389,7 +390,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="12">
                               <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-autostart-20.png"
                                      Width="20" Height="20" Stretch="Uniform"/>
-                              <TextBlock Text="Remove autostart" VerticalAlignment="Center" FontSize="14"
+                              <TextBlock Text="{loc:Tr Mobile.Installed.RemoveAutostart}" VerticalAlignment="Center" FontSize="14"
                                          Foreground="{StaticResource DangerBrush}"/>
                             </StackPanel>
                           </Button>
@@ -401,7 +402,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="12">
                               <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-ignore-update-16.png"
                                      Width="20" Height="20" Stretch="Uniform"/>
-                              <TextBlock Text="Ignore update alerts" VerticalAlignment="Center" FontSize="14"/>
+                              <TextBlock Text="{loc:Tr Mobile.Installed.IgnoreUpdateAlerts}" VerticalAlignment="Center" FontSize="14"/>
                             </StackPanel>
                           </Button>
                           <Border Height="1" Background="{StaticResource BorderBrush}" Margin="8,4"/>
@@ -413,7 +414,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="12">
                               <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-update-20.png"
                                      Width="20" Height="20" Stretch="Uniform"/>
-                              <TextBlock Text="Update" VerticalAlignment="Center" FontSize="14"
+                              <TextBlock Text="{loc:Tr Mobile.Installed.Update}" VerticalAlignment="Center" FontSize="14"
                                          Foreground="{StaticResource AccentBrush}"/>
                             </StackPanel>
                           </Button>
@@ -425,7 +426,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="12">
                               <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-uninstall-20.png"
                                      Width="20" Height="20" Stretch="Uniform"/>
-                              <TextBlock Text="Uninstall" VerticalAlignment="Center" FontSize="14"
+                              <TextBlock Text="{loc:Tr Mobile.Detail.Uninstall}" VerticalAlignment="Center" FontSize="14"
                                          Foreground="{StaticResource DangerBrush}"/>
                             </StackPanel>
                           </Button>

@@ -45,8 +45,19 @@ public partial class InstalledViewModel : ObservableObject
         _packageService = packageService;
         _launcher = launcher ?? new PackageLauncher(packageService);
         _authService.ConnectionChanged += OnConnectionChanged;
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
         IsConnected = _authService.IsConnected;
         Logger.Debug("InstalledViewModel initialized");
+    }
+
+    private string? _lastUpdatedTime;
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        NotifyUpdateAllState();
+        NotifyUpdateState();
+        if (_lastUpdatedTime is not null)
+            LastUpdated = Loc.F("Installed.LastUpdated", _lastUpdatedTime);
     }
 
     private void OnConnectionChanged(bool connected)
@@ -82,7 +93,8 @@ public partial class InstalledViewModel : ObservableObject
             if (_allPackages.Count == 0) return;
             Logger.Debug("Polling running state...");
             await RefreshRunningStateAsync();
-            LastUpdated = "Updated: " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            _lastUpdatedTime = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            LastUpdated = Loc.F("Installed.LastUpdated", _lastUpdatedTime);
         };
         _pollTimer.Start();
         Logger.Info("Running-state polling started (8s interval)");
@@ -253,10 +265,10 @@ public partial class InstalledViewModel : ObservableObject
         return count + byCatalog.Values.Count(v => v);
     }
     public bool CanUpdateAll => IsConnected && !IsLoading && !IsUninstalling && OutdatedCount > 0;
-    public string UpdateAllButtonText => OutdatedCount > 0 ? $"Update All ({OutdatedCount})" : "Update All";
+    public string UpdateAllButtonText => OutdatedCount > 0 ? Loc.F("Installed.UpdateAllCount", OutdatedCount) : Loc.T("Installed.UpdateAll");
     public string UpdateAllTooltip => OutdatedCount > 0
-        ? $"Update all {OutdatedCount} outdated app(s)"
-        : "All installed apps are up to date";
+        ? Loc.F("Installed.UpdateAllTooltipCount", OutdatedCount)
+        : Loc.T("Installed.UpdateAllTooltipUpToDate");
 
     private void NotifyUpdateAllState()
     {
@@ -266,15 +278,15 @@ public partial class InstalledViewModel : ObservableObject
         OnPropertyChanged(nameof(UpdateAllTooltip));
     }
     public string UpdateActionLabel => SelectedPackage?.NeedsMigration == true
-        ? "Update & migrate data"
-        : "Update";
+        ? Loc.T("Installed.UpdateAndMigrateData")
+        : Loc.T("Installed.Update");
     public string UpdateTooltipMessage => SelectedPackage is null
-        ? "Select an app to check for updates"
+        ? Loc.T("Installed.UpdateTooltipSelectApp")
         : SelectedPackage.NeedsMigration
-            ? $"Update & migrate data for {SelectedPackage.Name} (legacy identity, installed {SelectedPackage.Version})"
+            ? Loc.F("Installed.UpdateTooltipMigrate", SelectedPackage.Name, SelectedPackage.Version)
             : SelectedPackage.IsOutdated
-                ? $"Update available for {SelectedPackage.Name} (installed {SelectedPackage.Version})"
-                : $"{SelectedPackage.Name} {SelectedPackage.Version} — no newer version in the catalog";
+                ? Loc.F("Installed.UpdateTooltipAvailable", SelectedPackage.Name, SelectedPackage.Version)
+                : Loc.F("Installed.UpdateTooltipUpToDate", SelectedPackage.Name, SelectedPackage.Version);
 
     private InstalledPackage? _prevSelectedPackage;
 
@@ -494,7 +506,7 @@ public partial class InstalledViewModel : ObservableObject
                     pfnList.Add(pkg.PackageFamilyName);
                 Logger.Info($"Ignoring update alerts for {pkg.Name} ({pkg.PackageFamilyName})");
             }
-            ToolbarStatus = $"Update alerts ignored: {pkg.Name}";
+            ToolbarStatus = Loc.F("Installed.AlertsIgnored", pkg.Name);
         }
         else
         {
@@ -502,7 +514,7 @@ public partial class InstalledViewModel : ObservableObject
                 catalogIds.RemoveAll(x => x.Equals(catalogId, StringComparison.OrdinalIgnoreCase));
             if (!string.IsNullOrEmpty(pkg.PackageFamilyName))
                 pfnList.RemoveAll(x => x.Equals(pkg.PackageFamilyName, StringComparison.OrdinalIgnoreCase));
-            ToolbarStatus = $"Update alerts enabled: {pkg.Name}";
+            ToolbarStatus = Loc.F("Installed.AlertsEnabled", pkg.Name);
             Logger.Info($"Re-enabling update alerts for {pkg.Name} (catalogId={catalogId ?? "none"}, pfn={pkg.PackageFamilyName ?? "none"})");
         }
         SettingsService.Save();
@@ -538,7 +550,7 @@ public partial class InstalledViewModel : ObservableObject
         {
             AutostartService.ClearAutostart();
             pkg.IsAutostart = false;
-            ToolbarStatus = $"Autostart removed: {pkg.Name}";
+            ToolbarStatus = Loc.F("Installed.AutostartRemoved", pkg.Name);
             return;
         }
 
@@ -552,7 +564,7 @@ public partial class InstalledViewModel : ObservableObject
         AutostartService.SetAutostart(pkg.FullName);
         foreach (var p in _allPackages)
             p.IsAutostart = p.FullName == pkg.FullName;
-        ToolbarStatus = $"Autostart on connect: {pkg.Name}";
+        ToolbarStatus = Loc.F("Installed.AutostartEnabled", pkg.Name);
         Logger.Info($"Autostart enabled for {pkg.Name}");
     }
 
@@ -584,7 +596,7 @@ public partial class InstalledViewModel : ObservableObject
             AutostartService.ClearAutostart();
             SyncAutostartFlags();
             Logger.Warn($"Autostart app {fullName} no longer installed — selection cleared");
-            NotifyAutostartAction?.Invoke($"Autostart app no longer installed — cleared. Re-enable from the Installed tab.");
+            NotifyAutostartAction?.Invoke(Loc.T("Installed.AutostartClearedNotInstalled"));
             return;
         }
 
@@ -599,11 +611,11 @@ public partial class InstalledViewModel : ObservableObject
         if (!result.Success)
         {
             Logger.Warn($"Autostart launch failed for {pkg.Name}: {result.Error}");
-            NotifyAutostartAction?.Invoke($"Failed to auto-launch {pkg.Name}: {result.Error}");
+            NotifyAutostartAction?.Invoke(Loc.F("Installed.AutostartLaunchFailed", pkg.Name, result.Error));
         }
         else
         {
-            ToolbarStatus = $"Launched: {pkg.Name}";
+            ToolbarStatus = Loc.F("Installed.Launched", pkg.Name);
             _ = RefreshRunningStateAsync();
         }
     }
@@ -619,7 +631,7 @@ public partial class InstalledViewModel : ObservableObject
         else if (result.SuspendFailed)
             await RefreshPackagesAsync();
         else
-            ToolbarStatus = $"Launch failed: {result.Error}";
+            ToolbarStatus = Loc.F("Installed.LaunchFailed", result.Error);
     }
 
     [RelayCommand]
@@ -630,12 +642,12 @@ public partial class InstalledViewModel : ObservableObject
         if (ok)
         {
             SelectedPackage.IsRunning = false;
-            ToolbarStatus = $"Suspended: {SelectedPackage.Name}";
+            ToolbarStatus = Loc.F("Installed.Suspended", SelectedPackage.Name);
             UpdateRunningState();
         }
         else
         {
-            ToolbarStatus = $"Suspend failed: {SelectedPackage.Name}";
+            ToolbarStatus = Loc.F("Installed.SuspendFailed", SelectedPackage.Name);
         }
     }
 
@@ -647,13 +659,13 @@ public partial class InstalledViewModel : ObservableObject
         if (ok)
         {
             SelectedPackage.IsRunning = false;
-            ToolbarStatus = $"Terminated: {SelectedPackage.Name}";
+            ToolbarStatus = Loc.F("Installed.Terminated", SelectedPackage.Name);
             UpdateRunningState();
             _ = RefreshRunningStateAsync();
         }
         else
         {
-            ToolbarStatus = $"Terminate failed: {SelectedPackage.Name}";
+            ToolbarStatus = Loc.F("Installed.TerminateFailed", SelectedPackage.Name);
         }
     }
 
@@ -669,7 +681,7 @@ public partial class InstalledViewModel : ObservableObject
         else if (result.SuspendFailed)
             await RefreshPackagesAsync();
         else
-            ToolbarStatus = $"Launch failed: {result.Error}";
+            ToolbarStatus = Loc.F("Installed.LaunchFailed", result.Error);
     }
 
     [RelayCommand]
@@ -682,11 +694,11 @@ public partial class InstalledViewModel : ObservableObject
         if (ok)
         {
             pkg.IsRunning = false;
-            ToolbarStatus = $"Suspended: {pkg.Name}";
+            ToolbarStatus = Loc.F("Installed.Suspended", pkg.Name);
         }
         else
         {
-            ToolbarStatus = $"Suspend failed: {pkg.Name}";
+            ToolbarStatus = Loc.F("Installed.SuspendFailed", pkg.Name);
         }
     }
 
@@ -699,11 +711,11 @@ public partial class InstalledViewModel : ObservableObject
         if (ok)
         {
             pkg.IsRunning = false;
-            ToolbarStatus = $"Terminated: {pkg.Name}";
+            ToolbarStatus = Loc.F("Installed.Terminated", pkg.Name);
         }
         else
         {
-            ToolbarStatus = $"Terminate failed: {pkg.Name}";
+            ToolbarStatus = Loc.F("Installed.TerminateFailed", pkg.Name);
         }
     }
 
@@ -756,17 +768,17 @@ public partial class InstalledViewModel : ObservableObject
                     }
                 };
                 await ShowErrorWithConnectAction(
-                    "Not Connected",
-                    "Connect to your Xbox before refreshing packages.",
-                    "Go to the sidebar and connect to your Xbox Developer Mode console.",
+                    Loc.T("Installed.NotConnectedTitle"),
+                    Loc.T("Installed.NotConnectedMessage"),
+                    Loc.T("Installed.NotConnectedDetail"),
                     connectAndRetry);
             }
             else if (ShowErrorAction is not null)
             {
                 await ShowErrorAction(
-                    "Not Connected",
-                    "Connect to your Xbox before refreshing packages.",
-                    "Go to the sidebar and connect to your Xbox Developer Mode console.");
+                    Loc.T("Installed.NotConnectedTitle"),
+                    Loc.T("Installed.NotConnectedMessage"),
+                    Loc.T("Installed.NotConnectedDetail"));
             }
             return;
         }
@@ -845,15 +857,16 @@ public partial class InstalledViewModel : ObservableObject
             }
 
             NotifyUpdateAllState();
-            LastUpdated = "Updated: " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            _lastUpdatedTime = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            LastUpdated = Loc.F("Installed.LastUpdated", _lastUpdatedTime);
             Logger.Info($"User-installed packages shown: {Packages.Count}, running: {_allPackages.Count(p => p.IsRunning)}");
 
             if (!HasPackages)
-                StatusMessage = "No packages installed or Xbox not connected";
+                StatusMessage = Loc.T("Installed.NoPackagesOrDisconnected");
         }
         catch (Exception ex)
         {
-            StatusMessage = "Failed to load packages";
+            StatusMessage = Loc.T("Installed.LoadFailed");
             Logger.Error(ex, "Refresh packages failed");
         }
         finally
@@ -890,7 +903,7 @@ public partial class InstalledViewModel : ObservableObject
         catch (Exception ex)
         {
             pkg.IsUninstalling = false;
-            StatusMessage = "Uninstall failed";
+            StatusMessage = Loc.T("Installed.UninstallFailed");
             Logger.Error(ex, $"Uninstall error: {pkg.Name}");
         }
         finally
@@ -946,7 +959,7 @@ public partial class InstalledViewModel : ObservableObject
         catch (Exception ex)
         {
             pkg.IsUninstalling = false;
-            StatusMessage = "Uninstall failed";
+            StatusMessage = Loc.T("Installed.UninstallFailed");
             Logger.Error(ex, $"Uninstall error: {pkg.Name}");
         }
         finally
@@ -961,13 +974,13 @@ public partial class InstalledViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(filePath)) return;
 
         IsLoading = true;
-        StatusMessage = $"Installing {Path.GetFileName(filePath)}...";
+        StatusMessage = Loc.F("Installed.InstallingFile", Path.GetFileName(filePath));
         Logger.Info($"Installing package: {filePath}");
 
         try
         {
             var result = await _packageService.InstallPackageAsync(filePath);
-            StatusMessage = result ? "Install complete" : "Install failed";
+            StatusMessage = result ? Loc.T("Installed.InstallComplete") : Loc.T("Installed.InstallFailed");
 
             if (result)
                 Logger.Info("Install via file complete");
@@ -978,7 +991,7 @@ public partial class InstalledViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusMessage = "Install failed";
+            StatusMessage = Loc.T("Installed.InstallFailed");
             Logger.Error(ex, "Install via file error");
         }
         finally

@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using XBVault.Helpers;
+using XBVault.Localization;
 using XBVault.Models;
 using XBVault.Services;
 
@@ -28,6 +29,7 @@ public partial class SettingsViewModel : ObservableObject
 
     private readonly IXboxAuthService _authService;
     private readonly CacheService _cacheService;
+    private readonly LocalizationService _localization;
     private readonly string _appDataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XBVault");
 
     // Called to show the full ConnectionWindow dialog for testing
@@ -38,14 +40,54 @@ public partial class SettingsViewModel : ObservableObject
     // Called to reopen the setup wizard when a stored password cannot be decrypted
     public Func<Task>? ReconfigureCredentialsRequested { get; set; }
 
-    public SettingsViewModel(IXboxAuthService authService, CacheService cacheService)
+    public SettingsViewModel(IXboxAuthService authService, CacheService cacheService, LocalizationService? localization = null)
     {
         _authService = authService;
         _cacheService = cacheService;
+        _localization = localization ?? LocalizationService.Instance;
+        _autoLanguageOption = new LanguageInfo(
+            LocalizationService.AutoLanguageCode,
+            "System default",
+            FormatAutoLanguageLabel(),
+            isBuiltIn: true);
+        _availableLanguages = BuildLanguageOptions();
+        _localization.LanguageChanged += OnLanguageChanged;
         LoadSettings();
         CaptureSnapshot();
         UpdateCacheInfo();
         Logger.Debug("SettingsViewModel initialized");
+    }
+
+    private readonly LanguageInfo _autoLanguageOption;
+    private readonly List<LanguageInfo> _availableLanguages;
+    private bool _isLoadingSettings;
+
+    public IReadOnlyList<LanguageInfo> AvailableLanguages => _availableLanguages;
+
+    private List<LanguageInfo> BuildLanguageOptions()
+    {
+        var list = new List<LanguageInfo> { _autoLanguageOption };
+        list.AddRange(_localization.AvailableLanguages);
+        return list;
+    }
+
+    private string FormatAutoLanguageLabel()
+    {
+        var detectedCode = _localization.ResolveLanguageCode(LocalizationService.AutoLanguageCode);
+        var detectedLang = _localization.AvailableLanguages
+            .FirstOrDefault(l => string.Equals(l.Code, detectedCode, StringComparison.OrdinalIgnoreCase));
+        var detectedName = detectedLang?.NativeName ?? detectedCode;
+        return _localization.Format("Language.SystemDefault", detectedName);
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        _autoLanguageOption.NativeName = FormatAutoLanguageLabel();
+        OnPropertyChanged(nameof(ConnectionStatusChipText));
+        if (!string.IsNullOrEmpty(AddressError))
+            ValidateAddress();
+        if (!string.IsNullOrEmpty(PortError))
+            ValidatePort();
     }
 
     public void RefreshFromStorage()
@@ -65,6 +107,7 @@ public partial class SettingsViewModel : ObservableObject
     private int _savedUiScalePercent = 100;
     private bool _savedAutoConnect;
     private int _savedUpdateCheckIntervalMinutes = 30;
+    private string _savedLanguage = LocalizationService.AutoLanguageCode;
 
     [ObservableProperty]
     private bool _hasUnsavedChanges;
@@ -80,6 +123,7 @@ public partial class SettingsViewModel : ObservableObject
         _savedUiScalePercent = UiScalePercent;
         _savedAutoConnect = AutoConnect;
         _savedUpdateCheckIntervalMinutes = UpdateCheckIntervalMinutes;
+        _savedLanguage = SelectedLanguage?.Code ?? LocalizationService.AutoLanguageCode;
         HasUnsavedChanges = false;
         Logger.Debug("Dirty snapshot captured");
     }
@@ -89,7 +133,8 @@ public partial class SettingsViewModel : ObservableObject
         base.OnPropertyChanged(e);
         if (e.PropertyName is nameof(Address) or nameof(Port) or nameof(Username)
             or nameof(Password) or nameof(UseHttps) or nameof(SelectedLogLevel)
-            or nameof(UiScalePercent) or nameof(AutoConnect) or nameof(UpdateCheckIntervalMinutes))
+            or nameof(UiScalePercent) or nameof(AutoConnect) or nameof(UpdateCheckIntervalMinutes)
+            or nameof(SelectedLanguage))
         {
             RefreshDirtyState();
         }
@@ -97,6 +142,7 @@ public partial class SettingsViewModel : ObservableObject
 
     private void RefreshDirtyState()
     {
+        var currentLanguage = SelectedLanguage?.Code ?? LocalizationService.AutoLanguageCode;
         var dirty = Address != _savedAddress
             || Port != _savedPort
             || Username != _savedUsername
@@ -105,7 +151,8 @@ public partial class SettingsViewModel : ObservableObject
             || SelectedLogLevel != _savedLogLevel
             || UiScalePercent != _savedUiScalePercent
             || AutoConnect != _savedAutoConnect
-            || UpdateCheckIntervalMinutes != _savedUpdateCheckIntervalMinutes;
+            || UpdateCheckIntervalMinutes != _savedUpdateCheckIntervalMinutes
+            || !string.Equals(currentLanguage, _savedLanguage, StringComparison.OrdinalIgnoreCase);
         if (dirty != HasUnsavedChanges)
             HasUnsavedChanges = dirty;
     }
@@ -146,9 +193,9 @@ public partial class SettingsViewModel : ObservableObject
     private bool _passwordDecryptFailed;
 
     public string ConnectionStatusChipText =>
-        IsConnected ? "Connected"
-        : PasswordDecryptFailed ? "Password needs reconfiguration"
-        : string.IsNullOrEmpty(ConnectionStatus) ? "Not connected"
+        IsConnected ? Loc.T("Common.Connected")
+        : PasswordDecryptFailed ? Loc.T("Settings.Status.PasswordDecryptFailed")
+        : string.IsNullOrEmpty(ConnectionStatus) ? Loc.T("Common.NotConnected")
         : ConnectionStatus;
 
     public bool IsConnectionOk => IsConnected;
@@ -201,6 +248,19 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     private string _cacheSizeText = "0 B";
+
+    [ObservableProperty]
+    private LanguageInfo? _selectedLanguage;
+
+    partial void OnSelectedLanguageChanged(LanguageInfo? value)
+    {
+        if (_isLoadingSettings || value is null)
+            return;
+
+        SettingsService.Current.Language = value.Code;
+        _localization.SetLanguage(value.Code);
+        Logger.Info($"Language set to {value.Code}");
+    }
 
     [ObservableProperty]
     private string _selectedLogLevel = "Info";
@@ -271,55 +331,71 @@ public partial class SettingsViewModel : ObservableObject
     private void LoadFrom(AppSettings settings)
     {
         Logger.Debug("Loading settings");
-        var conn = settings.XboxConnection;
+        _isLoadingSettings = true;
+        try
+        {
+            var conn = settings.XboxConnection;
 
-        Address = conn.Address;
-        Port = conn.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        Username = conn.Username;
-        UseHttps = conn.UseHttps;
-        SelectedLogLevel = settings.MinLogLevel;
-        AutoConnect = settings.AutoConnect;
-        UpdateCheckIntervalMinutes = settings.UpdateCheckIntervalMinutes;
-        var savedScale = (int)Math.Round(settings.UiScale * 100);
+            Address = conn.Address;
+            Port = conn.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Username = conn.Username;
+            UseHttps = conn.UseHttps;
+            SelectedLogLevel = settings.MinLogLevel;
+            AutoConnect = settings.AutoConnect;
+            UpdateCheckIntervalMinutes = settings.UpdateCheckIntervalMinutes;
+
+            var langCode = string.IsNullOrWhiteSpace(settings.Language)
+                ? LocalizationService.AutoLanguageCode
+                : settings.Language;
+            SelectedLanguage = _availableLanguages.FirstOrDefault(
+                    l => string.Equals(l.Code, langCode, StringComparison.OrdinalIgnoreCase))
+                ?? _autoLanguageOption;
+
+            var savedScale = (int)Math.Round(settings.UiScale * 100);
 #pragma warning disable MVVMTK0034
-        _uiScalePercent = UiScaleOptions.OrderBy(o => Math.Abs(o - savedScale)).First();
+            _uiScalePercent = UiScaleOptions.OrderBy(o => Math.Abs(o - savedScale)).First();
 #pragma warning restore MVVMTK0034
 
-        PasswordDecryptFailed = false;
-        if (!string.IsNullOrEmpty(conn.EncryptedPassword))
-        {
-            if (CryptoService.TryDeobfuscate(conn.EncryptedPassword, out var storedPw))
+            PasswordDecryptFailed = false;
+            if (!string.IsNullOrEmpty(conn.EncryptedPassword))
             {
-                Password = storedPw ?? string.Empty;
+                if (CryptoService.TryDeobfuscate(conn.EncryptedPassword, out var storedPw))
+                {
+                    Password = storedPw ?? string.Empty;
+                }
+                else
+                {
+                    PasswordDecryptFailed = true;
+                    Password = string.Empty;
+                }
             }
             else
             {
-                PasswordDecryptFailed = true;
                 Password = string.Empty;
             }
-        }
-        else
-        {
-            Password = string.Empty;
-        }
 
-        if (conn.IsConfigured)
-        {
-            Logger.Debug("Connection already configured, applying");
-            if (PasswordDecryptFailed)
+            if (conn.IsConfigured)
             {
-                Logger.Warn("Connection configured but stored password cannot be decrypted — skipping configure");
-                ConnectionStatus = "Password needs reconfiguration";
+                Logger.Debug("Connection already configured, applying");
+                if (PasswordDecryptFailed)
+                {
+                    Logger.Warn("Connection configured but stored password cannot be decrypted — skipping configure");
+                    ConnectionStatus = Loc.T("Settings.Status.PasswordDecryptFailed");
+                }
+                else
+                {
+                    _authService.Configure(conn.BaseUrl, conn.Username, Password);
+                    ConnectionStatus = Loc.T("Settings.Status.Configured");
+                }
             }
             else
             {
-                _authService.Configure(conn.BaseUrl, conn.Username, Password);
-                ConnectionStatus = "Configured";
+                ConnectionStatus = Loc.T("Settings.Status.NotConfigured");
             }
         }
-        else
+        finally
         {
-            ConnectionStatus = "Not configured";
+            _isLoadingSettings = false;
         }
     }
 
@@ -332,19 +408,19 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(Port))
         {
-            PortError = "Port is required";
+            PortError = Loc.T("Validation.PortRequired");
             return;
         }
 
         if (!int.TryParse(Port, out var portVal))
         {
-            PortError = "A number is expected";
+            PortError = Loc.T("Validation.NumberExpected");
             return;
         }
 
         if (portVal < 1 || portVal > 65535)
         {
-            PortError = "Port must be 1-65535";
+            PortError = Loc.T("Validation.PortRange");
             return;
         }
 
@@ -410,7 +486,7 @@ public partial class SettingsViewModel : ObservableObject
 
             if (string.IsNullOrWhiteSpace(Username))
             {
-                ConnectionStatus = "Username is required";
+                ConnectionStatus = Loc.T("Validation.UsernameRequired");
                 Logger.Warn("Save aborted: username empty");
                 return;
             }
@@ -418,14 +494,14 @@ public partial class SettingsViewModel : ObservableObject
             if (!TryGetPort(out var portVal))
             {
                 if (string.IsNullOrWhiteSpace(PortError))
-                    ConnectionStatus = "Port must be 1-65535";
+                    ConnectionStatus = Loc.T("Validation.PortRange");
                 Logger.Warn("Save aborted: invalid port");
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(Password))
             {
-                ConnectionStatus = "Password is required";
+                ConnectionStatus = Loc.T("Validation.PasswordRequired");
                 Logger.Warn("Save aborted: password empty");
                 return;
             }
@@ -446,12 +522,13 @@ public partial class SettingsViewModel : ObservableObject
         settings.UiScale = UiScalePercent / 100.0;
         settings.AutoConnect = AutoConnect;
         settings.UpdateCheckIntervalMinutes = UpdateCheckIntervalMinutes;
+        settings.Language = SelectedLanguage?.Code ?? LocalizationService.AutoLanguageCode;
 
         SettingsService.Save();
         Logger.Info("Settings saved");
         CaptureSnapshot();
 
-        SavedNotificationText = "Settings saved successfully!";
+        SavedNotificationText = Loc.T("Settings.Notification.Saved");
         ShowSavedNotification = true;
         ConnectionStatus = string.Empty;
     }
@@ -463,8 +540,9 @@ public partial class SettingsViewModel : ObservableObject
         SettingsService.Load();
         LoadSettings();
         CaptureSnapshot();
+        _localization.SetLanguage(SettingsService.Current.Language);
         UiScaleChanged?.Invoke();
-        SavedNotificationText = "Changes discarded";
+        SavedNotificationText = Loc.T("Settings.Notification.Discarded");
         ShowSavedNotification = true;
     }
 
@@ -474,9 +552,11 @@ public partial class SettingsViewModel : ObservableObject
         Logger.Debug("ResetToDefaults called");
         LoadFrom(new AppSettings());
         SettingsService.Current.UiScale = UiScalePercent / 100.0;
+        SettingsService.Current.Language = SelectedLanguage?.Code ?? LocalizationService.AutoLanguageCode;
+        _localization.SetLanguage(SettingsService.Current.Language);
         UiScaleChanged?.Invoke();
         RefreshDirtyState();
-        SavedNotificationText = "Form reset to defaults — press Save to apply";
+        SavedNotificationText = Loc.T("Settings.Notification.ResetForm");
         ShowSavedNotification = true;
     }
 
@@ -487,21 +567,21 @@ public partial class SettingsViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(Address))
         {
-            ConnectionStatus = "Enter an address first";
+            ConnectionStatus = Loc.T("Settings.Error.EnterAddressFirst");
             Logger.Warn("Test aborted: no address");
             return;
         }
 
         if (string.IsNullOrWhiteSpace(Username))
         {
-            ConnectionStatus = "Enter a username first";
+            ConnectionStatus = Loc.T("Settings.Error.EnterUsernameFirst");
             Logger.Warn("Test aborted: no username");
             return;
         }
 
         if (!TryGetPort(out var portVal))
         {
-            ConnectionStatus = "Enter a valid port";
+            ConnectionStatus = Loc.T("Settings.Error.EnterValidPort");
             Logger.Warn("Test aborted: invalid port");
             return;
         }
@@ -510,14 +590,14 @@ public partial class SettingsViewModel : ObservableObject
         {
             Logger.Warn("ShowConnectDialogAsync not set — falling back to simple test");
             IsTestingConnection = true;
-            ConnectionStatus = "Testing...";
+            ConnectionStatus = Loc.T("Settings.Status.Testing");
             try
             {
                 var baseUrl = $"{(UseHttps ? "https" : "http")}://{Address}:{Port}";
                 _authService.Configure(baseUrl, Username, Password);
                 var result = await _authService.TestConnectionAsync();
                 IsConnected = result.Success;
-                ConnectionStatus = result.Success ? "Connected" : "Connection failed";
+                ConnectionStatus = result.Success ? Loc.T("Common.Connected") : Loc.T("Settings.Status.ConnectionFailed");
             }
             finally
             {
@@ -543,12 +623,12 @@ public partial class SettingsViewModel : ObservableObject
 
         if (result2)
         {
-            ConnectionStatus = "Connected";
+            ConnectionStatus = Loc.T("Common.Connected");
             Logger.Info("Connection via dialog succeeded");
         }
         else
         {
-            ConnectionStatus = "Connection failed — check address and credentials";
+            ConnectionStatus = Loc.T("Settings.Status.ConnectionFailedCheck");
             Logger.Warn("Connection via dialog failed");
         }
     }
@@ -558,7 +638,13 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (ShowConfirmAsync is not null)
         {
-            var ok = await ShowConfirmAsync("Clear Cache", "Clear the local package cache? Cached files will be deleted and re-downloaded as needed.", "Clear", "Cancel", null, "avares://XBVault/Assets/Views/ErrorDialog/errordialog-clear-48.png");
+            var ok = await ShowConfirmAsync(
+                Loc.T("Settings.Confirm.ClearCacheTitle"),
+                Loc.T("Settings.Confirm.ClearCacheMessage"),
+                Loc.T("Common.Clear"),
+                Loc.T("Common.Cancel"),
+                null,
+                "avares://XBVault/Assets/Views/ErrorDialog/errordialog-clear-48.png");
             if (!ok) return;
         }
         Logger.Debug("ClearCache called");
@@ -566,7 +652,7 @@ public partial class SettingsViewModel : ObservableObject
         _cacheService.ClearCache();
         UpdateCacheInfo();
         Logger.Info($"Cache cleared (was {oldSize})");
-        ConnectionStatus = "Cache cleared";
+        ConnectionStatus = Loc.T("Settings.Status.CacheCleared");
     }
 
     [RelayCommand]
@@ -574,7 +660,13 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (ShowConfirmAsync is not null)
         {
-            var ok = await ShowConfirmAsync("Restart Application", "Are you sure you want to restart the app? All unsaved changes will be lost.", "Restart", "Cancel", null, "avares://XBVault/Assets/Views/ErrorDialog/errordialog-restart-app-48.png");
+            var ok = await ShowConfirmAsync(
+                Loc.T("Settings.Confirm.RestartTitle"),
+                Loc.T("Settings.Confirm.RestartMessage"),
+                Loc.T("Common.Restart"),
+                Loc.T("Common.Cancel"),
+                null,
+                "avares://XBVault/Assets/Views/ErrorDialog/errordialog-restart-app-48.png");
             if (!ok) return;
         }
         Logger.Info("RestartApp called — launching new process");
@@ -589,14 +681,21 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (ShowConfirmAsync is not null)
         {
-            var ok = await ShowConfirmAsync("Reset Settings", "Reset all settings to defaults? Saved connection, preferences, and log level will be cleared.", "Reset", "Cancel", null, "avares://XBVault/Assets/Views/ErrorDialog/errordialog-settings-48.png");
+            var ok = await ShowConfirmAsync(
+                Loc.T("Settings.Confirm.ResetSettingsTitle"),
+                Loc.T("Settings.Confirm.ResetSettingsMessage"),
+                Loc.T("Common.Reset"),
+                Loc.T("Common.Cancel"),
+                null,
+                "avares://XBVault/Assets/Views/ErrorDialog/errordialog-settings-48.png");
             if (!ok) return;
         }
         Logger.Info("ResetSettings called");
         SettingsService.Reset();
         LoadSettings();
         CaptureSnapshot();
-        SavedNotificationText = "Settings reset to defaults";
+        _localization.SetLanguage(SettingsService.Current.Language);
+        SavedNotificationText = Loc.T("Settings.Notification.ResetDone");
         ShowSavedNotification = true;
     }
 
@@ -605,12 +704,18 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (ShowConfirmAsync is not null)
         {
-            var ok = await ShowConfirmAsync("Reset Window Size", "Reset the saved main window size? The default size will be used next time the app starts.", "Reset", "Cancel", null, "avares://XBVault/Assets/Views/ErrorDialog/errordialog-restart-app-48.png");
+            var ok = await ShowConfirmAsync(
+                Loc.T("Settings.Confirm.ResetWindowSizeTitle"),
+                Loc.T("Settings.Confirm.ResetWindowSizeMessage"),
+                Loc.T("Common.Reset"),
+                Loc.T("Common.Cancel"),
+                null,
+                "avares://XBVault/Assets/Views/ErrorDialog/errordialog-restart-app-48.png");
             if (!ok) return;
         }
 
         WindowSettingsService.ResetMainWindowSize();
-        SavedNotificationText = "Window size reset. Restart the app to apply default size.";
+        SavedNotificationText = Loc.T("Settings.Notification.WindowSizeReset");
         ShowSavedNotification = true;
         Logger.Info("Main window size reset to defaults");
     }

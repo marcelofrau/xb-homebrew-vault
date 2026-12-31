@@ -41,7 +41,7 @@ public partial class LogsViewModel : ObservableObject
     private int _filterMatchCount;
 
     public string FilterMatchText =>
-        string.IsNullOrEmpty(FilterText) ? "" : $"{FilterMatchCount} matches";
+        string.IsNullOrEmpty(FilterText) ? "" : Loc.F("Logs.FilterMatches", FilterMatchCount);
 
     private readonly bool _persistSettings;
 
@@ -60,6 +60,7 @@ public partial class LogsViewModel : ObservableObject
         _persistSettings = persistSettings;
         LogFontSize = ClampLogFontSize(initialFontSize);
         Logs.CollectionChanged += (_, _) => RebuildFilteredEntries();
+        LocalizationService.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(FilterMatchText));
         RebuildFilteredEntries();
     }
 

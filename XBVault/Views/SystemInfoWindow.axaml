@@ -2,10 +2,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
         xmlns:models="using:XBVault.Models"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.SystemInfoWindow"
         Classes="dialogWindow"
         x:DataType="vm:SystemInfoViewModel"
-        Title="XBVault - System Info"
+        Title="{loc:Tr SystemInfo.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         WindowStartupLocation="CenterOwner"
         Width="1000" Height="880" MinWidth="720" MinHeight="640"
@@ -82,11 +83,11 @@
       <Grid Height="32" PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="System Info"
+        <TextBlock Text="{loc:Tr SystemInfo.Title}"
                    Foreground="#1A1A1A" FontSize="14" FontWeight="Bold"
                    VerticalAlignment="Center" Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Hero band -->
@@ -95,26 +96,26 @@
               Padding="24,18">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
           <StackPanel Spacing="5">
-            <TextBlock Text="XBOX DEV KIT CONSOLE" FontSize="11" FontWeight="Bold"
+            <TextBlock Text="{loc:Tr SystemInfo.HeroEyebrow}" FontSize="11" FontWeight="Bold"
                        Foreground="{StaticResource AccentBrush}" LetterSpacing="1.5"/>
             <TextBlock Text="{Binding MachineName}" FontSize="30" FontWeight="Bold"
                        FontFamily="{StaticResource MonoFont}"
                        Foreground="{StaticResource TextBrush}"/>
             <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2,0,0">
               <StackPanel Spacing="1">
-                <TextBlock Text="CONSOLE" FontSize="8" FontWeight="Bold"
+                <TextBlock Text="{loc:Tr SystemInfo.ConsoleLabel}" FontSize="8" FontWeight="Bold"
                            Foreground="{StaticResource TextMutedBrush}" LetterSpacing="0.8"/>
                 <TextBlock Text="{Binding ConsoleType}" FontSize="12"
                            Foreground="{StaticResource TextBrush}"/>
               </StackPanel>
               <StackPanel Spacing="1">
-                <TextBlock Text="OS BUILD" FontSize="8" FontWeight="Bold"
+                <TextBlock Text="{loc:Tr SystemInfo.OsBuildLabel}" FontSize="8" FontWeight="Bold"
                            Foreground="{StaticResource TextMutedBrush}" LetterSpacing="0.8"/>
                 <TextBlock Text="{Binding OsEdition}" FontSize="12"
                            Foreground="{StaticResource TextBrush}"/>
               </StackPanel>
               <StackPanel Spacing="1" IsVisible="{Binding DevMode, Converter={StaticResource StringNotEmpty}}">
-                <TextBlock Text="DEV MODE" FontSize="8" FontWeight="Bold"
+                <TextBlock Text="{loc:Tr SystemInfo.DevModeLabel}" FontSize="8" FontWeight="Bold"
                            Foreground="{StaticResource AccentBrush}" LetterSpacing="0.8"/>
                 <TextBlock Text="{Binding DevMode}" FontSize="12" FontWeight="SemiBold"
                            Foreground="{StaticResource AccentBrush}"/>
@@ -125,7 +126,7 @@
                       VerticalAlignment="Center">
             <Border Background="{StaticResource CardBgBrush}" CornerRadius="8" Padding="14,10">
               <StackPanel Spacing="1">
-                <TextBlock Text="OS VERSION" FontSize="10" FontWeight="Bold"
+                <TextBlock Text="{loc:Tr SystemInfo.OsVersionLabel}" FontSize="10" FontWeight="Bold"
                            Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
                 <TextBlock Text="{Binding OsVersion}" FontSize="16" FontWeight="Bold"
                            Foreground="{StaticResource AccentBrush}"/>
@@ -146,13 +147,13 @@
         <Grid ColumnDefinitions="*,*,*,Auto" ColumnSpacing="12">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
             <StackPanel Spacing="2">
-              <TextBlock Text="CONSOLE ID" FontSize="10" FontWeight="Bold"
+              <TextBlock Text="{loc:Tr SystemInfo.ConsoleIdLabel}" FontSize="10" FontWeight="Bold"
                          Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
               <TextBlock Text="{Binding ConsoleId}" FontSize="13" FontWeight="SemiBold"
                          Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
             </StackPanel>
             <Button Grid.Column="1" Classes="si-copy" Click="OnCopyClick"
-                    Tag="{Binding ConsoleId}" ToolTip.Tip="Copy console ID"
+                    Tag="{Binding ConsoleId}" ToolTip.Tip="{loc:Tr SystemInfo.CopyConsoleId}"
                     VerticalAlignment="Center">
               <Image Source="avares://XBVault/Assets/Views/SystemInfoWindow/systeminfo-copy-20.png"
                      Width="14" Height="14" Stretch="Uniform"/>
@@ -160,13 +161,13 @@
           </Grid>
           <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
             <StackPanel Spacing="2">
-              <TextBlock Text="SERIAL NUMBER" FontSize="10" FontWeight="Bold"
+              <TextBlock Text="{loc:Tr SystemInfo.SerialNumberLabel}" FontSize="10" FontWeight="Bold"
                          Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
               <TextBlock Text="{Binding SerialNumber}" FontSize="13" FontWeight="SemiBold"
                          Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
             </StackPanel>
             <Button Grid.Column="1" Classes="si-copy" Click="OnCopyClick"
-                    Tag="{Binding SerialNumber}" ToolTip.Tip="Copy serial number"
+                    Tag="{Binding SerialNumber}" ToolTip.Tip="{loc:Tr SystemInfo.CopySerialNumber}"
                     VerticalAlignment="Center">
               <Image Source="avares://XBVault/Assets/Views/SystemInfoWindow/systeminfo-copy-20.png"
                      Width="14" Height="14" Stretch="Uniform"/>
@@ -174,20 +175,20 @@
           </Grid>
           <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="6">
             <StackPanel Spacing="2">
-              <TextBlock Text="DEVICE ID" FontSize="10" FontWeight="Bold"
+              <TextBlock Text="{loc:Tr SystemInfo.DeviceIdLabel}" FontSize="10" FontWeight="Bold"
                          Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
               <TextBlock Text="{Binding DeviceId}" FontSize="13" FontWeight="SemiBold"
                          Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
             </StackPanel>
             <Button Grid.Column="1" Classes="si-copy" Click="OnCopyClick"
-                    Tag="{Binding DeviceId}" ToolTip.Tip="Copy device ID"
+                    Tag="{Binding DeviceId}" ToolTip.Tip="{loc:Tr SystemInfo.CopyDeviceId}"
                     VerticalAlignment="Center">
               <Image Source="avares://XBVault/Assets/Views/SystemInfoWindow/systeminfo-copy-20.png"
                      Width="14" Height="14" Stretch="Uniform"/>
             </Button>
           </Grid>
           <StackPanel Grid.Column="3" VerticalAlignment="Bottom" Spacing="2">
-            <TextBlock x:Name="CopiedTip" Text="Copied ✓" FontSize="12" FontWeight="SemiBold"
+            <TextBlock x:Name="CopiedTip" Text="{loc:Tr SystemInfo.Copied}" FontSize="12" FontWeight="SemiBold"
                        Foreground="{StaticResource AccentBrush}"
                        VerticalAlignment="Center" IsVisible="False"/>
           </StackPanel>
@@ -247,7 +248,7 @@
                    IsVisible="{Binding HasError}"/>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
           <Button Click="OnCloseClick" Padding="12,8" VerticalAlignment="Center">
-            <TextBlock Text="Close" VerticalAlignment="Center"/>
+            <TextBlock Text="{loc:Tr Common.Close}" VerticalAlignment="Center"/>
           </Button>
           <Button x:Name="RefreshBtn"
                   Command="{Binding RefreshCommand}"
@@ -262,7 +263,7 @@
                        IsVisible="{Binding #RefreshBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                        Width="20" Height="20" Stretch="Uniform"/>
               </Grid>
-              <TextBlock Grid.Column="1" Text="Refresh" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr Common.Refresh}" VerticalAlignment="Center"/>
             </Grid>
           </Button>
         </StackPanel>

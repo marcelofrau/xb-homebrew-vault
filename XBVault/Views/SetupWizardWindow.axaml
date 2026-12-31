@@ -1,10 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.SetupWizardWindow"
         Classes="dialogWindow"
         x:DataType="vm:SetupWizardViewModel"
-        Title="XBVault - Setup Wizard"
+        Title="{loc:Tr SetupWizard.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         Width="600" Height="500"
         MinWidth="600" MinHeight="500"
@@ -28,14 +29,14 @@
             PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="Setup Wizard"
+        <TextBlock Text="{loc:Tr SetupWizard.Title}"
                    Foreground="#1A1A1A"
                    FontSize="14"
                    FontWeight="Bold"
                    VerticalAlignment="Center"
                    Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Left Panel: InstallShield-style wizard sidebar -->
@@ -54,11 +55,11 @@
                    HorizontalAlignment="Center"
                    Opacity="0.90"/>
             <StackPanel HorizontalAlignment="Center" Margin="0,4,0,0">
-              <TextBlock Text="WELCOME"
+              <TextBlock Text="{loc:Tr SetupWizard.SidebarWelcome}"
                          FontSize="13" FontWeight="Bold"
                          Foreground="{StaticResource AccentBrush}"
                          HorizontalAlignment="Center"/>
-              <TextBlock Text="SETUP"
+              <TextBlock Text="{loc:Tr SetupWizard.SidebarSetup}"
                          FontSize="13" FontWeight="Bold"
                          Foreground="{StaticResource AccentBrush}"
                          HorizontalAlignment="Center"
@@ -75,7 +76,7 @@
               <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step0-disabled-20.png"
                      Width="20" Height="20" Stretch="None"
                      IsVisible="{Binding IsWelcomeStep, Converter={StaticResource BoolInverse}}"/>
-              <TextBlock Grid.Column="1" Text="Welcome"
+              <TextBlock Grid.Column="1" Text="{loc:Tr SetupWizard.StepWelcome}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsWelcomeStep, Converter={StaticResource StepLabelFg}}"/>
@@ -88,7 +89,7 @@
               <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step1-disabled-20.png"
                      Width="20" Height="20" Stretch="None"
                      IsVisible="{Binding IsConsoleStep, Converter={StaticResource BoolInverse}}"/>
-              <TextBlock Grid.Column="1" Text="Console"
+              <TextBlock Grid.Column="1" Text="{loc:Tr SetupWizard.StepConsole}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsConsoleStep, Converter={StaticResource StepLabelFg}}"/>
@@ -101,7 +102,7 @@
               <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step2-disabled-20.png"
                      Width="20" Height="20" Stretch="None"
                      IsVisible="{Binding IsAuthStep, Converter={StaticResource BoolInverse}}"/>
-              <TextBlock Grid.Column="1" Text="Authentication"
+              <TextBlock Grid.Column="1" Text="{loc:Tr SetupWizard.StepAuth}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsAuthStep, Converter={StaticResource StepLabelFg}}"/>
@@ -114,7 +115,7 @@
               <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step3-disabled-20.png"
                      Width="20" Height="20" Stretch="None"
                      IsVisible="{Binding IsReadyStep, Converter={StaticResource BoolInverse}}"/>
-              <TextBlock Grid.Column="1" Text="Ready"
+              <TextBlock Grid.Column="1" Text="{loc:Tr SetupWizard.StepReady}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsReadyStep, Converter={StaticResource StepLabelFg}}"/>
@@ -142,7 +143,7 @@
                    Width="64" Height="64" Stretch="Uniform"
                    HorizontalAlignment="Center"
                    Margin="0,0,0,4"/>
-            <TextBlock Text="Welcome to XB Homebrew Vault"
+            <TextBlock Text="{loc:Tr SetupWizard.WelcomeHeading}"
                        FontSize="18" FontWeight="Bold"
                        HorizontalAlignment="Center"
                        TextAlignment="Center"
@@ -153,9 +154,9 @@
                        MaxWidth="320"
                        FontSize="12"
                        Foreground="{StaticResource TextMutedBrush}">
-              <Run Text="This wizard will help you set up the connection to your Xbox in Developer Mode. Before you begin, make sure your Xbox is already in "/>
-              <Run Text="Developer Mode" FontWeight="Bold"/>
-              <Run Text=" and turned on."/>
+              <Run Text="{loc:Tr SetupWizard.WelcomeBodyStart}"/>
+              <Run Text="{loc:Tr SetupWizard.DeveloperMode}" FontWeight="Bold"/>
+              <Run Text="{loc:Tr SetupWizard.WelcomeBodyEnd}"/>
             </TextBlock>
 
             <Button Cursor="Hand"
@@ -167,12 +168,12 @@
               <TextBlock FontSize="11"
                          Foreground="{StaticResource AccentBrush}"
                          TextDecorations="Underline"
-                         Text="Learn more about Xbox Developer Mode"/>
+                         Text="{loc:Tr SetupWizard.LearnMore}"/>
             </Button>
 
             <Separator Height="1" Background="{StaticResource BorderBrush}"
                        Width="200" HorizontalAlignment="Center" Margin="0,8"/>
-            <TextBlock Text="Click Next to continue."
+            <TextBlock Text="{loc:Tr SetupWizard.ClickNext}"
                        FontSize="12"
                        Foreground="{StaticResource TextDimBrush}"
                        FontStyle="Italic"
@@ -181,21 +182,21 @@
 
           <!-- Step 1: Console -->
           <StackPanel IsVisible="{Binding IsConsoleStep}" Spacing="12">
-            <TextBlock Text="Xbox Console"
+            <TextBlock Text="{loc:Tr SetupWizard.ConsoleHeading}"
                        FontSize="16" FontWeight="SemiBold"/>
-            <TextBlock Text="Enter the IP address of your Xbox in Developer Mode."
+            <TextBlock Text="{loc:Tr SetupWizard.ConsoleDesc}"
                        FontSize="12" Foreground="{StaticResource TextMutedBrush}"
                        TextWrapping="Wrap"/>
 
             <Separator Height="1" Background="{StaticResource BorderBrush}"/>
 
-            <TextBlock Text="IP Address"
+            <TextBlock Text="{loc:Tr SetupWizard.IpAddress}"
                        FontSize="13" FontWeight="SemiBold"/>
             <TextBox Text="{Binding Address}"
-                     PlaceholderText="e.g. 192.168.1.100"
+                     PlaceholderText="{loc:Tr SetupWizard.IpPlaceholder}"
                      FontSize="13"/>
 
-            <TextBlock Text="Port"
+            <TextBlock Text="{loc:Tr SetupWizard.Port}"
                        FontSize="13" FontWeight="SemiBold"/>
             <TextBox x:Name="PortTextBox"
                      Text="{Binding Port}"
@@ -203,7 +204,7 @@
                      FontSize="13"/>
 
             <CheckBox IsChecked="{Binding UseHttps}"
-                      Content="Use HTTPS"
+                      Content="{loc:Tr SetupWizard.UseHttps}"
                       FontSize="13"
                       Foreground="{StaticResource TextBrush}"/>
 
@@ -216,21 +217,21 @@
 
           <!-- Step 2: Authentication -->
           <StackPanel IsVisible="{Binding IsAuthStep}" Spacing="12">
-            <TextBlock Text="Authentication"
+            <TextBlock Text="{loc:Tr SetupWizard.StepAuth}"
                        FontSize="16" FontWeight="SemiBold"/>
-            <TextBlock Text="Enter the credentials for your Xbox Device Portal."
+            <TextBlock Text="{loc:Tr SetupWizard.AuthDesc}"
                        FontSize="12" Foreground="{StaticResource TextMutedBrush}"
                        TextWrapping="Wrap"/>
 
             <Separator Height="1" Background="{StaticResource BorderBrush}"/>
 
-            <TextBlock Text="Username"
+            <TextBlock Text="{loc:Tr SetupWizard.Username}"
                        FontSize="13" FontWeight="SemiBold"/>
             <TextBox Text="{Binding Username}"
-                     PlaceholderText="e.g. DevPortalUser"
+                     PlaceholderText="{loc:Tr SetupWizard.UsernamePlaceholder}"
                      FontSize="13"/>
 
-            <TextBlock Text="Password"
+            <TextBlock Text="{loc:Tr SetupWizard.Password}"
                        FontSize="13" FontWeight="SemiBold"/>
             <TextBox Text="{Binding Password}"
                      PasswordChar="*"
@@ -245,9 +246,9 @@
 
           <!-- Step 3: Ready -->
           <StackPanel IsVisible="{Binding IsReadyStep}" Spacing="12">
-            <TextBlock Text="Ready"
+            <TextBlock Text="{loc:Tr SetupWizard.StepReady}"
                        FontSize="16" FontWeight="SemiBold"/>
-            <TextBlock Text="Review your settings before saving."
+            <TextBlock Text="{loc:Tr SetupWizard.ReadyDesc}"
                        FontSize="12" Foreground="{StaticResource TextMutedBrush}"
                        TextWrapping="Wrap"/>
 
@@ -257,19 +258,19 @@
                     Background="{StaticResource SurfaceAltBrush}">
               <StackPanel Spacing="6">
                 <Grid ColumnDefinitions="80,*" ColumnSpacing="8">
-                  <TextBlock Text="Address:" FontSize="12"
+                  <TextBlock Text="{loc:Tr SetupWizard.AddressLabel}" FontSize="12"
                              Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding Address}"
                              FontSize="12" FontWeight="Bold"/>
                 </Grid>
                 <Grid ColumnDefinitions="80,*" ColumnSpacing="8">
-                  <TextBlock Text="Port:" FontSize="12"
+                  <TextBlock Text="{loc:Tr SetupWizard.PortLabel}" FontSize="12"
                              Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding Port}"
                              FontSize="12" FontWeight="Bold"/>
                 </Grid>
                 <Grid ColumnDefinitions="80,*" ColumnSpacing="8">
-                  <TextBlock Text="Username:" FontSize="12"
+                  <TextBlock Text="{loc:Tr SetupWizard.UsernameLabel}" FontSize="12"
                              Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding Username}"
                              FontSize="12" FontWeight="Bold"/>
@@ -285,7 +286,7 @@
             </Border>
 
             <CheckBox IsChecked="{Binding OpenConnectionAfter}"
-                      Content="Open connection window"
+                      Content="{loc:Tr SetupWizard.OpenConnectionAfter}"
                       FontSize="13"
                       Foreground="{StaticResource TextBrush}"/>
 
@@ -308,7 +309,7 @@
                     Padding="16,8"
                     HorizontalAlignment="Left"
                     Command="{Binding CancelCommand}">
-              <TextBlock Text="Cancel"
+              <TextBlock Text="{loc:Tr Common.Cancel}"
                          FontSize="12" VerticalAlignment="Center"/>
             </Button>
 
@@ -318,7 +319,7 @@
                       Command="{Binding GoBackCommand}"
                       IsEnabled="{Binding CanGoBack}"
                       IsVisible="{Binding CanGoBack}">
-                <TextBlock Text="Back"
+                <TextBlock Text="{loc:Tr Common.Back}"
                            FontSize="13" VerticalAlignment="Center"/>
               </Button>
 
@@ -328,7 +329,7 @@
                       Command="{Binding GoNextCommand}"
                       IsVisible="{Binding IsReadyStep, Converter={StaticResource BoolInverse}}"
                       IsEnabled="{Binding CanGoNext}">
-                <TextBlock Text="Next"
+                <TextBlock Text="{loc:Tr Common.Next}"
                            FontSize="13" FontWeight="SemiBold"
                            VerticalAlignment="Center"/>
               </Button>
@@ -341,7 +342,7 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-wizard-48.png"
                          Width="18" Height="18" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Finish"
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Common.Finish}"
                              FontSize="13" FontWeight="SemiBold"
                              VerticalAlignment="Center"/>
                 </Grid>

@@ -38,7 +38,7 @@ public partial class ErrorDialog : Window
 
     public string DownloadLabel
     {
-        get => DownloadText.Text ?? "Download";
+        get => DownloadText.Text ?? Loc.T("Common.Download");
         set => DownloadText.Text = value;
     }
 
@@ -148,7 +148,7 @@ public partial class ErrorDialog : Window
     private void OnCopyClick(object? sender, RoutedEventArgs e)
     {
         Logger.Trace("ErrorDialog copy button clicked");
-        var text = $"{TitleText.Text}\n\n{DescriptionText.Text}\n\n--- Details ---\n{DetailsText.Text}";
+        var text = $"{TitleText.Text}\n\n{DescriptionText.Text}\n\n{Loc.T("ErrorDialog.DetailsHeader")}\n{DetailsText.Text}";
         try
         {
             if (Clipboard is { } cb)

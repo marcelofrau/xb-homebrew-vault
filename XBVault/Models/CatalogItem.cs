@@ -51,7 +51,7 @@ public partial class CatalogItem : ObservableObject
     /// version that simply has no update.
     /// </summary>
     [JsonIgnore]
-    public string VersionDisplay => HasKnownVersion ? $"v{Version}" : "version unknown";
+    public string VersionDisplay => HasKnownVersion ? $"v{Version}" : Loc.T("CatalogItem.VersionUnknown");
 
     [JsonIgnore]
     public bool IsWindowsTool => (DownloadUrl?.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ?? false)
@@ -167,9 +167,9 @@ public partial class CatalogItem : ObservableObject
     {
         get
         {
-            if (IsInstalledOnXbox && IsOutdatedOnXbox) return "UPDATE AVAILABLE";
-            if (IsInstalledOnXbox && !IsOutdatedOnXbox) return "UPDATED";
-            return IsNewRelease ? "NEW" : "RECENTLY UPDATED";
+            if (IsInstalledOnXbox && IsOutdatedOnXbox) return Loc.T("CatalogItem.BadgeUpdateAvailable");
+            if (IsInstalledOnXbox && !IsOutdatedOnXbox) return Loc.T("CatalogItem.BadgeUpdated");
+            return IsNewRelease ? Loc.T("CatalogItem.BadgeNew") : Loc.T("CatalogItem.BadgeRecentlyUpdated");
         }
     }
 

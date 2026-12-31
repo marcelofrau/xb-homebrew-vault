@@ -143,14 +143,14 @@ public partial class ProcessesViewModel : ObservableObject
             var json = await _processService.GetProcessesAsync();
             if (json is null)
             {
-                StatusMessage = "Failed to get process list";
+                StatusMessage = Loc.T("Processes.Error.GetListFailed");
                 return;
             }
 
             var resp = JsonSerializer.Deserialize<ProcessListResponse>(json);
             if (resp?.Processes is null)
             {
-                StatusMessage = "Failed to parse process list";
+                StatusMessage = Loc.T("Processes.Error.ParseListFailed");
                 return;
             }
 
@@ -160,7 +160,7 @@ public partial class ProcessesViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusMessage = "Process list failed";
+            StatusMessage = Loc.T("Processes.Error.ListFailed");
             Logger.Error(ex, "RefreshProcesses failed");
         }
         finally
@@ -180,7 +180,7 @@ public partial class ProcessesViewModel : ObservableObject
         try
         {
             var ok = await _processService.KillProcessAsync(pid);
-            StatusMessage = ok ? $"Killed: {name}" : $"Failed to kill: {name}";
+            StatusMessage = ok ? Loc.F("Processes.Killed", name) : Loc.F("Processes.Error.KillFailed", name);
             if (ok)
             {
                 _allProcesses = _allProcesses?.Where(p => p.ProcessId != pid).ToArray();
@@ -190,7 +190,7 @@ public partial class ProcessesViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Error killing {name}";
+            StatusMessage = Loc.F("Processes.Error.KillException", name);
             Logger.Error(ex, $"KillProcess failed for {name}");
         }
     }

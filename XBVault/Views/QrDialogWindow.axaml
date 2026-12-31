@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.QrDialogWindow"
-        Title="Share Logs"
+        Title="{loc:Tr QrDialog.Title}"
         Width="360" Height="480"
         WindowStartupLocation="CenterOwner"
         CanResize="False"
@@ -9,7 +10,7 @@
 
   <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="24" RowSpacing="16">
     <!-- Header -->
-    <TextBlock Grid.Row="0" Text="Share Logs" FontSize="18" FontWeight="Bold"
+    <TextBlock Grid.Row="0" Text="{loc:Tr QrDialog.Title}" FontSize="18" FontWeight="Bold"
                Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center"/>
 
     <!-- QR Code -->
@@ -29,20 +30,20 @@
                              VerticalAlignment="Center"/>
         <Button Grid.Column="1" x:Name="CopyButton"
                 Click="OnCopyClick"
-                Padding="8,4" ToolTip.Tip="Copy link to clipboard">
-          <TextBlock x:Name="CopyButtonText" Text="Copy" FontSize="12"/>
+                Padding="8,4" ToolTip.Tip="{loc:Tr QrDialog.CopyTooltip}">
+          <TextBlock x:Name="CopyButtonText" Text="{loc:Tr Common.Copy}" FontSize="12"/>
         </Button>
       </Grid>
     </Border>
 
     <!-- Status -->
     <TextBlock Grid.Row="3" x:Name="StatusText"
-               Text="Scan the QR code or copy the link to share these logs."
+               Text="{loc:Tr QrDialog.StatusHint}"
                FontSize="12" Foreground="{StaticResource TextDimBrush}"
                TextWrapping="Wrap" HorizontalAlignment="Center"/>
 
     <!-- Close -->
-    <Button Grid.Row="4" x:Name="CloseButton" Content="Close" Padding="24,8"
+    <Button Grid.Row="4" x:Name="CloseButton" Content="{loc:Tr Common.Close}" Padding="24,8"
             Click="OnCloseClick"
             HorizontalAlignment="Center" HorizontalContentAlignment="Center"/>
   </Grid>

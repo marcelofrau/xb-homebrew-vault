@@ -21,8 +21,6 @@ public partial class LoopbackExemptViewModel : ObservableObject
     private readonly ISftpService _sftpService;
     private readonly IXboxPackageService _packageService;
     private readonly bool _quickMode;
-    private readonly string _step1Label = "Overview";
-    private readonly string _step4Label = "Run";
     private InstalledPackage? _xFilesPackage;
 
     public LoopbackExemptViewModel(IXboxAuthService authService, ISftpService sftpService, IXboxPackageService packageService, bool quickMode = false)
@@ -41,7 +39,7 @@ public partial class LoopbackExemptViewModel : ObservableObject
     public Action? CloseAction { get; set; }
 
     public bool IsQuickMode => _quickMode;
-    public string WindowTitle => _quickMode ? "X-Files Enablement" : "Loopback Exempt Manager";
+    public string WindowTitle => _quickMode ? Loc.T("Loopback.Title.Quick") : Loc.T("Loopback.Title.Full");
 
     // ---------- Wizard steps ----------
 
@@ -74,10 +72,12 @@ public partial class LoopbackExemptViewModel : ObservableObject
     public bool ShowStep3Quick => IsStep3 && IsQuickMode;
     public bool ShowStep3Full => IsStep3 && !IsQuickMode;
 
-    public string Step1Label => _step1Label;
-    public string Step2Label => _quickMode ? "X-Files" : "App";
-    public string Step3Label => _quickMode ? "Confirm" : "Action";
-    public string Step4Label => _step4Label;
+#pragma warning disable CA1822
+    public string Step1Label => Loc.T("Loopback.Step.Overview");
+    public string Step2Label => _quickMode ? "X-Files" : Loc.T("Loopback.Step.App");
+    public string Step3Label => _quickMode ? Loc.T("Loopback.Step.Confirm") : Loc.T("Loopback.Step.Action");
+    public string Step4Label => Loc.T("Loopback.Step.Run");
+#pragma warning restore CA1822
 
     // ---------- App / action state ----------
 
@@ -196,7 +196,7 @@ public partial class LoopbackExemptViewModel : ObservableObject
         }
     }
 
-    public string RunLabel => IsQuickMode || ApplyExemption ? "Enable" : "Remove";
+    public string RunLabel => IsQuickMode || ApplyExemption ? Loc.T("Loopback.Action.Enable") : Loc.T("Loopback.Action.Remove");
 
     public bool CanGoBack => CurrentStep > 1 && !IsRunStep && !IsBusy && !RunComplete;
     public bool CanGoNext => !RunComplete && !IsBusy && (CurrentStep == 1 || (CurrentStep == 2 && (IsQuickMode ? XFilesDetected : SelectedPackage is not null)));
@@ -267,7 +267,7 @@ public partial class LoopbackExemptViewModel : ObservableObject
         catch (Exception ex)
         {
             Logger.Error(ex, "LoopbackExempt: open project link failed");
-            StatusMessage = "Failed to open the project link";
+            StatusMessage = Loc.T("Loopback.Error.OpenLinkFailed");
             StatusType = StatusSeverity.Error;
         }
     }
@@ -324,7 +324,7 @@ public partial class LoopbackExemptViewModel : ObservableObject
 
                 if (packages.Count == 0)
                 {
-                    StatusMessage = "No installed packages found on the console";
+                    StatusMessage = Loc.T("Loopback.NoPackages");
                     StatusType = StatusSeverity.Info;
                 }
             }
@@ -332,7 +332,7 @@ public partial class LoopbackExemptViewModel : ObservableObject
         catch (Exception ex)
         {
             Logger.Error(ex, "LoopbackExempt: load failed");
-            StatusMessage = $"Failed to load packages: {ex.Message}";
+            StatusMessage = Loc.F("Loopback.Error.LoadPackagesFailed", ex.Message);
             StatusType = StatusSeverity.Error;
         }
         finally
@@ -349,7 +349,7 @@ public partial class LoopbackExemptViewModel : ObservableObject
         var pfn = TargetPfn;
         if (string.IsNullOrEmpty(pfn))
         {
-            StatusMessage = "Select an app first";
+            StatusMessage = Loc.T("Loopback.SelectAppFirst");
             StatusType = StatusSeverity.Info;
             return;
         }
@@ -364,13 +364,13 @@ public partial class LoopbackExemptViewModel : ObservableObject
             Logger.Info($"LoopbackExempt: check status for PFN '{pfn}'");
             var exempted = await IsExemptedAsync(pfn);
             Logger.Info($"LoopbackExempt: check status → exempted={exempted}");
-            StatusMessage = exempted ? "Already applied ✓" : "Not exempted";
+            StatusMessage = exempted ? Loc.T("Loopback.Status.AlreadyApplied") : Loc.T("Loopback.Status.NotExempted");
             StatusType = exempted ? StatusSeverity.Success : StatusSeverity.Info;
         }
         catch (Exception ex)
         {
             Logger.Error(ex, "LoopbackExempt: check failed");
-            StatusMessage = $"Command failed: {ex.Message}";
+            StatusMessage = Loc.F("Loopback.Error.CommandFailed", ex.Message);
             StatusType = StatusSeverity.Error;
         }
         finally
@@ -388,18 +388,18 @@ public partial class LoopbackExemptViewModel : ObservableObject
         var isApply = IsQuickMode || ApplyExemption;
         if (string.IsNullOrEmpty(pfn))
         {
-            StatusMessage = "Select an app first";
+            StatusMessage = Loc.T("Loopback.SelectAppFirst");
             StatusType = StatusSeverity.Info;
             return;
         }
 
-        var actionVerb = isApply ? "Enable" : "Remove";
+        var actionVerb = isApply ? Loc.T("Loopback.Action.Enable") : Loc.T("Loopback.Action.Remove");
         if (ShowConfirmAsync is not null)
         {
             var description = isApply
-                ? $"Enable loopback for {XFilesOrAppName()} to browse LocalAppData / DevelopmentFiles on the console?\n\nCommand:\n{CommandPreview}"
-                : $"Remove loopback from {XFilesOrAppName()}?\n\nCommand:\n{CommandPreview}";
-            var ok = await ShowConfirmAsync("Loopback Exempt", description, actionVerb, "Cancel", null,
+                ? Loc.F("Loopback.Confirm.Enable", XFilesOrAppName(), CommandPreview)
+                : Loc.F("Loopback.Confirm.Remove", XFilesOrAppName(), CommandPreview);
+            var ok = await ShowConfirmAsync(Loc.T("Loopback.Confirm.Title"), description, actionVerb, Loc.T("Common.Cancel"), null,
                 "avares://XBVault/Assets/Views/LoopbackExemptWindow/loopback-shield-48.png");
             if (!ok) return;
         }
@@ -428,12 +428,12 @@ public partial class LoopbackExemptViewModel : ObservableObject
                 {
                     SetRunResult(true,
                         isApply
-                            ? "Already enabled. Relaunch the app to browse LocalAppData / DevelopmentFiles."
-                            : "Already removed.",
-                        $"Verified: 'checknetisolation loopbackexempt -s' {(expected ? "lists" : "does not list")} {pfn}");
+                            ? Loc.T("Loopback.Result.AlreadyEnabled")
+                            : Loc.T("Loopback.Result.AlreadyRemoved"),
+                        Loc.F(expected ? "Loopback.Verified.Lists" : "Loopback.Verified.DoesNotList", pfn));
                     return;
                 }
-                SetRunResult(false, $"Command failed: {result.Error ?? result.Output}", null);
+                SetRunResult(false, Loc.F("Loopback.Error.CommandFailed", result.Error ?? result.Output), null);
                 return;
             }
 
@@ -443,16 +443,16 @@ public partial class LoopbackExemptViewModel : ObservableObject
             Logger.Info($"LoopbackExempt: post-run verify → {(verified == expected ? "CONFIRMED" : "not confirmed by -s")} (expected={expected})");
             SetRunResult(true,
                 isApply
-                    ? "Loopback enabled. Relaunch the app to browse LocalAppData / DevelopmentFiles."
-                    : "Loopback removed. The app can no longer reach the console's Dev Portal.",
+                    ? Loc.T("Loopback.Result.Enabled")
+                    : Loc.T("Loopback.Result.Removed"),
                 verified == expected
-                    ? $"Verified: 'checknetisolation loopbackexempt -s' {(expected ? "lists" : "does not list")} {pfn}"
-                    : "Note: the command succeeded, but 'checknetisolation loopbackexempt -s' did not confirm it.");
+                    ? Loc.F(expected ? "Loopback.Verified.Lists" : "Loopback.Verified.DoesNotList", pfn)
+                    : Loc.T("Loopback.Verified.NotConfirmed"));
         }
         catch (Exception ex)
         {
             Logger.Error(ex, "LoopbackExempt: run failed");
-            SetRunResult(false, $"Failed: {ex.Message}", null);
+            SetRunResult(false, Loc.F("Loopback.Error.RunFailed", ex.Message), null);
         }
         finally
         {
@@ -464,7 +464,7 @@ public partial class LoopbackExemptViewModel : ObservableObject
     {
         if (IsQuickMode)
             return XFilesDisplayName ?? "X-Files";
-        return SelectedPackage?.DisplayName ?? SelectedPackage?.Name ?? "the app";
+        return SelectedPackage?.DisplayName ?? SelectedPackage?.Name ?? Loc.T("Loopback.DefaultAppName");
     }
 
     private static bool IsXFilesPackage(InstalledPackage p) =>

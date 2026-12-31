@@ -2,12 +2,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
         xmlns:sys="using:System"
+        xmlns:loc="using:XBVault.Localization"
 
 
         x:Class="XBVault.Views.ConnectionWindow"
         Classes="dialogWindow"
         x:DataType="vm:ConnectionViewModel"
-        Title="XBVault - Xbox Connection"
+        Title="{loc:Tr Connection.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         WindowStartupLocation="CenterOwner"
         Width="420"
@@ -31,14 +32,14 @@
           PointerPressed="OnTitleBarPointerPressed"
           Background="{StaticResource TitleGradient}">
       <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-      <TextBlock Text="Xbox Connection"
+      <TextBlock Text="{loc:Tr Connection.Title}"
                  Foreground="#1A1A1A"
                  FontSize="14"
                  FontWeight="Bold"
                  VerticalAlignment="Center"
                  Margin="12,0"/>
       <Button Grid.Column="1" Classes="WindowClose"
-              Click="OnCloseClick" ToolTip.Tip="Close"/>
+              Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
     </Grid>
 
     <!-- Content -->
@@ -51,7 +52,7 @@
                Stretch="None"
                HorizontalAlignment="Center"/>
 
-        <TextBlock Text="Establish Xbox connection"
+        <TextBlock Text="{loc:Tr Connection.Heading}"
                    FontSize="14"
                    FontWeight="Bold"
                    Foreground="{StaticResource AccentBrush}"
@@ -59,11 +60,11 @@
 
         <!-- Details -->
         <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
-          <TextBlock Text="Connect to Xbox Developer Mode via Device Portal"
+          <TextBlock Text="{loc:Tr Connection.Subtitle}"
                      FontSize="12"
                      Foreground="{StaticResource TextMutedBrush}"/>
           <TextBlock Grid.Row="1"
-                     Text="Status:"
+                     Text="{loc:Tr Connection.StatusLabel}"
                      FontSize="12"
                      Foreground="{StaticResource TextDimBrush}"/>
           <TextBlock Grid.Row="1" Grid.Column="1"
@@ -120,7 +121,7 @@
                          IsVisible="{Binding #CancelBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                          Width="20" Height="20" Stretch="Uniform"/>
                 </Grid>
-                <TextBlock Grid.Column="1" Text="Cancel" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{loc:Tr Common.Cancel}" VerticalAlignment="Center"/>
               </Grid>
             </Button>
             <Button x:Name="ConnectBtn"
@@ -137,7 +138,7 @@
                          IsVisible="{Binding #ConnectBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                          Width="20" Height="20" Stretch="Uniform"/>
                 </Grid>
-                <TextBlock Grid.Column="1" Text="Connect" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{loc:Tr Common.Connect}" VerticalAlignment="Center"/>
               </Grid>
             </Button>
           </StackPanel>

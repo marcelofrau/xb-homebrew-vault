@@ -5,6 +5,7 @@
              xmlns:converters="using:XBVault.Converters"
              xmlns:svc="using:XBVault.Services"
              xmlns:controls="using:XBVault.Controls"
+             xmlns:loc="using:XBVault.Localization"
 
              x:Class="XBVault.Views.LogsView"
              x:DataType="vm:LogsViewModel">
@@ -17,8 +18,8 @@
 
   <Grid RowDefinitions="Auto,Auto,*" Margin="32,22,32,32" RowSpacing="12">
     <StackPanel Grid.Row="0">
-      <TextBlock Text="LOGS" Classes="PageTitle"/>
-      <TextBlock Text="View application log output"
+      <TextBlock Text="{loc:Tr Logs.Title}" Classes="PageTitle"/>
+      <TextBlock Text="{loc:Tr Logs.Subtitle}"
                  Classes="Muted" FontSize="14" Margin="0,4,0,0"/>
     </StackPanel>
     <Border Grid.Row="1" Padding="8,6" CornerRadius="6" Background="{StaticResource SurfaceAltBrush}">
@@ -26,7 +27,7 @@
         <StackPanel Orientation="Horizontal" Spacing="4">
           <CheckBox IsChecked="{Binding AutoScroll}"
                     FontSize="13" Foreground="White"/>
-          <TextBlock Text="Auto-scroll"
+          <TextBlock Text="{loc:Tr Common.AutoScroll}"
                      FontSize="13" Foreground="White"
                      VerticalAlignment="Center"/>
         </StackPanel>
@@ -34,52 +35,52 @@
         <Button Grid.Column="2"
                 Command="{Binding DecreaseLogFontSizeCommand}"
                 Padding="8,4"
-                ToolTip.Tip="Decrease log font size">
+                ToolTip.Tip="{loc:Tr Logs.DecreaseFontSizeTooltip}">
           <Image Source="avares://XBVault/Assets/Views/LogsView/logs-font-decrease-16.png"
                  Width="16" Height="16" Stretch="Uniform"/>
         </Button>
         <Button Grid.Column="3"
                 Command="{Binding IncreaseLogFontSizeCommand}"
                 Padding="8,4"
-                ToolTip.Tip="Increase log font size">
+                ToolTip.Tip="{loc:Tr Logs.IncreaseFontSizeTooltip}">
           <Image Source="avares://XBVault/Assets/Views/LogsView/logs-font-increase-16.png"
                  Width="16" Height="16" Stretch="Uniform"/>
         </Button>
         <Button Grid.Column="4" x:Name="CopyButton"
                 Click="OnCopyClick"
                 Padding="8,4"
-                ToolTip.Tip="Copy all log entries">
+                ToolTip.Tip="{loc:Tr Logs.CopyAllTooltip}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
             <Image Source="avares://XBVault/Assets/Views/ErrorDialog/errordialog-copy-20.png"
                    Width="16" Height="16" Stretch="Uniform"/>
             <TextBlock Grid.Column="1" x:Name="CopyButtonText"
-                       Text="Copy All" FontSize="12" VerticalAlignment="Center"/>
+                       Text="{loc:Tr Logs.CopyAll}" FontSize="12" VerticalAlignment="Center"/>
           </Grid>
         </Button>
         <Button Grid.Column="5" x:Name="ClearButton"
                 Click="OnClearClick"
                 Padding="8,4"
-                ToolTip.Tip="Clear all log entries">
+                ToolTip.Tip="{loc:Tr Logs.ClearAllTooltip}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
             <Image Source="avares://XBVault/Assets/Views/SettingsView/settings-clear-20.png"
                    Width="16" Height="16" Stretch="Uniform"/>
-            <TextBlock Grid.Column="1" Text="Clear" FontSize="12" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text="{loc:Tr Common.Clear}" FontSize="12" VerticalAlignment="Center"/>
           </Grid>
         </Button>
         <Button Grid.Column="6" x:Name="ShareLogsButton"
                 Click="OnShareLogsClick"
                 Padding="8,4"
-                ToolTip.Tip="Share logs via GoFile (QR code)">
+                ToolTip.Tip="{loc:Tr Logs.ShareTooltip}">
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
             <Image Source="avares://XBVault/Assets/Views/LogsView/logs-share-16.png"
                    Width="16" Height="16" Stretch="Uniform"/>
-            <TextBlock Grid.Column="1" Text="Share" FontSize="12" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text="{loc:Tr Logs.Share}" FontSize="12" VerticalAlignment="Center"/>
           </Grid>
         </Button>
         <Button Grid.Column="7"
                 Command="{Binding ToggleFilterCommand}"
                 Padding="8,4"
-                ToolTip.Tip="Toggle filter panel">
+                ToolTip.Tip="{loc:Tr Common.ToggleFilterTooltip}">
           <Image Source="avares://XBVault/Assets/Views/LogsView/logs-filter-20.png"
                  Width="16" Height="16" Stretch="Uniform"/>
         </Button>
@@ -128,7 +129,7 @@
             <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
               <controls:CdSpinner HorizontalAlignment="Center" Width="48" Height="48"
                                   ShowText="False"/>
-              <TextBlock x:Name="ShareStatusText" Text="Uploading logs..."
+              <TextBlock x:Name="ShareStatusText" Text="{loc:Tr Logs.UploadingLogs}"
                          FontSize="13" Foreground="White" HorizontalAlignment="Center"/>
             </StackPanel>
           </Border>
@@ -146,7 +147,7 @@
               MinWidth="200">
         <StackPanel Spacing="5">
             <TextBox Text="{Binding FilterText}"
-                     PlaceholderText="Filter..."
+                     PlaceholderText="{loc:Tr Common.FilterPlaceholder}"
                      FontSize="13"
                      Background="{StaticResource SurfaceAltBrush}"
                      KeyDown="OnFilterKeyDown"/>
@@ -154,7 +155,7 @@
                         FontSize="11"
                         Foreground="{StaticResource WarningBrush}"/>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-            <TextBlock Text="Above Lines" FontSize="12" VerticalAlignment="Center"
+            <TextBlock Text="{loc:Tr Logs.AboveLines}" FontSize="12" VerticalAlignment="Center"
                        Foreground="{StaticResource TextMutedBrush}"/>
             <Grid Grid.Column="1" HorizontalAlignment="Right"
                   ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="0">
@@ -183,7 +184,7 @@
             </Grid>
           </Grid>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-            <TextBlock Text="Below Lines" FontSize="12" VerticalAlignment="Center"
+            <TextBlock Text="{loc:Tr Logs.BelowLines}" FontSize="12" VerticalAlignment="Center"
                        Foreground="{StaticResource TextMutedBrush}"/>
             <Grid Grid.Column="1" HorizontalAlignment="Right"
                   ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="0">

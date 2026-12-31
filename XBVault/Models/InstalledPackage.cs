@@ -120,14 +120,14 @@ public class InstalledPackage : INotifyPropertyChanged
     {
         get => Origin switch
         {
-            OriginUnknown => "Unknown",
-            OriginUnsigned => "Unsigned",
-            OriginInbox => "System",
-            OriginStore => "Store",
-            OriginDeveloperUnsigned => "Developer (Unsigned)",
-            OriginDeveloperSigned => "Developer",
-            OriginLineOfBusiness => "Line of Business",
-            _ => $"Origin_{Origin}"
+            OriginUnknown => Loc.T("InstalledPackage.OriginUnknown"),
+            OriginUnsigned => Loc.T("InstalledPackage.OriginUnsigned"),
+            OriginInbox => Loc.T("InstalledPackage.OriginSystem"),
+            OriginStore => Loc.T("InstalledPackage.OriginStore"),
+            OriginDeveloperUnsigned => Loc.T("InstalledPackage.OriginDeveloperUnsigned"),
+            OriginDeveloperSigned => Loc.T("InstalledPackage.OriginDeveloper"),
+            OriginLineOfBusiness => Loc.T("InstalledPackage.OriginLineOfBusiness"),
+            _ => Loc.F("InstalledPackage.OriginOther", Origin)
         };
     }
 
@@ -203,7 +203,7 @@ public class InstalledPackage : INotifyPropertyChanged
     public bool NeedsMigration => IsOutdated && IsLegacyIdentity;
 
     [JsonIgnore]
-    public string UpdateMenuLabel => NeedsMigration ? "Update & migrate data" : "Update";
+    public string UpdateMenuLabel => NeedsMigration ? Loc.T("InstalledPackage.UpdateAndMigrateData") : Loc.T("InstalledPackage.Update");
 
     [JsonIgnore]
     public bool IsAutostart
@@ -218,7 +218,7 @@ public class InstalledPackage : INotifyPropertyChanged
     }
 
     [JsonIgnore]
-    public string StateLabel => IsRunning ? "Running" : "Not Running";
+    public string StateLabel => IsRunning ? Loc.T("InstalledPackage.StateRunning") : Loc.T("InstalledPackage.StateNotRunning");
 
     [JsonIgnore]
     public bool IgnoreUpdateAlerts

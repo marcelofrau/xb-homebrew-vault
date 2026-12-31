@@ -51,6 +51,7 @@ public partial class InspectorViewModel : ObservableObject
         ConsoleFontSize = ClampConsoleFontSize(initialFontSize);
         _initializing = false;
         IsConnected = _authService.IsConnected;
+        LocalizationService.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(FilterMatchText));
         SubscribeAgentEvents();
     }
 
@@ -132,7 +133,7 @@ public partial class InspectorViewModel : ObservableObject
     {
         XBVault.Helpers.UIHelpers.RunOnUI(() =>
         {
-            LogWarn($"Agent disconnected: {reason}");
+            LogWarn(Loc.F("Inspector.AgentDisconnected", reason));
             if (SelectedSession is not null)
                 SelectedSession.IsConnected = false;
             IsAgentConnected = false;
@@ -186,7 +187,7 @@ public partial class InspectorViewModel : ObservableObject
     private int _filterMatchCount;
 
     public string FilterMatchText =>
-        string.IsNullOrEmpty(FilterText) ? "" : $"{FilterMatchCount} matches";
+        string.IsNullOrEmpty(FilterText) ? "" : Loc.F("Inspector.FilterMatches", FilterMatchCount);
 
     public event Action? FilterChanged;
 
@@ -328,8 +329,8 @@ public partial class InspectorViewModel : ObservableObject
         if (ShowInputPromptAsync is null) return;
         var defaultAddr = SettingsService.Current.XboxConnection.Address;
         var result = await ShowInputPromptAsync(
-            "IP Override",
-            $"Enter Xbox IP address (default: {defaultAddr}):",
+            Loc.T("Inspector.IpOverrideTitle"),
+            Loc.F("Inspector.IpOverridePrompt", defaultAddr),
             OverrideAddress ?? defaultAddr, null);
         if (result is null) return;
         OverrideAddress = string.IsNullOrWhiteSpace(result) || result.Trim() == defaultAddr
@@ -341,7 +342,7 @@ public partial class InspectorViewModel : ObservableObject
     {
         if (!HasOverride && !await _authService.EnsureConnectedAsync())
         {
-            StatusMessage = "Not connected. Connect via sidebar first.";
+            StatusMessage = Loc.T("Inspector.NotConnectedConnectSidebar");
             return;
         }
 
@@ -355,7 +356,7 @@ public partial class InspectorViewModel : ObservableObject
 
         try
         {
-            LogMuted($"[{DateTime.Now:HH:mm:ss}] Scanning ports 9000-9009 on {ScannedHost}...");
+            LogMuted(Loc.F("Inspector.ScanStarting", $"{DateTime.Now:HH:mm:ss}", ScannedHost));
             var agents = await _agentService.ScanAsync(ScannedHost);
 
             ScannedSessions.Clear();
@@ -366,21 +367,21 @@ public partial class InspectorViewModel : ObservableObject
             {
                 HasSessions = true;
                 SelectedSession = agents[0];
-                LogSuccess($"[{DateTime.Now:HH:mm:ss}] Found {agents.Count} agent(s)");
+                LogSuccess(Loc.F("Inspector.ScanFoundAgents", $"{DateTime.Now:HH:mm:ss}", agents.Count));
                 foreach (var a in agents)
                     LogMuted($"  {a.DisplayName} — {string.Join(", ", a.Capabilities)}");
             }
             else
             {
-                LogMuted($"[{DateTime.Now:HH:mm:ss}] No agents found on ports 9000-9009");
-                StatusMessage = "Scan complete — no agents found.";
+                LogMuted(Loc.F("Inspector.ScanNoAgents", $"{DateTime.Now:HH:mm:ss}"));
+                StatusMessage = Loc.T("Inspector.ScanCompleteNoAgents");
             }
         }
         catch (Exception ex)
         {
             Logger.Error(ex, "Inspector scan failed");
-            StatusMessage = $"Scan failed: {ex.Message}";
-            LogError($"[{DateTime.Now:HH:mm:ss}] Scan error: {ex.Message}");
+            StatusMessage = Loc.F("Inspector.ScanFailed", ex.Message);
+            LogError(Loc.F("Inspector.ScanErrorLog", $"{DateTime.Now:HH:mm:ss}", ex.Message));
         }
         finally
         {
@@ -400,9 +401,9 @@ public partial class InspectorViewModel : ObservableObject
         if (ShowConfirmAsync is not null)
         {
             var ok = await ShowConfirmAsync(
-                "Clear Console",
-                "Clear all console output? Log entries cannot be restored.",
-                "Clear", "Cancel",
+                Loc.T("Inspector.ClearConsoleTitle"),
+                Loc.T("Inspector.ClearConsoleMessage"),
+                Loc.T("Inspector.ClearButton"), Loc.T("Inspector.CancelButton"),
                 "avares://XBVault/Assets/Views/ErrorDialog/errordialog-clear-20.png",
                 "avares://XBVault/Assets/Views/ErrorDialog/errordialog-clear-48.png");
             if (!ok) return;
@@ -422,11 +423,11 @@ public partial class InspectorViewModel : ObservableObject
         try
         {
             await File.WriteAllLinesAsync(path, ConsoleEntries.Select(e => e.Text));
-            LogMuted($"[{DateTime.Now:HH:mm:ss}] Console saved to {path}");
+            LogMuted(Loc.F("Inspector.ConsoleSaved", $"{DateTime.Now:HH:mm:ss}", path));
         }
         catch (Exception ex)
         {
-            LogError($"[{DateTime.Now:HH:mm:ss}] Save failed: {ex.Message}");
+            LogError(Loc.F("Inspector.SaveFailed", $"{DateTime.Now:HH:mm:ss}", ex.Message));
         }
     }
 
@@ -454,14 +455,14 @@ public partial class InspectorViewModel : ObservableObject
                     ShowHelp();
                     return;
                 default:
-                    LogWarn($"[{DateTime.Now:HH:mm:ss}] Unknown local command: {input}");
+                    LogWarn(Loc.F("Inspector.UnknownLocalCommand", $"{DateTime.Now:HH:mm:ss}", input));
                     return;
             }
         }
 
         if (!IsAgentConnected || SelectedSession is null)
         {
-            LogWarn($"[{DateTime.Now:HH:mm:ss}] No connected agent — select one from the list.");
+            LogWarn(Loc.F("Inspector.NoConnectedAgent", $"{DateTime.Now:HH:mm:ss}"));
             return;
         }
 
@@ -473,7 +474,7 @@ public partial class InspectorViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            LogError($"[{DateTime.Now:HH:mm:ss}] Send failed: {ex.Message}");
+            LogError(Loc.F("Inspector.SendFailed", $"{DateTime.Now:HH:mm:ss}", ex.Message));
         }
     }
 
@@ -483,7 +484,7 @@ public partial class InspectorViewModel : ObservableObject
         if (SelectedSession is not null)
             SelectedSession.IsConnected = false;
         IsAgentConnected = false;
-        LogMuted($"[{DateTime.Now:HH:mm:ss}] Disconnected from agent");
+        LogMuted(Loc.F("Inspector.DisconnectedFromAgent", $"{DateTime.Now:HH:mm:ss}"));
     }
 
     partial void OnSelectedSessionChanged(XrayAgentInfo? value)
@@ -501,17 +502,17 @@ public partial class InspectorViewModel : ObservableObject
 
     private async Task ConnectToAgentAsync(string host, XrayAgentInfo agent)
     {
-        LogMuted($"[{DateTime.Now:HH:mm:ss}] Connecting to {agent.DisplayName}...");
+        LogMuted(Loc.F("Inspector.ConnectingToAgent", $"{DateTime.Now:HH:mm:ss}", agent.DisplayName));
         var ok = await _agentService.ConnectAsync(host, agent.Port);
         if (ok)
         {
             agent.IsConnected = true;
             IsAgentConnected = true;
-            LogSuccess($"[{DateTime.Now:HH:mm:ss}] Connected to {agent.DisplayName}");
+            LogSuccess(Loc.F("Inspector.ConnectedToAgent", $"{DateTime.Now:HH:mm:ss}", agent.DisplayName));
         }
         else
         {
-            LogError($"[{DateTime.Now:HH:mm:ss}] Failed to connect to {agent.DisplayName}");
+            LogError(Loc.F("Inspector.FailedToConnectAgent", $"{DateTime.Now:HH:mm:ss}", agent.DisplayName));
             SelectedSession = null;
         }
     }
@@ -520,18 +521,18 @@ public partial class InspectorViewModel : ObservableObject
     private void ShowHelp()
     {
         Log("");
-        LogCmd("=== INSPECTOR REPL HELP ===");
-        Log("  :help             Show this help");
-        Log("  :clear            Clear console");
-        Log("  :scan             Run agent discovery scan");
+        LogCmd(Loc.T("Inspector.HelpHeader"));
+        Log(Loc.T("Inspector.HelpCmdHelp"));
+        Log(Loc.T("Inspector.HelpCmdClear"));
+        Log(Loc.T("Inspector.HelpCmdScan"));
         Log("");
-        Log("Commands without ':' prefix are sent to the");
-        Log("selected agent for remote execution.");
+        Log(Loc.T("Inspector.HelpNote1"));
+        Log(Loc.T("Inspector.HelpNote2"));
         Log("");
-        Log("Select a discovered agent from the agent list to");
-        Log("send commands to that agent.");
+        Log(Loc.T("Inspector.HelpNote3"));
+        Log(Loc.T("Inspector.HelpNote4"));
         Log("");
-        Log("  guide             Open Inspector documentation page");
+        Log(Loc.T("Inspector.HelpCmdGuide"));
         Log("");
         Log("==========================");
         Log("");

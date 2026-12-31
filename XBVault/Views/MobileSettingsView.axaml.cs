@@ -63,12 +63,12 @@ public partial class MobileSettingsView : UserControl
         var text = PortBox.Text ?? "";
         if (string.IsNullOrWhiteSpace(text))
         {
-            SetFieldInvalid(PortBox, PortError, "Port is required");
+            SetFieldInvalid(PortBox, PortError, Loc.T("Validation.PortRequired"));
             return;
         }
         if (!int.TryParse(text, out var portVal) || portVal < 1 || portVal > 65535)
         {
-            SetFieldInvalid(PortBox, PortError, "Must be 1-65535");
+            SetFieldInvalid(PortBox, PortError, Loc.T("Validation.PortRangeShort"));
             return;
         }
         SetFieldInvalid(PortBox, PortError, "");
@@ -77,13 +77,13 @@ public partial class MobileSettingsView : UserControl
     private void ValidateUsername()
     {
         var valid = !string.IsNullOrWhiteSpace(UsernameBox.Text);
-        SetFieldInvalid(UsernameBox, UsernameError, valid ? "" : "Username is required");
+        SetFieldInvalid(UsernameBox, UsernameError, valid ? "" : Loc.T("Validation.UsernameRequired"));
     }
 
     private void ValidatePassword()
     {
         var valid = !string.IsNullOrWhiteSpace(PasswordBox.Text);
-        SetFieldInvalid(PasswordBox, PasswordError, valid ? "" : "Password is required");
+        SetFieldInvalid(PasswordBox, PasswordError, valid ? "" : Loc.T("Validation.PasswordRequired"));
     }
 
     private bool AreFieldsValid()

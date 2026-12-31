@@ -1,10 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.UpdateAllWizardWindow"
         Classes="dialogWindow"
         x:DataType="vm:UpdateAllWizardViewModel"
-        Title="XBVault - Update All Apps"
+        Title="{loc:Tr UpdateAll.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         Width="660" Height="520"
         MinWidth="660" MinHeight="520"
@@ -29,7 +30,7 @@
             PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="Update All Apps Wizard"
+        <TextBlock Text="{loc:Tr UpdateAll.Title}"
                    Foreground="#1A1A1A"
                    FontSize="14"
                    FontWeight="Bold"
@@ -37,7 +38,7 @@
                    Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
                 IsEnabled="{Binding CanCancel}"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Left Panel: InstallShield-style wizard sidebar -->
@@ -64,7 +65,7 @@
               <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step1-disabled-20.png"
                      Width="20" Height="20" Stretch="None"
                      IsVisible="{Binding IsScanStep, Converter={StaticResource BoolInverse}}"/>
-              <TextBlock Grid.Column="1" Text="Scan"
+              <TextBlock Grid.Column="1" Text="{loc:Tr UpdateAll.StepScan}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsScanStep, Converter={StaticResource StepLabelFg}}"/>
@@ -77,7 +78,7 @@
               <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step2-disabled-20.png"
                      Width="20" Height="20" Stretch="None"
                      IsVisible="{Binding IsSelectStep, Converter={StaticResource BoolInverse}}"/>
-              <TextBlock Grid.Column="1" Text="Select Apps"
+              <TextBlock Grid.Column="1" Text="{loc:Tr UpdateAll.StepSelectApps}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsSelectStep, Converter={StaticResource StepLabelFg}}"/>
@@ -90,7 +91,7 @@
               <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step3-disabled-20.png"
                      Width="20" Height="20" Stretch="None"
                      IsVisible="{Binding IsConfirmStep, Converter={StaticResource BoolInverse}}"/>
-              <TextBlock Grid.Column="1" Text="Confirm"
+              <TextBlock Grid.Column="1" Text="{loc:Tr UpdateAll.StepConfirm}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsConfirmStep, Converter={StaticResource StepLabelFg}}"/>
@@ -103,7 +104,7 @@
               <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-step4-disabled-20.png"
                      Width="20" Height="20" Stretch="None"
                      IsVisible="{Binding IsInstallStep, Converter={StaticResource BoolInverse}}"/>
-              <TextBlock Grid.Column="1" Text="Update"
+              <TextBlock Grid.Column="1" Text="{loc:Tr UpdateAll.StepUpdate}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsInstallStep, Converter={StaticResource StepLabelFg}}"/>
@@ -140,7 +141,7 @@
                 <RotateTransform Angle="0"/>
               </Image.RenderTransform>
             </Image>
-            <TextBlock Text="Scanning for updates..."
+            <TextBlock Text="{loc:Tr UpdateAll.Scanning}"
                        FontSize="16" FontWeight="SemiBold"
                        HorizontalAlignment="Center"/>
             <TextBlock Text="{Binding ScanStatusText}"
@@ -158,9 +159,9 @@
                 RowDefinitions="Auto,Auto,*,Auto">
 
             <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
-              <TextBlock Text="Select apps to update"
+              <TextBlock Text="{loc:Tr UpdateAll.SelectHeading}"
                          FontSize="16" FontWeight="SemiBold"/>
-              <TextBlock Text="Choose which outdated apps should be updated in this batch."
+              <TextBlock Text="{loc:Tr UpdateAll.SelectDesc}"
                          FontSize="12" Foreground="{StaticResource TextMutedBrush}"
                          TextWrapping="Wrap"/>
             </StackPanel>
@@ -205,10 +206,10 @@
               <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-success-100.png"
                      Width="72" Height="72" Stretch="Uniform"
                      HorizontalAlignment="Center"/>
-              <TextBlock Text="Everything is up to date!"
+              <TextBlock Text="{loc:Tr UpdateAll.AllUpToDate}"
                          FontSize="16" FontWeight="SemiBold"
                          HorizontalAlignment="Center"/>
-              <TextBlock Text="No installed apps currently have newer versions in the catalog."
+              <TextBlock Text="{loc:Tr UpdateAll.NoUpdatesDesc}"
                          FontSize="12" Foreground="{StaticResource TextMutedBrush}"
                          HorizontalAlignment="Center"
                          TextWrapping="Wrap"
@@ -259,7 +260,7 @@
                                   CornerRadius="4"
                                   Padding="6,2"
                                   VerticalAlignment="Center">
-                            <TextBlock Text="LEGACY ID"
+                            <TextBlock Text="{loc:Tr UpdateAll.LegacyIdBadge}"
                                        FontSize="10"
                                        FontWeight="Bold"
                                        Foreground="#F39C12"/>
@@ -281,7 +282,7 @@
                     Background="#1AF39C12"
                     BorderBrush="#55F39C12"
                     BorderThickness="1">
-              <TextBlock Text="Apps marked LEGACY ID require individual migration from Browse/Installed to preserve save data."
+              <TextBlock Text="{loc:Tr UpdateAll.LegacyIdNote}"
                          FontSize="11"
                          Foreground="#F39C12"
                          TextWrapping="Wrap"/>
@@ -294,7 +295,7 @@
                 RowDefinitions="Auto,*,Auto">
 
             <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
-              <TextBlock Text="Confirm batch update"
+              <TextBlock Text="{loc:Tr UpdateAll.ConfirmHeading}"
                          FontSize="16" FontWeight="SemiBold"/>
               <TextBlock Text="{Binding ConfirmHeaderText}"
                          FontSize="13"
@@ -342,11 +343,11 @@
                     BorderBrush="#449ACA3C"
                     BorderThickness="1">
               <StackPanel Spacing="4">
-                <TextBlock Text="Updates install sequentially over each existing package to preserve your save data."
+                <TextBlock Text="{loc:Tr UpdateAll.ConfirmNote1}"
                            FontSize="11"
                            Foreground="{StaticResource TextBrush}"
                            TextWrapping="Wrap"/>
-                <TextBlock Text="Keep your Xbox powered on and connected until all updates finish. If an app fails, remaining apps will still continue."
+                <TextBlock Text="{loc:Tr UpdateAll.ConfirmNote2}"
                            FontSize="11"
                            Foreground="{StaticResource TextMutedBrush}"
                            TextWrapping="Wrap"/>
@@ -388,7 +389,7 @@
 
               <StackPanel Spacing="4">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="Overall progress" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                  <TextBlock Text="{loc:Tr UpdateAll.OverallProgress}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding OverallProgress, StringFormat={}{0:P0}}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
                 </Grid>
                 <ProgressBar Value="{Binding OverallProgress}" Minimum="0" Maximum="1" Height="6"
@@ -468,15 +469,15 @@
                                        FontSize="11" FontWeight="Bold"
                                        Foreground="{StaticResource AccentBrush}"
                                        IsVisible="{Binding IsUpdating}"/>
-                            <TextBlock Text="✓ Updated"
+                            <TextBlock Text="{loc:Tr UpdateAll.StatusUpdated}"
                                        FontSize="11" FontWeight="Bold"
                                        Foreground="{StaticResource SuccessBrush}"
                                        IsVisible="{Binding IsSucceeded}"/>
-                            <TextBlock Text="✗ Failed"
+                            <TextBlock Text="{loc:Tr UpdateAll.StatusFailed}"
                                        FontSize="11" FontWeight="Bold"
                                        Foreground="{StaticResource DangerBrush}"
                                        IsVisible="{Binding IsFailed}"/>
-                            <TextBlock Text="Cancelled"
+                            <TextBlock Text="{loc:Tr UpdateAll.StatusCancelled}"
                                        FontSize="11" FontWeight="Bold"
                                        Foreground="{StaticResource WarningBrush}"
                                        IsVisible="{Binding IsCancelled}"/>
@@ -502,12 +503,12 @@
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-back-20.png"
                        Width="16" Height="16" Stretch="Uniform"/>
-                <TextBlock Text="Back" VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Tr Common.Back}" VerticalAlignment="Center"/>
               </StackPanel>
             </Button>
 
             <Button Grid.Column="2"
-                    Content="Cancel"
+                    Content="{loc:Tr Common.Cancel}"
                     Command="{Binding CancelCommand}"
                     IsVisible="{Binding CanCancel}"
                     Padding="14,6"
@@ -522,13 +523,13 @@
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-stop-16.png"
                        Width="14" Height="14" Stretch="Uniform"/>
-                <TextBlock Text="Stop" VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Tr Common.Stop}" VerticalAlignment="Center"/>
               </StackPanel>
             </Button>
 
             <Button Grid.Column="3"
                     Classes="Accent"
-                    Content="Next &gt;"
+                    Content="{loc:Tr UpdateAll.NextButton}"
                     Command="{Binding GoNextCommand}"
                     IsVisible="{Binding ShowNextButton}"
                     IsEnabled="{Binding CanGoNext}"
@@ -549,7 +550,7 @@
 
             <Button Grid.Column="3"
                     Classes="Accent"
-                    Content="Done"
+                    Content="{loc:Tr Common.Done}"
                     Command="{Binding CloseCommand}"
                     IsVisible="{Binding ShowFinishButton}"
                     Padding="18,6"/>

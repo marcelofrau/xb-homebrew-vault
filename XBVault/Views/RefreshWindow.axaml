@@ -2,12 +2,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
         xmlns:sys="using:System"
+        xmlns:loc="using:XBVault.Localization"
 
 
         x:Class="XBVault.Views.RefreshWindow"
         Classes="dialogWindow"
         x:DataType="vm:RefreshViewModel"
-        Title="XBVault - Refresh Catalog"
+        Title="{loc:Tr Refresh.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         WindowStartupLocation="CenterOwner"
         Width="420"
@@ -31,14 +32,14 @@
             PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="Refresh Catalog"
+        <TextBlock Text="{loc:Tr Refresh.Title}"
                    Foreground="#1A1A1A"
                    FontSize="14"
                    FontWeight="Bold"
                    VerticalAlignment="Center"
                    Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Content -->
@@ -51,7 +52,7 @@
                  Stretch="None"
                  HorizontalAlignment="Center"/>
 
-          <TextBlock Text="Forcing catalog re-download"
+          <TextBlock Text="{loc:Tr Refresh.Heading}"
                      FontSize="14"
                      FontWeight="Bold"
                      Foreground="{StaticResource AccentBrush}"
@@ -59,11 +60,11 @@
 
           <!-- Details -->
           <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
-            <TextBlock Text="Fetching latest from Emulation Revival"
+            <TextBlock Text="{loc:Tr Refresh.Subtitle}"
                        FontSize="12"
                        Foreground="{StaticResource TextMutedBrush}"/>
             <TextBlock Grid.Row="1"
-                       Text="Progress:"
+                       Text="{loc:Tr Refresh.ProgressLabel}"
                        FontSize="12"
                        Foreground="{StaticResource TextDimBrush}"/>
             <TextBlock Grid.Row="1" Grid.Column="1"
@@ -108,7 +109,7 @@
               <Image Source="avares://XBVault/Assets/Views/RefreshWindow/refresh-closebtn-20.png"
                      Width="20" Height="20"
                      Stretch="Uniform"/>
-              <TextBlock Grid.Column="1" Text="Close" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr Common.Close}" VerticalAlignment="Center"/>
             </Grid>
           </Button>
 

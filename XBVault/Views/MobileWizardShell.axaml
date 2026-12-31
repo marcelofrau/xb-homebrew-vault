@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileWizardShell"
              x:Name="Self"
              Background="{StaticResource BgBrush}">
@@ -110,7 +111,7 @@
                 Click="OnPrevClick"
                 Padding="14,10"
                 CornerRadius="8">
-          <TextBlock x:Name="PrevBtnLabel" Text="Cancel" FontSize="13" FontWeight="SemiBold"
+          <TextBlock x:Name="PrevBtnLabel" Text="{loc:Tr Mobile.Common.Cancel}" FontSize="13" FontWeight="SemiBold"
                      VerticalAlignment="Center"/>
         </Button>
 
@@ -125,7 +126,7 @@
                 Padding="20,10"
                 CornerRadius="8">
           <TextBlock x:Name="NextBtnLabel"
-                     Text="Next"
+                     Text="{loc:Tr Mobile.Common.Next}"
                      FontSize="13" FontWeight="SemiBold"
                      VerticalAlignment="Center"/>
         </Button>

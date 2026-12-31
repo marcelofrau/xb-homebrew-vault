@@ -99,9 +99,9 @@ public partial class InstalledView : UserControl
     private static async Task ShowUnsupportedDialog(Window owner)
     {
         var dlg = new ErrorDialog(
-            "Unsupported File",
-            "The dropped file is not a supported package format.",
-            "Supported formats: .appx, .msix, .appxbundle, .zip",
+            Loc.T("Common.UnsupportedFileTitle"),
+            Loc.T("Common.UnsupportedFileMessage"),
+            Loc.T("Common.UnsupportedFileDetails"),
             ErrorDialogType.Warn);
         await dlg.ShowDialog(owner);
     }

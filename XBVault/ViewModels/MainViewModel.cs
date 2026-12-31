@@ -16,14 +16,23 @@ public partial class MainViewModel : ObservableObject
     {
         _authService = authService;
         _authService.ConnectionChanged += OnConnectionChanged;
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
         Logger.Debug("MainViewModel initialized");
         UpdateConnectionStatus();
+    }
+
+    private string _connectionStatusKey = "Main.StatusNotConfigured";
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        ConnectionStatusText = Loc.T(_connectionStatusKey);
     }
 
     private void OnConnectionChanged(bool connected)
     {
         IsXboxConnected = connected;
-        ConnectionStatusText = connected ? "Connected" : "Disconnected";
+        _connectionStatusKey = connected ? "Main.StatusConnected" : "Main.StatusDisconnected";
+        ConnectionStatusText = Loc.T(_connectionStatusKey);
     }
 
     public Action? ShowAboutAction { get; set; }
@@ -40,7 +49,7 @@ public partial class MainViewModel : ObservableObject
     private int _selectedTab;
 
     [ObservableProperty]
-    private string _connectionStatusText = "Not configured";
+    private string _connectionStatusText = Loc.T("Main.StatusNotConfigured");
 
     [ObservableProperty]
     private bool _isXboxConnected;
@@ -107,18 +116,19 @@ public partial class MainViewModel : ObservableObject
         if (_authService.IsConfigured)
         {
             IsXboxConnected = true;
-            ConnectionStatusText = "Connected";
+            _connectionStatusKey = "Main.StatusConnected";
         }
         else if (SettingsService.Current.XboxConnection.IsConfigured)
         {
             IsXboxConnected = false;
-            ConnectionStatusText = "Disconnected";
+            _connectionStatusKey = "Main.StatusDisconnected";
         }
         else
         {
             IsXboxConnected = false;
-            ConnectionStatusText = "Not configured";
+            _connectionStatusKey = "Main.StatusNotConfigured";
         }
+        ConnectionStatusText = Loc.T(_connectionStatusKey);
         Logger.Debug($"Connection status updated: {ConnectionStatusText}");
     }
 
@@ -159,7 +169,8 @@ public partial class MainViewModel : ObservableObject
         {
             IsXboxConnected = true;
             _authService.MarkConnected();
-            ConnectionStatusText = "Connected";
+            _connectionStatusKey = "Main.StatusConnected";
+            ConnectionStatusText = Loc.T(_connectionStatusKey);
             Logger.Info("Xbox connection established from MainViewModel");
         }
         else

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileInfoDialogView"
              x:DataType="views:MobileInfoDialogViewModel"
              Background="#AA000000">
@@ -29,7 +30,7 @@
                 Padding="20,12" FontSize="14" FontWeight="Bold"
                 Background="{StaticResource AccentBrush}" Foreground="White"
                 HorizontalAlignment="Center" MinWidth="120">
-          <TextBlock Text="OK"/>
+          <TextBlock Text="{loc:Tr Mobile.Common.Ok}"/>
         </Button>
       </StackPanel>
     </Border>

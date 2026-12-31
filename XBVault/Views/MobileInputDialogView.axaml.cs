@@ -8,11 +8,11 @@ namespace XBVault.Views;
 
 public partial class MobileInputDialogViewModel : ObservableObject
 {
-    [ObservableProperty] private string _title = "Input";
+    [ObservableProperty] private string _title = Loc.T("Mobile.InputDialog.DefaultTitle");
     [ObservableProperty] private string _message = "";
     [ObservableProperty] private string _value = "";
-    [ObservableProperty] private string _confirmText = "OK";
-    [ObservableProperty] private string _cancelText = "Cancel";
+    [ObservableProperty] private string _confirmText = Loc.T("Mobile.Common.Ok");
+    [ObservableProperty] private string _cancelText = Loc.T("Mobile.Common.Cancel");
 
     private readonly TaskCompletionSource<string?> _tcs = new();
     public Task<string?> WaitForResult() => _tcs.Task;

@@ -1,10 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.UsbPermissionWindow"
         Classes="dialogWindow"
         x:DataType="vm:UsbPermissionViewModel"
-        Title="XBVault - USB Media Drive"
+        Title="{loc:Tr UsbPermission.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         Width="600" Height="500"
         MinWidth="600" MinHeight="500"
@@ -29,14 +30,14 @@
             PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="USB Media Drive"
+        <TextBlock Text="{loc:Tr UsbPermission.Title}"
                    Foreground="#1A1A1A"
                    FontSize="14"
                    FontWeight="Bold"
                    VerticalAlignment="Center"
                    Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Left Panel: Wizard sidebar -->
@@ -59,7 +60,7 @@
                          FontSize="13" FontWeight="Bold"
                          Foreground="{StaticResource AccentBrush}"
                          HorizontalAlignment="Center"/>
-              <TextBlock Text="PERMISSIONS"
+              <TextBlock Text="{loc:Tr UsbPermission.SidebarPermissions}"
                          FontSize="11" FontWeight="Bold"
                          Foreground="{StaticResource AccentBrush}"
                          HorizontalAlignment="Center"
@@ -73,7 +74,7 @@
               <Image Source="avares://XBVault/Assets/Views/UsbPermissionWindow/usbperm-rocket-20.png"
                      Width="20" Height="20" Stretch="None"
                      Opacity="{Binding IsWelcomeStep, Converter={StaticResource StepActiveOpacity}}"/>
-              <TextBlock Grid.Column="1" Text="Welcome"
+              <TextBlock Grid.Column="1" Text="{loc:Tr UsbPermission.StepWelcome}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsWelcomeStep, Converter={StaticResource StepLabelFg}}"/>
@@ -83,7 +84,7 @@
               <Image Source="avares://XBVault/Assets/Views/UsbPermissionWindow/usbperm-info-20.png"
                      Width="20" Height="20" Stretch="None"
                      Opacity="{Binding IsFormatStep, Converter={StaticResource StepActiveOpacity}}"/>
-              <TextBlock Grid.Column="1" Text="Format"
+              <TextBlock Grid.Column="1" Text="{loc:Tr UsbPermission.StepFormat}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsFormatStep, Converter={StaticResource StepLabelFg}}"/>
@@ -93,7 +94,7 @@
               <Image Source="avares://XBVault/Assets/Views/UsbPermissionWindow/usbperm-usb-20.png"
                      Width="20" Height="20" Stretch="None"
                      Opacity="{Binding IsSelectStep, Converter={StaticResource StepActiveOpacity}}"/>
-              <TextBlock Grid.Column="1" Text="Select Drive"
+              <TextBlock Grid.Column="1" Text="{loc:Tr UsbPermission.StepSelectDrive}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsSelectStep, Converter={StaticResource StepLabelFg}}"/>
@@ -103,7 +104,7 @@
               <Image Source="avares://XBVault/Assets/Views/UsbPermissionWindow/usbperm-gear-20.png"
                      Width="20" Height="20" Stretch="None"
                      Opacity="{Binding IsApplyStep, Converter={StaticResource StepActiveOpacity}}"/>
-              <TextBlock Grid.Column="1" Text="Apply"
+              <TextBlock Grid.Column="1" Text="{loc:Tr UsbPermission.StepApply}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsApplyStep, Converter={StaticResource StepLabelFg}}"/>
@@ -113,7 +114,7 @@
               <Image Source="avares://XBVault/Assets/Views/UsbPermissionWindow/usbperm-flag-20.png"
                      Width="20" Height="20" Stretch="None"
                      Opacity="{Binding IsDoneStep, Converter={StaticResource StepActiveOpacity}}"/>
-              <TextBlock Grid.Column="1" Text="Done"
+              <TextBlock Grid.Column="1" Text="{loc:Tr Common.Done}"
                          FontSize="12" FontWeight="Bold"
                          VerticalAlignment="Center"
                          Foreground="{Binding IsDoneStep, Converter={StaticResource StepLabelFg}}"/>
@@ -146,7 +147,7 @@
                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
 
-            <TextBlock Text="Let's get your USB drive ready"
+            <TextBlock Text="{loc:Tr UsbPermission.WelcomeHeading}"
                        FontSize="17" FontWeight="Bold"
                        HorizontalAlignment="Center"
                        TextWrapping="Wrap"
@@ -156,35 +157,31 @@
                        Foreground="{StaticResource TextMutedBrush}"
                        HorizontalAlignment="Center"
                        TextAlignment="Center"
-                       Margin="0,6,0,16">
-              3 quick steps to use this drive with your Xbox in Developer Mode.
-            </TextBlock>
+                       Margin="0,6,0,16"
+                       Text="{loc:Tr UsbPermission.WelcomeDesc}"/>
 
             <Border Padding="14,10" CornerRadius="8"
                     Background="{StaticResource SurfaceAltBrush}">
               <StackPanel Spacing="10">
                 <StackPanel Spacing="1">
-                  <TextBlock Text="Format advice" FontSize="12" FontWeight="SemiBold"/>
+                  <TextBlock Text="{loc:Tr UsbPermission.FormatAdviceTitle}" FontSize="12" FontWeight="SemiBold"/>
                   <TextBlock FontSize="11"
-                             Foreground="{StaticResource TextMutedBrush}">
-                    Recommended NTFS settings for Xbox
-                  </TextBlock>
+                             Foreground="{StaticResource TextMutedBrush}"
+                             Text="{loc:Tr UsbPermission.FormatAdviceDesc}"/>
                 </StackPanel>
 
                 <StackPanel Spacing="1">
-                  <TextBlock Text="Select drive" FontSize="12" FontWeight="SemiBold"/>
+                  <TextBlock Text="{loc:Tr UsbPermission.SelectDriveItemTitle}" FontSize="12" FontWeight="SemiBold"/>
                   <TextBlock FontSize="11"
-                             Foreground="{StaticResource TextMutedBrush}">
-                    Pick your USB drive from the list
-                  </TextBlock>
+                             Foreground="{StaticResource TextMutedBrush}"
+                             Text="{loc:Tr UsbPermission.SelectDriveItemDesc}"/>
                 </StackPanel>
 
                 <StackPanel Spacing="1">
-                  <TextBlock Text="Apply permissions" FontSize="12" FontWeight="SemiBold"/>
+                  <TextBlock Text="{loc:Tr UsbPermission.ApplyPermsItemTitle}" FontSize="12" FontWeight="SemiBold"/>
                   <TextBlock FontSize="11"
-                             Foreground="{StaticResource TextMutedBrush}">
-                    Grants ALL APPLICATION PACKAGES access
-                  </TextBlock>
+                             Foreground="{StaticResource TextMutedBrush}"
+                             Text="{loc:Tr UsbPermission.ApplyPermsItemDesc}"/>
                 </StackPanel>
               </StackPanel>
             </Border>
@@ -194,12 +191,11 @@
           <StackPanel IsVisible="{Binding IsFormatStep}" Spacing="12"
                       MaxWidth="360">
             <StackPanel Spacing="2">
-              <TextBlock Text="Format Your Drive"
+              <TextBlock Text="{loc:Tr UsbPermission.FormatHeading}"
                          FontSize="16" FontWeight="SemiBold"/>
               <TextBlock TextWrapping="Wrap" FontSize="12"
-                         Foreground="{StaticResource TextMutedBrush}">
-                Optional — NTFS with Quick Format is the sweet spot for Xbox Dev Mode compatibility.
-              </TextBlock>
+                         Foreground="{StaticResource TextMutedBrush}"
+                         Text="{loc:Tr UsbPermission.FormatDesc}"/>
             </StackPanel>
 
             <Border Padding="14,10" CornerRadius="8"
@@ -213,35 +209,33 @@
                   </Border>
                   <Border Padding="8,4" CornerRadius="4"
                           Background="#1A447F3E" Margin="0,0,6,4">
-                    <TextBlock Text="Quick Format" FontSize="11" FontWeight="Bold"
+                    <TextBlock Text="{loc:Tr UsbPermission.QuickFormat}" FontSize="11" FontWeight="Bold"
                                Foreground="#447F3E"/>
                   </Border>
                   <Border Padding="8,4" CornerRadius="4"
                           Background="#1A447F3E" Margin="0,0,6,4">
-                    <TextBlock Text="Default allocation unit" FontSize="11" FontWeight="Bold"
+                    <TextBlock Text="{loc:Tr UsbPermission.DefaultAllocation}" FontSize="11" FontWeight="Bold"
                                Foreground="#447F3E"/>
                   </Border>
                 </WrapPanel>
                 <TextBlock FontSize="11" Foreground="{StaticResource TextDimBrush}"
-                           TextWrapping="Wrap">
-                  4096 byte allocation unit is the default — no need to change.
-                </TextBlock>
+                           TextWrapping="Wrap"
+                           Text="{loc:Tr UsbPermission.AllocationHint}"/>
               </StackPanel>
             </Border>
 
             <!-- Windows: Disk Management button -->
             <StackPanel Spacing="8" IsVisible="{Binding IsWindows}">
               <TextBlock TextWrapping="Wrap" FontSize="12"
-                         Foreground="{StaticResource TextMutedBrush}">
-                Right-click the partition in Disk Management and select Format.
-              </TextBlock>
+                         Foreground="{StaticResource TextMutedBrush}"
+                         Text="{loc:Tr UsbPermission.DiskMgmtHint}"/>
               <Button Classes="Accent" Padding="14,8"
                       HorizontalAlignment="Left"
                       Command="{Binding OpenDiskManagementCommand}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-usb-20.png"
                          Width="16" Height="16" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Open Disk Management"
+                  <TextBlock Grid.Column="1" Text="{loc:Tr UsbPermission.OpenDiskMgmt}"
                              FontSize="12" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
@@ -250,16 +244,15 @@
             <!-- Linux/Mac: text only -->
             <TextBlock TextWrapping="Wrap" FontSize="12"
                        Foreground="{StaticResource TextDimBrush}"
-                       IsVisible="{Binding IsWindows, Converter={StaticResource BoolInverse}}">
-              Format as NTFS before proceeding. Most tools can do this — use Disk Utility (macOS) or GParted (Linux).
-            </TextBlock>
+                       IsVisible="{Binding IsWindows, Converter={StaticResource BoolInverse}}"
+                       Text="{loc:Tr UsbPermission.NonWindowsFormatHint}"/>
           </StackPanel>
 
           <!-- Step 2: Select Drive -->
           <StackPanel IsVisible="{Binding IsSelectStep}" Spacing="12">
-            <TextBlock Text="Select USB Drive"
+            <TextBlock Text="{loc:Tr UsbPermission.SelectHeading}"
                        FontSize="16" FontWeight="SemiBold"/>
-            <TextBlock Text="Choose the USB drive you want to use with your Xbox in Developer Mode."
+            <TextBlock Text="{loc:Tr UsbPermission.SelectDesc}"
                        FontSize="12" Foreground="{StaticResource TextMutedBrush}"
                        TextWrapping="Wrap"/>
 
@@ -267,7 +260,7 @@
 
             <!-- Drive select or no-drives message -->
             <StackPanel Spacing="8">
-              <TextBlock Text="Available Drives"
+              <TextBlock Text="{loc:Tr UsbPermission.AvailableDrives}"
                          FontSize="13" FontWeight="SemiBold"/>
 
               <ComboBox ItemsSource="{Binding UsbDriveNames}"
@@ -276,7 +269,7 @@
                         SelectionChanged="OnDriveSelectionChanged"/>
 
               <StackPanel IsVisible="{Binding IsNoDrives}" Spacing="8">
-                <TextBlock Text="No USB drives detected"
+                <TextBlock Text="{loc:Tr UsbPermission.NoDrives}"
                            FontSize="13"
                            Foreground="{StaticResource TextDimBrush}"/>
                 <Button Classes="Accent"
@@ -286,7 +279,7 @@
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-refresh-20.png"
                            Width="16" Height="16" Stretch="Uniform"/>
-                    <TextBlock Grid.Column="1" Text="Refresh"
+                    <TextBlock Grid.Column="1" Text="{loc:Tr Common.Refresh}"
                                FontSize="12" VerticalAlignment="Center"/>
                   </Grid>
                 </Button>
@@ -299,31 +292,31 @@
                     IsVisible="{Binding IsNoDrives, Converter={StaticResource BoolInverse}}">
               <StackPanel Spacing="6">
                 <Grid ColumnDefinitions="80,*" ColumnSpacing="8">
-                  <TextBlock Text="Drive:" FontSize="12"
+                  <TextBlock Text="{loc:Tr UsbPermission.DriveLabel}" FontSize="12"
                              Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding DriveLetter}"
                              FontSize="12" FontWeight="Bold"/>
                 </Grid>
                 <Grid ColumnDefinitions="80,*" ColumnSpacing="8">
-                  <TextBlock Text="Label:" FontSize="12"
+                  <TextBlock Text="{loc:Tr UsbPermission.VolumeLabel}" FontSize="12"
                              Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding DriveLabel}"
                              FontSize="12" FontWeight="Bold"/>
                 </Grid>
                 <Grid ColumnDefinitions="80,*" ColumnSpacing="8">
-                  <TextBlock Text="Size:" FontSize="12"
+                  <TextBlock Text="{loc:Tr UsbPermission.SizeLabel}" FontSize="12"
                              Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding DriveSize}"
                              FontSize="12" FontWeight="Bold"/>
                 </Grid>
                 <Grid ColumnDefinitions="80,*" ColumnSpacing="8">
-                  <TextBlock Text="File System:" FontSize="12"
+                  <TextBlock Text="{loc:Tr UsbPermission.FileSystemLabel}" FontSize="12"
                              Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding DriveFileSystem}"
                              FontSize="12" FontWeight="Bold"/>
                 </Grid>
                 <Grid ColumnDefinitions="80,*" ColumnSpacing="8">
-                  <TextBlock Text="Type:" FontSize="12"
+                  <TextBlock Text="{loc:Tr UsbPermission.TypeLabel}" FontSize="12"
                              Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding DriveTypeLabel}"
                              FontSize="12" FontWeight="Bold"/>
@@ -344,9 +337,9 @@
 
           <!-- Step 3: Apply -->
           <StackPanel IsVisible="{Binding IsApplyStep}" Spacing="12">
-            <TextBlock Text="Apply Permissions"
+            <TextBlock Text="{loc:Tr UsbPermission.ApplyHeading}"
                        FontSize="16" FontWeight="SemiBold"/>
-            <TextBlock Text="Granting ALL APPLICATION PACKAGES access to this drive."
+            <TextBlock Text="{loc:Tr UsbPermission.ApplyDesc}"
                        FontSize="12" Foreground="{StaticResource TextMutedBrush}"
                        TextWrapping="Wrap"/>
 
@@ -402,7 +395,7 @@
                          FontSize="16" FontWeight="SemiBold"
                          HorizontalAlignment="Center"
                          Foreground="{StaticResource SuccessBrush}"/>
-              <TextBlock Text="You can now use this drive with your Xbox."
+              <TextBlock Text="{loc:Tr UsbPermission.SuccessHint}"
                          FontSize="12"
                          Foreground="{StaticResource TextMutedBrush}"
                          HorizontalAlignment="Center"/>
@@ -441,7 +434,7 @@
                     HorizontalAlignment="Left"
                     Command="{Binding CloseCommand}"
                     IsVisible="{Binding IsDoneStep}">
-              <TextBlock Text="Close"
+              <TextBlock Text="{loc:Tr Common.Close}"
                          FontSize="12" VerticalAlignment="Center"/>
             </Button>
             <Button Classes="Danger"
@@ -449,7 +442,7 @@
                     HorizontalAlignment="Left"
                     Command="{Binding CancelCommand}"
                     IsVisible="{Binding IsDoneStep, Converter={StaticResource BoolInverse}}">
-              <TextBlock Text="Cancel"
+              <TextBlock Text="{loc:Tr Common.Cancel}"
                          FontSize="12" VerticalAlignment="Center"/>
             </Button>
 
@@ -459,21 +452,21 @@
                       Command="{Binding GoBackCommand}"
                       IsEnabled="{Binding CanGoBack}"
                       IsVisible="{Binding IsFormatStep}">
-                <TextBlock Text="Back"
+                <TextBlock Text="{loc:Tr Common.Back}"
                            FontSize="13" VerticalAlignment="Center"/>
               </Button>
               <Button Padding="16,8"
                       Command="{Binding GoBackCommand}"
                       IsEnabled="{Binding CanGoBack}"
                       IsVisible="{Binding IsSelectStep}">
-                <TextBlock Text="Back"
+                <TextBlock Text="{loc:Tr Common.Back}"
                            FontSize="13" VerticalAlignment="Center"/>
               </Button>
               <Button Padding="16,8"
                       Command="{Binding GoBackCommand}"
                       IsEnabled="{Binding CanGoBack}"
                       IsVisible="{Binding IsApplyStep}">
-                <TextBlock Text="Back"
+                <TextBlock Text="{loc:Tr Common.Back}"
                            FontSize="13" VerticalAlignment="Center"/>
               </Button>
 
@@ -482,7 +475,7 @@
                       Padding="20,8"
                       Command="{Binding GoNextCommand}"
                       IsVisible="{Binding IsWelcomeStep}">
-                <TextBlock Text="Get Started"
+                <TextBlock Text="{loc:Tr UsbPermission.GetStarted}"
                            FontSize="13" FontWeight="SemiBold"
                            VerticalAlignment="Center"/>
               </Button>
@@ -492,7 +485,7 @@
                       Padding="20,8"
                       Command="{Binding GoNextCommand}"
                       IsVisible="{Binding IsFormatStep}">
-                <TextBlock Text="Continue"
+                <TextBlock Text="{loc:Tr UsbPermission.Continue}"
                            FontSize="13" FontWeight="SemiBold"
                            VerticalAlignment="Center"/>
               </Button>
@@ -503,7 +496,7 @@
                       Command="{Binding GoNextCommand}"
                       IsVisible="{Binding IsSelectStep}"
                       IsEnabled="{Binding CanGoNext}">
-                <TextBlock Text="Next"
+                <TextBlock Text="{loc:Tr Common.Next}"
                            FontSize="13" FontWeight="SemiBold"
                            VerticalAlignment="Center"/>
               </Button>
@@ -514,7 +507,7 @@
                       Command="{Binding ApplyCommand}"
                       IsVisible="{Binding IsApplyStep}"
                       IsEnabled="{Binding IsApplying, Converter={StaticResource BoolInverse}}">
-                <TextBlock Text="Apply"
+                <TextBlock Text="{loc:Tr UsbPermission.StepApply}"
                            FontSize="13" FontWeight="SemiBold"
                            VerticalAlignment="Center"/>
               </Button>

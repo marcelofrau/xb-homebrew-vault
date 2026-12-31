@@ -145,12 +145,12 @@ public class InstalledAppUpdateService
         }).ToList();
 
         var title = outdated.Count == 1
-            ? "1 app update available"
-            : $"{outdated.Count} app updates available";
+            ? Loc.T("InstalledAppUpdate.OneAvailableTitle")
+            : Loc.F("InstalledAppUpdate.ManyAvailableTitle", outdated.Count);
 
         var message = outdated.Count == 1
-            ? "An installed app has a newer version."
-            : $"{outdated.Count} installed apps have newer versions.";
+            ? Loc.T("InstalledAppUpdate.OneAvailableMessage")
+            : Loc.F("InstalledAppUpdate.ManyAvailableMessage", outdated.Count);
 
         _notifications.NotifyGroupedReplacing(UpdateNotificationTag, title, actions,
             autoDismiss: false,
