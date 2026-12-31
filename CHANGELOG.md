@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.4.0] — 2026-12-31
+
+### Added
+
+- **Multi-language support (English, Portuguese — Brazil, Spanish)** — full localization across Desktop and Android UIs (all views, dialogs, wizards, tooltips, status bars, validation messages, notifications, and error dialogs) with 1,361 translated keys and 100% key/placeholder parity across `en.json`, `pt-BR.json`, and `es.json`
+- **Live language switcher in Settings (Desktop & Mobile)** — new **Language** selector under **Settings → Application** supporting **System default** auto-detection plus all discovered languages; switching updates every open window immediately without restarting and persists to `settings.json` (`Language`)
+- **Zero-code extensible localization architecture** — flat JSON catalogs under `XBVault/Localization/*.json` are auto-discovered at build time via wildcard `EmbeddedResource` (no C# changes needed to add new languages), and optional custom/override JSON catalogs placed in `%APPDATA%/XBVault/languages/` (`~/.config/XBVault/languages/` on Linux/macOS) are loaded automatically at runtime; contributor instructions added in `XBVault/Localization/README.md`
+
+---
+
 ## [2.3.0] — 2026-12-29
 
 ### Added
