@@ -3,6 +3,7 @@
              xmlns:views="using:XBVault.Views"
              xmlns:vm="using:XBVault.ViewModels"
              xmlns:sys="using:System"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileConnectionView"
              x:DataType="vm:ConnectionViewModel"
              x:Name="Self"
@@ -22,7 +23,7 @@
     <!-- Title bar -->
     <views:MobileTitleBar Grid.Row="0"
                           x:Name="TitleBar"
-                          Title="Xbox Connection"
+                          Title="{loc:Tr Mobile.Connection.Title}"
                           ShowBackButton="True"
                           ShowAppIcon="False"/>
 
@@ -36,13 +37,13 @@
                  Stretch="Uniform"
                  MaxWidth="280"
                  HorizontalAlignment="Center"/>
-          <TextBlock Text="Establish Xbox Connection"
+          <TextBlock Text="{loc:Tr Mobile.Connection.Heading}"
                      FontSize="16"
                      FontWeight="Bold"
                      Foreground="{StaticResource AccentBrush}"
                      HorizontalAlignment="Center"
                      Margin="0,4,0,0"/>
-          <TextBlock Text="Connect to Xbox Developer Mode via Device Portal"
+          <TextBlock Text="{loc:Tr Mobile.Connection.Subtitle}"
                      FontSize="12"
                      Foreground="{StaticResource TextMutedBrush}"
                      HorizontalAlignment="Center"/>
@@ -56,7 +57,7 @@
                 Margin="16,12,16,12">
           <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-              <TextBlock Text="OUTPUT"
+              <TextBlock Text="{loc:Tr Mobile.Connection.OutputLabel}"
                          FontSize="10"
                          FontWeight="Bold"
                          Foreground="{StaticResource TextDimBrush}"
@@ -124,7 +125,7 @@
                      IsVisible="{Binding #CancelBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                      Width="18" Height="18" Stretch="Uniform"/>
             </Grid>
-            <TextBlock Grid.Column="2" Text="Cancel"
+            <TextBlock Grid.Column="2" Text="{loc:Tr Mobile.Common.Cancel}"
                        FontSize="14" FontWeight="SemiBold"
                        VerticalAlignment="Center"/>
           </Grid>
@@ -146,7 +147,7 @@
                      IsVisible="{Binding #ConnectBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                      Width="18" Height="18" Stretch="Uniform"/>
             </Grid>
-            <TextBlock Grid.Column="2" Text="Connect"
+            <TextBlock Grid.Column="2" Text="{loc:Tr Mobile.Connection.Connect}"
                        FontSize="14" FontWeight="SemiBold"
                        VerticalAlignment="Center"/>
           </Grid>

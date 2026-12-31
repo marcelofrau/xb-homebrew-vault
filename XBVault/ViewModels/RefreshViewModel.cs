@@ -57,11 +57,11 @@ public partial class RefreshViewModel : ObservableObject
         var started = DateTime.UtcNow;
         Logger.Info("Refresh dialog started");
 
-        AddLine("Initializing catalog refresh...");
+        AddLine(Loc.T("Refresh.Initializing"));
         await Delay(200);
         Progress = 0.05;
 
-        AddLine("Connecting to Emulation Revival...");
+        AddLine(Loc.T("Refresh.Connecting"));
         await Delay(300);
         Progress = 0.1;
 
@@ -74,23 +74,23 @@ public partial class RefreshViewModel : ObservableObject
                     AddLine(p.Status);
             });
 
-            AddLine("Fetching catalog data...");
+            AddLine(Loc.T("Refresh.Fetching"));
             await Task.Delay(InitialStatusDelayMs);
 
             var items = await _catalogService.FetchCatalogAsync(forceRefresh: true, progress: progress);
 
             Progress = 0.85;
             AddLine("");
-            AddLine("Processing results...");
+            AddLine(Loc.T("Refresh.Processing"));
             await Delay(200);
             Progress = 0.9;
 
-            AddLine("Updating cache...");
+            AddLine(Loc.T("Refresh.UpdatingCache"));
             await Delay(200);
             Progress = 0.95;
 
             AddLine("");
-            AddLine($"Catalog refreshed — {items.Count} items available!");
+            AddLine(Loc.F("Refresh.Complete", items.Count));
             Progress = 1.0;
 
             // Ensure minimum 1 second visible for nostalgia factor
@@ -102,12 +102,12 @@ public partial class RefreshViewModel : ObservableObject
 
             if (_onCatalogRefreshed is not null)
             {
-                AddLine("Reloading catalog view...");
+                AddLine(Loc.T("Refresh.ReloadingView"));
                 await _onCatalogRefreshed();
             }
 
             AddLine("");
-            AddLine("Done. Closing in 3 seconds...");
+            AddLine(Loc.T("Refresh.DoneClosing"));
             await Delay(3000);
 
             Completed?.Invoke(true);
@@ -115,7 +115,7 @@ public partial class RefreshViewModel : ObservableObject
         catch (Exception ex)
         {
             AddLine("");
-            AddLine("ERROR: " + ex.Message);
+            AddLine(Loc.F("Refresh.Error", ex.Message));
             Logger.Error(ex, "Catalog refresh failed in dialog");
             await Delay(3000);
             Completed?.Invoke(false);

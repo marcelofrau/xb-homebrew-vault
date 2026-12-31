@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:XBVault.ViewModels"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileSettingsView"
              x:DataType="vm:SettingsViewModel"
              Background="{StaticResource BgBrush}">
@@ -20,7 +21,7 @@
     <!-- Title Bar with back button + save -->
     <views:MobileTitleBar Grid.Row="0"
                           x:Name="TitleBar"
-                          Title="SETTINGS"
+                          Title="{loc:Tr Settings.Title}"
                           ShowBackButton="True"
                           ShowAppIcon="False"/>
 
@@ -36,7 +37,7 @@
       <StackPanel Orientation="Horizontal" Spacing="6">
         <Image Source="avares://XBVault/Assets/Views/SettingsView/settings-save-20.png"
                Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center"/>
-        <TextBlock Text="SAVE" FontSize="13" FontWeight="Bold"
+        <TextBlock Text="{loc:Tr Common.SaveUpper}" FontSize="13" FontWeight="Bold"
                    FontFamily="{StaticResource TitleFont}"
                    Foreground="#1A1A1A" VerticalAlignment="Center"/>
       </StackPanel>
@@ -69,11 +70,11 @@
         <!-- Xbox Connection -->
         <Border Background="{StaticResource SurfaceBrush}" CornerRadius="10" Padding="16,14">
           <StackPanel Spacing="10">
-            <TextBlock Text="XBOX CONNECTION" FontSize="12" FontWeight="Bold"
+            <TextBlock Text="{loc:Tr Settings.Section.XboxConnection}" FontSize="12" FontWeight="Bold"
                        Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
 
             <StackPanel Spacing="4">
-              <TextBlock Text="Address" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+              <TextBlock Text="{loc:Tr Settings.Address}" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
               <TextBox x:Name="AddressBox" PlaceholderText="192.168.1.100" Text="{Binding Address}" FontSize="15"
                        BorderBrush="{StaticResource AccentBrush}"/>
               <TextBlock x:Name="AddressError" Text="" Foreground="{StaticResource DangerBrush}"
@@ -81,7 +82,7 @@
             </StackPanel>
 
             <StackPanel Spacing="4">
-              <TextBlock Text="Port" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+              <TextBlock Text="{loc:Tr Settings.Port}" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
               <TextBox x:Name="PortBox" PlaceholderText="11443" Text="{Binding Port}" FontSize="15"
                        BorderBrush="{StaticResource AccentBrush}" AcceptsReturn="False"
                        IsTabStop="True"/>
@@ -92,20 +93,20 @@
 
             <CheckBox IsChecked="{Binding UseHttps}"
                       Foreground="{StaticResource TextMutedBrush}" FontSize="14">
-              <TextBlock Text="Use HTTPS (recommended)"/>
+              <TextBlock Text="{loc:Tr Settings.UseHttps}"/>
             </CheckBox>
 
             <StackPanel Spacing="4">
-              <TextBlock Text="Username" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
-              <TextBox x:Name="UsernameBox" PlaceholderText="Dev Mode username" Text="{Binding Username}" FontSize="15"
+              <TextBlock Text="{loc:Tr Settings.Username}" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+              <TextBox x:Name="UsernameBox" PlaceholderText="{loc:Tr Settings.UsernamePlaceholder}" Text="{Binding Username}" FontSize="15"
                        BorderBrush="{StaticResource AccentBrush}"/>
               <TextBlock x:Name="UsernameError" Text="" Foreground="{StaticResource DangerBrush}"
                          FontSize="12" IsVisible="False" Margin="0,-4,0,0"/>
             </StackPanel>
 
             <StackPanel Spacing="4">
-              <TextBlock Text="Password" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
-              <TextBox x:Name="PasswordBox" PlaceholderText="Dev Mode password" Text="{Binding Password}"
+              <TextBlock Text="{loc:Tr Settings.Password}" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+              <TextBox x:Name="PasswordBox" PlaceholderText="{loc:Tr Settings.PasswordPlaceholder}" Text="{Binding Password}"
                        PasswordChar="●" FontSize="15"
                        BorderBrush="{StaticResource AccentBrush}"/>
               <TextBlock x:Name="PasswordError" Text="" Foreground="{StaticResource DangerBrush}"
@@ -126,7 +127,7 @@
                          IsVisible="{Binding #TestConnBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                          Width="22" Height="22" Stretch="Uniform"/>
                 </Grid>
-                <TextBlock Grid.Column="1" Text="Test Connection" FontSize="15" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{loc:Tr Settings.TestConnection}" FontSize="15" VerticalAlignment="Center"/>
               </Grid>
             </Button>
 
@@ -141,42 +142,42 @@
         <!-- Maintenance -->
         <Border Background="{StaticResource SurfaceBrush}" CornerRadius="10" Padding="16,14">
           <StackPanel Spacing="10">
-            <TextBlock Text="MAINTENANCE" FontSize="12" FontWeight="Bold"
+            <TextBlock Text="{loc:Tr Settings.Section.Maintenance}" FontSize="12" FontWeight="Bold"
                        Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
 
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
-                <TextBlock Text="Logs screen" FontSize="14"/>
-                <TextBlock Text="View the live log console" FontSize="12"
+                <TextBlock Text="{loc:Tr Settings.LogsScreen}" FontSize="14"/>
+                <TextBlock Text="{loc:Tr Settings.Mobile.LogsScreenDesc}" FontSize="12"
                            Foreground="{StaticResource TextMutedBrush}"/>
               </StackPanel>
               <Button Grid.Column="1" Command="{Binding GoToLogsCommand}"
                       Padding="14,8" VerticalAlignment="Center">
-                <TextBlock Text="Open" FontSize="13" VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Tr Common.Open}" FontSize="13" VerticalAlignment="Center"/>
               </Button>
             </Grid>
 
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
-                <TextBlock Text="Local package cache" FontSize="14"/>
+                <TextBlock Text="{loc:Tr Settings.LocalPackageCache}" FontSize="14"/>
                 <TextBlock Text="{Binding CacheSizeText}" FontSize="12"
                            Foreground="{StaticResource TextMutedBrush}"/>
               </StackPanel>
               <Button Grid.Column="1" Command="{Binding ClearCacheCommand}"
                       Padding="14,8" VerticalAlignment="Center">
-                <TextBlock Text="Clear" FontSize="13" VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Tr Common.Clear}" FontSize="13" VerticalAlignment="Center"/>
               </Button>
             </Grid>
 
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
-                <TextBlock Text="Reset all settings" FontSize="14"/>
-                <TextBlock Text="Clear saved connection and preferences" FontSize="12"
+                <TextBlock Text="{loc:Tr Settings.ResetAllSettings}" FontSize="14"/>
+                <TextBlock Text="{loc:Tr Settings.Mobile.ResetAllSettingsDesc}" FontSize="12"
                            Foreground="{StaticResource TextMutedBrush}"/>
               </StackPanel>
               <Button Grid.Column="1" Command="{Binding ResetSettingsCommand}"
                       Padding="14,8" VerticalAlignment="Center">
-                <TextBlock Text="Reset" FontSize="13" VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Tr Common.Reset}" FontSize="13" VerticalAlignment="Center"/>
               </Button>
             </Grid>
           </StackPanel>
@@ -185,13 +186,29 @@
         <!-- Application -->
         <Border Background="{StaticResource SurfaceBrush}" CornerRadius="10" Padding="16,14">
           <StackPanel Spacing="10">
-            <TextBlock Text="APPLICATION" FontSize="12" FontWeight="Bold"
+            <TextBlock Text="{loc:Tr Settings.Section.Application}" FontSize="12" FontWeight="Bold"
                        Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{loc:Tr Settings.Language}" FontSize="14"/>
+              <TextBlock Text="{loc:Tr Settings.LanguageDesc}" FontSize="12"
+                         Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
+              <ComboBox ItemsSource="{Binding AvailableLanguages}"
+                        SelectedItem="{Binding SelectedLanguage}"
+                        FontSize="14"
+                        HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="loc:LanguageInfo">
+                    <TextBlock Text="{Binding DisplayName}"/>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
 
             <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
               <StackPanel Spacing="2">
-                <TextBlock Text="Minimum log level" FontSize="14"/>
-                <TextBlock Text="Changes take effect immediately" FontSize="11"
+                <TextBlock Text="{loc:Tr Settings.MinLogLevel}" FontSize="14"/>
+                <TextBlock Text="{loc:Tr Settings.Mobile.MinLogLevelHint}" FontSize="11"
                            Foreground="{StaticResource TextDimBrush}"/>
               </StackPanel>
               <ComboBox Grid.Column="1"
@@ -202,8 +219,8 @@
 
             <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
               <StackPanel Spacing="2">
-                <TextBlock Text="Autoconnect" FontSize="14"/>
-                <TextBlock Text="Connect at startup" FontSize="12"
+                <TextBlock Text="{loc:Tr Settings.AutoConnect}" FontSize="14"/>
+                <TextBlock Text="{loc:Tr Settings.Mobile.AutoConnectDesc}" FontSize="12"
                            Foreground="{StaticResource TextMutedBrush}"/>
               </StackPanel>
               <CheckBox Grid.Column="1"
@@ -213,8 +230,8 @@
 
             <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
               <StackPanel Spacing="2">
-                <TextBlock Text="Update check interval" FontSize="14"/>
-                <TextBlock Text="How often to check for newer versions" FontSize="12"
+                <TextBlock Text="{loc:Tr Settings.UpdateCheckInterval}" FontSize="14"/>
+                <TextBlock Text="{loc:Tr Settings.Mobile.UpdateCheckIntervalDesc}" FontSize="12"
                            Foreground="{StaticResource TextMutedBrush}"/>
               </StackPanel>
               <ComboBox Grid.Column="1"

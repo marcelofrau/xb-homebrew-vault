@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:XBVault.ViewModels"
              xmlns:models="using:XBVault.Models"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileSystemInfoView"
              x:DataType="vm:SystemInfoViewModel"
              Background="{StaticResource BgBrush}">
@@ -90,7 +91,7 @@
         <!-- Hero -->
         <Border Background="{StaticResource SurfaceBrush}" CornerRadius="12" Padding="16,14">
           <StackPanel Spacing="6">
-            <TextBlock Text="XBOX DEV KIT CONSOLE" FontSize="11" FontWeight="Bold"
+            <TextBlock Text="{loc:Tr Mobile.SystemInfo.HeroLabel}" FontSize="11" FontWeight="Bold"
                        Foreground="{StaticResource AccentBrush}" LetterSpacing="1.5"/>
             <TextBlock Text="{Binding MachineName}" FontSize="24" FontWeight="Bold"
                        FontFamily="{StaticResource MonoFont}"
@@ -124,25 +125,25 @@
         <Border Background="{StaticResource SurfaceBrush}" CornerRadius="12" Padding="16,12">
           <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12">
             <StackPanel Spacing="2">
-              <TextBlock Text="CONSOLE ID" FontSize="10" FontWeight="Bold"
+              <TextBlock Text="{loc:Tr Mobile.SystemInfo.ConsoleId}" FontSize="10" FontWeight="Bold"
                          Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
               <TextBlock Text="{Binding ConsoleId}" FontSize="13" FontWeight="SemiBold"
                          Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="2">
-              <TextBlock Text="SERIAL NUMBER" FontSize="10" FontWeight="Bold"
+              <TextBlock Text="{loc:Tr Mobile.SystemInfo.SerialNumber}" FontSize="10" FontWeight="Bold"
                          Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
               <TextBlock Text="{Binding SerialNumber}" FontSize="13" FontWeight="SemiBold"
                          Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <StackPanel Grid.Row="1" Spacing="2" Margin="0,8,0,0">
-              <TextBlock Text="DEVICE ID" FontSize="10" FontWeight="Bold"
+              <TextBlock Text="{loc:Tr Mobile.SystemInfo.DeviceId}" FontSize="10" FontWeight="Bold"
                          Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
               <TextBlock Text="{Binding DeviceId}" FontSize="13" FontWeight="SemiBold"
                          Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" Margin="0,8,0,0">
-              <TextBlock Text="LAST UPDATED" FontSize="10" FontWeight="Bold"
+              <TextBlock Text="{loc:Tr Mobile.SystemInfo.LastUpdated}" FontSize="10" FontWeight="Bold"
                          Foreground="{StaticResource TextMutedBrush}" LetterSpacing="1"/>
               <TextBlock Text="{Binding LastUpdated}" FontSize="13" FontWeight="SemiBold"
                          Foreground="{StaticResource TextBrush}"/>
@@ -177,7 +178,7 @@
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
             <Image Source="avares://XBVault/Assets/Views/SystemInfoWindow/systeminfo-refresh-20.png"
                    Width="20" Height="20" Stretch="Uniform"/>
-            <TextBlock Text="Refresh" VerticalAlignment="Center"/>
+            <TextBlock Text="{loc:Tr Mobile.Common.Refresh}" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
         <Rectangle Height="16"/>

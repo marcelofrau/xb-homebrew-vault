@@ -72,7 +72,7 @@ public partial class MobileUpdateAllView : UserControl
         };
         Wizard.FinishClicked += (_, _) => vm.CloseCommand.Execute(null);
 
-        Wizard.InitSteps("Update All", ["Scan", "Select", "Confirm", "Update"], "custominstall-step", "CustomInstallWindow");
+        Wizard.InitSteps(Loc.T("Mobile.UpdateAll.Title"), [Loc.T("Mobile.UpdateAll.Step.Scan"), Loc.T("Mobile.UpdateAll.Step.Select"), Loc.T("Mobile.UpdateAll.Step.Confirm"), Loc.T("Mobile.UpdateAll.Step.Update")], "custominstall-step", "CustomInstallWindow");
 
         vm.Items.CollectionChanged += OnItemsChanged;
         vm.SelectedItems.CollectionChanged += OnSelectedItemsChanged;
@@ -139,22 +139,22 @@ public partial class MobileUpdateAllView : UserControl
         switch (step)
         {
             case 0:
-                Wizard.SetStepHero("custominstall-analyze-100.png", "Scanning Updates",
-                    "Checking installed packages against the catalog", "CustomInstallWindow");
+                Wizard.SetStepHero("custominstall-analyze-100.png", Loc.T("Mobile.UpdateAll.Hero.ScanTitle"),
+                    Loc.T("Mobile.UpdateAll.Hero.ScanSubtitle"), "CustomInstallWindow");
                 Wizard.SetStepContent(0, _step0Content);
                 Wizard.SetFinishMode(false);
                 Wizard.SetNextButtonEnabled(false);
                 _scanStatusText.Text = _vm.ScanStatusText;
                 break;
             case 1:
-                Wizard.SetStepHero("custominstall-packages-100.png", "Select Apps",
-                    "Choose which outdated apps to update", "CustomInstallWindow");
+                Wizard.SetStepHero("custominstall-packages-100.png", Loc.T("Mobile.UpdateAll.Hero.SelectTitle"),
+                    Loc.T("Mobile.UpdateAll.Hero.SelectSubtitle"), "CustomInstallWindow");
                 Wizard.SetStepContent(1, _step1Content);
                 RebuildSelectList();
                 UpdateSelectState();
                 break;
             case 2:
-                Wizard.SetStepHero("custominstall-install-100.png", "Confirm Updates",
+                Wizard.SetStepHero("custominstall-install-100.png", Loc.T("Mobile.UpdateAll.Hero.ConfirmTitle"),
                     _vm.ConfirmHeaderText, "CustomInstallWindow");
                 Wizard.SetStepContent(2, _step2Content);
                 _confirmHeaderText.Text = _vm.ConfirmHeaderText;
@@ -163,8 +163,8 @@ public partial class MobileUpdateAllView : UserControl
                 Wizard.SetNextButtonEnabled(_vm.CanGoNext);
                 break;
             case 3:
-                Wizard.SetStepHero("custominstall-download-100.png", "Updating Apps",
-                    "Installing updates sequentially", "CustomInstallWindow");
+                Wizard.SetStepHero("custominstall-download-100.png", Loc.T("Mobile.UpdateAll.Hero.UpdatingTitle"),
+                    Loc.T("Mobile.UpdateAll.Hero.UpdatingSubtitle"), "CustomInstallWindow");
                 Wizard.SetStepContent(3, _step3Content);
                 RebuildProgressList();
                 UpdateProgressState();
@@ -187,7 +187,7 @@ public partial class MobileUpdateAllView : UserControl
 
         if (!_vm.HasItems)
         {
-            Wizard.SetFinishMode(true, "Done");
+            Wizard.SetFinishMode(true, Loc.T("Mobile.Common.Done"));
             Wizard.SetNextButtonEnabled(true);
         }
         else
@@ -210,7 +210,7 @@ public partial class MobileUpdateAllView : UserControl
         {
             Wizard.SetStepHero(_vm.AllSucceeded ? "custominstall-success-100.png" : "custominstall-failure-100.png",
                 _vm.SummaryTitle, _vm.SummarySubtitle, "CustomInstallWindow");
-            Wizard.SetFinishMode(true, "Done");
+            Wizard.SetFinishMode(true, Loc.T("Mobile.Common.Done"));
             Wizard.SetNextButtonEnabled(true);
         }
         else
@@ -251,7 +251,7 @@ public partial class MobileUpdateAllView : UserControl
             {
                 info.Children.Add(new TextBlock
                 {
-                    Text = "LEGACY ID — update individually to migrate save data",
+                    Text = Loc.T("Mobile.UpdateAll.LegacyIdNotice"),
                     FontSize = 11,
                     Foreground = FindBrush("WarningBrush"),
                     TextWrapping = TextWrapping.Wrap
@@ -339,8 +339,8 @@ public partial class MobileUpdateAllView : UserControl
             {
                 statusText.Text = item.Status switch
                 {
-                    UpdateAllItemStatus.Succeeded => "✓ Updated",
-                    UpdateAllItemStatus.Failed => "✗ Failed",
+                    UpdateAllItemStatus.Succeeded => Loc.T("Mobile.UpdateAll.StatusUpdated"),
+                    UpdateAllItemStatus.Failed => Loc.T("Mobile.UpdateAll.StatusFailed"),
                     _ => item.StatusLabel
                 };
                 statusText.Foreground = item.Status switch
@@ -384,7 +384,7 @@ public partial class MobileUpdateAllView : UserControl
     {
         _scanStatusText = new TextBlock
         {
-            Text = "Checking installed packages...",
+            Text = Loc.T("Mobile.UpdateAll.CheckingPackages"),
             FontSize = 13,
             Foreground = FindBrush("TextMutedBrush"),
             HorizontalAlignment = HorizontalAlignment.Center
@@ -420,7 +420,7 @@ public partial class MobileUpdateAllView : UserControl
         };
         _selectAllBtn = new Button
         {
-            Content = "Deselect All",
+            Content = Loc.T("Mobile.UpdateAll.DeselectAll"),
             Padding = new Thickness(12, 6),
             FontSize = 13
         };
@@ -431,7 +431,7 @@ public partial class MobileUpdateAllView : UserControl
 
         _noUpdatesText = new TextBlock
         {
-            Text = "All installed apps are up to date!",
+            Text = Loc.T("Mobile.UpdateAll.AllUpToDate"),
             FontSize = 15,
             FontWeight = FontWeight.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
@@ -450,7 +450,7 @@ public partial class MobileUpdateAllView : UserControl
             IsVisible = false,
             Child = new TextBlock
             {
-                Text = "Apps marked LEGACY ID require individual migration to preserve save data.",
+                Text = Loc.T("Mobile.UpdateAll.MigrationNote"),
                 FontSize = 12,
                 Foreground = FindBrush("WarningBrush"),
                 TextWrapping = TextWrapping.Wrap
@@ -482,7 +482,7 @@ public partial class MobileUpdateAllView : UserControl
             Padding = new Thickness(10, 8),
             Child = new TextBlock
             {
-                Text = "Updates install sequentially over existing packages to preserve save data. Tap Next to begin.",
+                Text = Loc.T("Mobile.UpdateAll.ConfirmNote"),
                 FontSize = 12,
                 Foreground = FindBrush("TextBrush"),
                 TextWrapping = TextWrapping.Wrap
@@ -502,7 +502,7 @@ public partial class MobileUpdateAllView : UserControl
         _updatingStatusText = new TextBlock { FontSize = 12, Foreground = FindBrush("TextMutedBrush"), TextWrapping = TextWrapping.Wrap };
         _overallProgressBar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 8, Foreground = FindBrush("AccentBrush") };
         _itemProgressBar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 4, Foreground = FindBrush("AccentDimBrush") };
-        _abortBtn = new Button { Content = "Stop Updates", Classes = { "Danger" }, Padding = new Thickness(14, 8), HorizontalAlignment = HorizontalAlignment.Right };
+        _abortBtn = new Button { Content = Loc.T("Mobile.UpdateAll.StopUpdates"), Classes = { "Danger" }, Padding = new Thickness(14, 8), HorizontalAlignment = HorizontalAlignment.Right };
 
         _updatingHeaderPanel = new StackPanel
         {

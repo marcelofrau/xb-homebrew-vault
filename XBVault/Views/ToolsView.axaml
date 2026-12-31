@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:vm="using:XBVault.ViewModels"
+              xmlns:loc="using:XBVault.Localization"
               x:Class="XBVault.Views.ToolsView"
               x:DataType="vm:ToolsViewModel">
 
@@ -8,8 +9,8 @@
 
     <!-- Row 0: Header -->
     <StackPanel Grid.Row="0" Margin="0,14,0,16">
-      <TextBlock Text="TOOLS" Classes="PageTitle"/>
-      <TextBlock Text="Utilities and system management"
+      <TextBlock Text="{loc:Tr Tools.Title}" Classes="PageTitle"/>
+      <TextBlock Text="{loc:Tr Tools.Subtitle}"
                  Classes="Muted" FontSize="14" Margin="0,4,0,0"/>
     </StackPanel>
 
@@ -20,9 +21,9 @@
       <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-disconnected-64.png"
              Width="64" Height="64" Stretch="Uniform"
              HorizontalAlignment="Center" Opacity="0.6"/>
-      <TextBlock Text="Not connected" FontSize="16" FontWeight="SemiBold"
+      <TextBlock Text="{loc:Tr Common.NotConnected}" FontSize="16" FontWeight="SemiBold"
                  Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
-      <TextBlock Text="Connect to access Xbox tools"
+      <TextBlock Text="{loc:Tr Tools.ConnectPrompt}"
                  FontSize="13" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
       <Button Command="{Binding ConnectCommand}"
               Padding="16,8"
@@ -31,14 +32,14 @@
         <StackPanel Orientation="Horizontal" Spacing="6">
           <Image Source="avares://XBVault/Assets/Views/ConnectionWindow/connection-connect-20.png"
                  Width="20" Height="20" Stretch="Uniform"/>
-          <TextBlock Text="Connect" VerticalAlignment="Center"/>
+          <TextBlock Text="{loc:Tr Common.Connect}" VerticalAlignment="Center"/>
         </StackPanel>
       </Button>
       <Separator Background="{StaticResource BorderBrush}" Margin="0,8"/>
-      <TextBlock Text="USB Media Drive"
+      <TextBlock Text="{loc:Tr Tools.UsbMediaDrive}"
                  FontSize="13" FontWeight="SemiBold"
                  Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
-      <TextBlock Text="Opens a system dialog to grant permission for USB media devices.&#10;This runs on your PC, so no Xbox connection needed."
+      <TextBlock Text="{loc:Tr Tools.UsbMediaDriveDescription}"
                  FontSize="12" Foreground="{StaticResource TextDimBrush}"
                  TextAlignment="Center" HorizontalAlignment="Center"
                  MaxWidth="340" TextWrapping="Wrap"/>
@@ -49,7 +50,7 @@
         <StackPanel Orientation="Horizontal" Spacing="6">
           <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-usb-20.png"
                  Width="20" Height="20" Stretch="Uniform"/>
-          <TextBlock Text="Activate USB Media Drive" VerticalAlignment="Center"/>
+          <TextBlock Text="{loc:Tr Tools.ActivateUsbMediaDrive}" VerticalAlignment="Center"/>
         </StackPanel>
       </Button>
     </StackPanel>
@@ -67,29 +68,29 @@
 
         <Border Classes="Card" Padding="24">
           <StackPanel Spacing="16">
-            <TextBlock Text="DIAGNOSTICS" Classes="SectionHeader"/>
+            <TextBlock Text="{loc:Tr Tools.SectionDiagnostics}" Classes="SectionHeader"/>
             <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8">
               <Button Grid.Column="0" Command="{Binding OpenScreenshotCommand}" Padding="14,8">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-screenshot-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Screenshot" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.Screenshot}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Column="1" Command="{Binding OpenSystemInfoCommand}" Padding="14,8">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-systeminfo-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="System Info" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.SystemInfo}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Grid Grid.Column="2"
-                  ToolTip.Tip="Crash Data is being reimplemented. Temporarily disabled.">
+                  ToolTip.Tip="{loc:Tr Tools.CrashDataTooltip}">
                 <Button Grid.Column="2" Command="{Binding OpenCrashDataCommand}" Padding="14,8" IsEnabled="False">
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <Image Source="avares://XBVault/Assets/Views/ConfirmWindow/fluentui-collision-20.png"
                            Width="20" Height="20" Stretch="Uniform"/>
-                    <TextBlock Grid.Column="1" Text="Crash Data" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{loc:Tr Tools.CrashData}" VerticalAlignment="Center"/>
                   </Grid>
                 </Button>
               </Grid>
@@ -97,7 +98,7 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-globe-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Open Dev Portal" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.OpenDevPortal}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
             </Grid>
@@ -106,34 +107,34 @@
 
         <Border Classes="Card" Padding="24">
           <StackPanel Spacing="16">
-            <TextBlock Text="MANAGEMENT" Classes="SectionHeader"/>
+            <TextBlock Text="{loc:Tr Tools.SectionManagement}" Classes="SectionHeader"/>
             <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8">
               <Button Grid.Column="0" Command="{Binding OpenProcessesCommand}" Padding="14,8">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-processes-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Processes" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.Processes}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Column="1" Command="{Binding OpenNetworkInfoCommand}" Padding="14,8">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-network-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Network Info" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.NetworkInfo}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Column="2" Command="{Binding OpenPerformanceCommand}" Padding="14,8">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-performance-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Performance" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.Performance}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Column="3" Command="{Binding OpenCustomInstallCommand}" Padding="14,8">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-install-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Custom Install" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Common.CustomInstall}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
             </Grid>
@@ -142,13 +143,13 @@
 
         <Border Classes="Card" Padding="24">
           <StackPanel Spacing="16">
-            <TextBlock Text="EXTERNAL MEDIA TOOLS" Classes="SectionHeader"/>
+            <TextBlock Text="{loc:Tr Tools.SectionExternalMedia}" Classes="SectionHeader"/>
             <Grid ColumnDefinitions="Auto" ColumnSpacing="8">
               <Button Grid.Column="0" Command="{Binding OpenUsbPermissionCommand}" Padding="14,8">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-usb-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Activate USB Media Drive" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.ActivateUsbMediaDrive}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
             </Grid>
@@ -157,14 +158,14 @@
 
         <Border Classes="Card" Padding="24">
           <StackPanel Spacing="16">
-            <TextBlock Text="XBOX ACTIONS" Classes="SectionHeader"/>
+            <TextBlock Text="{loc:Tr Tools.SectionXboxActions}" Classes="SectionHeader"/>
             <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8">
               <Button Grid.Column="0" Command="{Binding RestartXboxCommand}"
                       Classes="Danger" Padding="14,8">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-restart-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Restart Xbox" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.RestartXbox}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Column="1" Command="{Binding ShutdownXboxCommand}"
@@ -172,29 +173,29 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-shutdown-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Shutdown Xbox" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.ShutdownXbox}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Column="2" Command="{Binding OpenLoopbackExemptQuickCommand}" Padding="14,8">
                 <ToolTip.Tip>
-                  <TextBlock Text="One-click wizard: detects X-Files and applies the loopback exemption so it can reach the Xbox portal REST API on itself (browse LocalAppData / DevelopmentFiles)."
+                  <TextBlock Text="{loc:Tr Tools.XFilesEnablementTooltip}"
                              TextWrapping="Wrap" MaxWidth="300"/>
                 </ToolTip.Tip>
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-xfiles-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="X-Files Enablement" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.XFilesEnablement}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
               <Button Grid.Column="3" Command="{Binding OpenLoopbackExemptCommand}" Padding="14,8">
                 <ToolTip.Tip>
-                  <TextBlock Text="Wizard to apply or remove the loopback exemption for any installed app, and check its current status."
+                  <TextBlock Text="{loc:Tr Tools.LoopbackExemptTooltip}"
                              TextWrapping="Wrap" MaxWidth="300"/>
                 </ToolTip.Tip>
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-loopback-20.png"
                          Width="20" Height="20" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Loopback Exempt" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Tools.LoopbackExempt}" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
             </Grid>

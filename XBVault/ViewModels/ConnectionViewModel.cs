@@ -160,7 +160,7 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
         }
         else
         {
-            AddLine("CANCELLED — User cancelled connection");
+            AddLine(Loc.T("Connection.Cancelled"));
             CloseAction?.Invoke();
         }
     }
@@ -187,15 +187,15 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
             await Task.Delay(DialToneDelayMs, ct);
             await MaybeMeme(ct);
 
-            AddLine("Initializing modem...");
+            AddLine(Loc.T("Connection.InitializingModem"));
             Progress = 0.1;
             await Task.Delay(ModemInitDelayMs, ct);
             await MaybeMeme(ct);
 
-            AddLine("Dialing " + settings.BaseUrl + "...");
+            AddLine(Loc.F("Connection.Dialing", settings.BaseUrl));
             await Task.Delay(DialingDelayMs, ct);
 
-            AddLine("Waiting for carrier...");
+            AddLine(Loc.T("Connection.WaitingForCarrier"));
             Progress = 0.25;
             await Task.Delay(CarrierDelayMs, ct);
             await MaybeMeme(ct);
@@ -207,8 +207,8 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
             if (string.IsNullOrEmpty(baseUrl) || string.IsNullOrEmpty(settings.Username) || string.IsNullOrEmpty(pw))
             {
                 AddLine("");
-                AddLine("ERROR: Connection not configured");
-                AddLine("Go to Settings and save your Xbox connection first.");
+                AddLine(Loc.T("Connection.NotConfiguredTitle"));
+                AddLine(Loc.T("Connection.NotConfiguredHint"));
                 IsFailed = true;
                 return;
             }
@@ -220,7 +220,7 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
             if (result.IsCancelled || ct.IsCancellationRequested)
             {
                 AddLine("");
-                AddLine("CANCELLED — User cancelled connection");
+                AddLine(Loc.T("Connection.Cancelled"));
                 IsFailed = true;
             }
             else if (result.Success)
@@ -242,31 +242,31 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
                 Progress = 0.4;
                 await Task.Delay(ProtocolDisplayDelayMs, ct);
 
-                AddLine("TCP handshake: SYN sent... SYN-ACK received... ACK sent.");
+                AddLine(Loc.T("Connection.TcpHandshake"));
                 Progress = 0.45;
                 await Task.Delay(TcpHandshakeDelayMs, ct);
                 await MaybeMeme(ct);
 
-                AddLine("Negotiating handshake...");
+                AddLine(Loc.T("Connection.NegotiatingHandshake"));
                 Progress = 0.5;
                 await Task.Delay(NegotiateDelayMs, ct);
                 await MaybeMeme(ct);
 
-                AddLine("Authenticating...");
+                AddLine(Loc.T("Connection.Authenticating"));
                 Progress = 0.65;
                 await Task.Delay(AuthDelayMs, ct);
 
-                AddLine("Obtaining network configuration...");
+                AddLine(Loc.T("Connection.ObtainingNetworkConfig"));
                 Progress = 0.8;
                 await Task.Delay(NetworkConfigDelayMs, ct);
 
-                AddLine("Initializing remote session...");
+                AddLine(Loc.T("Connection.InitializingSession"));
                 Progress = 0.9;
                 await Task.Delay(SessionInitDelayMs, ct);
 
                 AddLine("");
-                AddLine("CONNECTED!");
-                AddLine("Link established at " + baseUrl);
+                AddLine(Loc.T("Connection.Connected"));
+                AddLine(Loc.F("Connection.LinkEstablished", baseUrl));
                 Progress = 1.0;
                 IsSuccess = true;
                 _authService.MarkConnected();
@@ -274,7 +274,7 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
             else
             {
                 AddLine("");
-                var detail = result.ErrorDetail ?? "Unknown error";
+                var detail = result.ErrorDetail ?? Loc.T("Connection.UnknownError");
                 var dialup = MapDialupError(detail);
                 AddLine(dialup + " — " + detail);
                 IsFailed = true;
@@ -283,7 +283,7 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
         catch (OperationCanceledException)
         {
             AddLine("");
-            AddLine("CANCELLED — User cancelled connection");
+            AddLine(Loc.T("Connection.Cancelled"));
             IsFailed = true;
         }
         finally
@@ -295,13 +295,13 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
 
     internal static string MapDialupError(string detail) => detail switch
     {
-        string s when s.Contains("timed out", StringComparison.OrdinalIgnoreCase) => "NO ANSWER",
-        string s when s.Contains("refused", StringComparison.OrdinalIgnoreCase) => "BUSY SIGNAL",
-        string s when s.Contains("unreachable", StringComparison.OrdinalIgnoreCase) => "NUMBER DISCONNECTED",
-        string s when s.Contains("DNS", StringComparison.OrdinalIgnoreCase) || s.Contains("resolve", StringComparison.OrdinalIgnoreCase) => "INVALID NUMBER",
-        string s when s.Contains("401", StringComparison.OrdinalIgnoreCase) => "PASSWORD REJECTED",
-        string s when s.Contains("403", StringComparison.OrdinalIgnoreCase) => "ACCESS DENIED",
-        string s when s.Contains("404", StringComparison.OrdinalIgnoreCase) => "NOT FOUND",
-        _ => "NO CARRIER"
+        string s when s.Contains("timed out", StringComparison.OrdinalIgnoreCase) => Loc.T("Connection.Error.NoAnswer"),
+        string s when s.Contains("refused", StringComparison.OrdinalIgnoreCase) => Loc.T("Connection.Error.BusySignal"),
+        string s when s.Contains("unreachable", StringComparison.OrdinalIgnoreCase) => Loc.T("Connection.Error.NumberDisconnected"),
+        string s when s.Contains("DNS", StringComparison.OrdinalIgnoreCase) || s.Contains("resolve", StringComparison.OrdinalIgnoreCase) => Loc.T("Connection.Error.InvalidNumber"),
+        string s when s.Contains("401", StringComparison.OrdinalIgnoreCase) => Loc.T("Connection.Error.PasswordRejected"),
+        string s when s.Contains("403", StringComparison.OrdinalIgnoreCase) => Loc.T("Connection.Error.AccessDenied"),
+        string s when s.Contains("404", StringComparison.OrdinalIgnoreCase) => Loc.T("Connection.Error.NotFound"),
+        _ => Loc.T("Connection.Error.NoCarrier")
     };
 }

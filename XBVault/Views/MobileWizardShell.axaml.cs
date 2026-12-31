@@ -229,10 +229,10 @@ public partial class MobileWizardShell : UserControl
         SetActiveStep(stepIndex);
     }
 
-    public void SetFinishMode(bool showFinish, string finishText = "Finish")
+    public void SetFinishMode(bool showFinish, string? finishText = null)
     {
         _isFinishMode = showFinish;
-        NextBtnLabel.Text = showFinish ? finishText : "Next";
+        NextBtnLabel.Text = showFinish ? (finishText ?? Loc.T("Mobile.Common.Finish")) : Loc.T("Mobile.Common.Next");
     }
 
     public void SetBackButtonVisible(bool visible) => TitleBar.ShowBackButton = visible;
@@ -270,7 +270,7 @@ public partial class MobileWizardShell : UserControl
         _currentStep = stepIndex;
         if (stepIndex > _maxVisitedStep) _maxVisitedStep = stepIndex;
 
-        PrevBtnLabel.Text = stepIndex == 0 ? "Cancel" : "Previous";
+        PrevBtnLabel.Text = stepIndex == 0 ? Loc.T("Mobile.Common.Cancel") : Loc.T("Mobile.Common.Previous");
         PrevBtn.Classes.Clear();
         PrevBtn.Classes.Add("Danger");
 
@@ -305,7 +305,7 @@ public partial class MobileWizardShell : UserControl
     {
         if (_stepIndicators.Count == 0) return;
         var label = _stepIndicators[_currentStep].Label.Text;
-        StepCompactText.Text = $"Step {_currentStep + 1} of {_totalSteps} — {label}";
+        StepCompactText.Text = Loc.F("Mobile.Wizard.StepCounter", _currentStep + 1, _totalSteps, label);
     }
 
     private void OnPrevClick(object? sender, RoutedEventArgs e)

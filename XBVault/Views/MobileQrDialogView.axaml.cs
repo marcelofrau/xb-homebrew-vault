@@ -54,10 +54,10 @@ public partial class MobileQrDialogView : UserControl
             }
         }
         catch (Exception ex) { Logger.Warn($"QR dialog clipboard write failed: {ex.Message}"); }
-        CopyButtonText.Text = "Copied!";
+        CopyButtonText.Text = Loc.T("Mobile.QrDialog.Copied");
         Task.Delay(2000).ContinueWith(_ =>
         {
-            Dispatcher.UIThread.Post(() => CopyButtonText.Text = "Copy Link");
+            Dispatcher.UIThread.Post(() => CopyButtonText.Text = Loc.T("Mobile.QrDialog.CopyLink"));
         });
     }
 

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileQrDialogView"
              Background="#AA000000">
 
@@ -28,7 +29,7 @@
                    HorizontalAlignment="Center"/>
 
         <!-- Hint -->
-        <TextBlock Text="Scan the QR code or copy the link above"
+        <TextBlock Text="{loc:Tr Mobile.QrDialog.Hint}"
                    FontSize="11" Foreground="{StaticResource TextMutedBrush}"
                    HorizontalAlignment="Center"/>
 
@@ -38,12 +39,12 @@
                   Padding="20,12" FontSize="14"
                   Background="{StaticResource SurfaceAltBrush}"
                   Foreground="{StaticResource TextMutedBrush}">
-            <TextBlock x:Name="CopyButtonText" Text="Copy Link"/>
+            <TextBlock x:Name="CopyButtonText" Text="{loc:Tr Mobile.QrDialog.CopyLink}"/>
           </Button>
           <Button x:Name="CloseButton" Click="OnCloseClick"
                   Padding="20,12" FontSize="14" FontWeight="Bold"
                   Background="{StaticResource AccentBrush}" Foreground="White">
-            <TextBlock Text="Close"/>
+            <TextBlock Text="{loc:Tr Mobile.Common.Close}"/>
           </Button>
         </StackPanel>
       </StackPanel>

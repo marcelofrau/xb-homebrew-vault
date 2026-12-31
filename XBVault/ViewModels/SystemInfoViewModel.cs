@@ -98,17 +98,17 @@ public partial class SystemInfoViewModel : ObservableObject
 
             if (console is null && machine is null && settings.Count == 0)
             {
-                StatusMessage = "Failed to get system info from the console.";
+                StatusMessage = Loc.T("SystemInfo.Error.GetFailed");
                 HasError = true;
                 return;
             }
 
             Apply(console, machine, settings);
-            LastUpdated = $"Updated {DateTime.Now:HH:mm:ss}";
+            LastUpdated = Loc.F("SystemInfo.UpdatedAt", DateTime.Now.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture));
         }
         catch (Exception ex)
         {
-            StatusMessage = "System info failed";
+            StatusMessage = Loc.T("SystemInfo.Error.Failed");
             HasError = true;
             Logger.Error(ex, "RefreshSystemInfo failed");
         }
@@ -145,8 +145,8 @@ public partial class SystemInfoViewModel : ObservableObject
         {
             var days = (exp - DateTimeOffset.UtcNow).Days;
             DevkitCertText = days >= 0
-                ? $"Dev Mode until {exp:yyyy-MM-dd} ({days} days left)"
-                : $"Dev Mode expired {exp:yyyy-MM-dd}";
+                ? Loc.F("SystemInfo.DevModeUntil", exp.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), days)
+                : Loc.F("SystemInfo.DevModeExpired", exp.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         }
         else
         {
@@ -162,69 +162,69 @@ public partial class SystemInfoViewModel : ObservableObject
             new(label, string.IsNullOrWhiteSpace(value) ? "—" : value, SystemInfoRowBadge.None);
         SystemInfoRow Toggle(string label, bool? on) =>
             on is bool b
-                ? new SystemInfoRow(label, b ? "On" : "Off", b ? SystemInfoRowBadge.Positive : SystemInfoRowBadge.Negative)
+                ? new SystemInfoRow(label, b ? Loc.T("SystemInfo.On") : Loc.T("SystemInfo.Off"), b ? SystemInfoRowBadge.Positive : SystemInfoRowBadge.Negative)
                 : new SystemInfoRow(label, "—", SystemInfoRowBadge.None);
         SystemInfoRow Accent(string label, string value) =>
             new(label, string.IsNullOrWhiteSpace(value) ? "—" : value, SystemInfoRowBadge.Highlight);
 
         Cards =
         [
-            new SystemInfoCard("Display", IconBase + "systeminfo-display-20.png",
+            new SystemInfoCard(Loc.T("SystemInfo.Card.Display"), IconBase + "systeminfo-display-20.png",
             [
-                Accent("TV Resolution", GetVal("TvResolution") ?? "—"),
-                Row("Color Depth", GetVal("ColorDepth")),
-                Row("Color Space", GetVal("ColorSpace")),
-                Row("Connection", GetVal("DisplayConnection")),
+                Accent(Loc.T("SystemInfo.Row.TvResolution"), GetVal("TvResolution") ?? "—"),
+                Row(Loc.T("SystemInfo.Row.ColorDepth"), GetVal("ColorDepth")),
+                Row(Loc.T("SystemInfo.Row.ColorSpace"), GetVal("ColorSpace")),
+                Row(Loc.T("SystemInfo.Row.Connection"), GetVal("DisplayConnection")),
                 Toggle("4K", GetBool("Allow4K")),
                 Toggle("HDR", GetBool("AllowHDR")),
                 Toggle("VRR", GetBool("AllowVRR")),
                 Toggle("Dolby Vision", GetBool("AllowDolbyVision")),
                 Toggle("YCC 4:2:2", GetBool("AllowYCC")),
-                Toggle("Auto Low Latency", GetBool("AllowAutoLowLatency"))
+                Toggle(Loc.T("SystemInfo.Row.AutoLowLatency"), GetBool("AllowAutoLowLatency"))
             ]),
 
-            new SystemInfoCard("Audio", IconBase + "systeminfo-audio-20.png",
+            new SystemInfoCard(Loc.T("SystemInfo.Card.Audio"), IconBase + "systeminfo-audio-20.png",
             [
-                Row("HDMI Audio", GetVal("HDMIAudio")),
-                Row("Headset Format", GetVal("HeadsetFormat")),
-                Toggle("Audio Passthrough", GetBool("AllowPassthrough")),
-                Toggle("Mute Media Audio", GetBool("MuteNotifyForMedia")),
-                Toggle("Mute Notifications", GetBool("MuteNotifyForGeneral")),
-                Toggle("Muted with Headset", GetBool("IsHdaudioMutedWithHeadset")),
-                Toggle("Mono Output", GetBool("MonoOutput"))
+                Row(Loc.T("SystemInfo.Row.HdmiAudio"), GetVal("HDMIAudio")),
+                Row(Loc.T("SystemInfo.Row.HeadsetFormat"), GetVal("HeadsetFormat")),
+                Toggle(Loc.T("SystemInfo.Row.AudioPassthrough"), GetBool("AllowPassthrough")),
+                Toggle(Loc.T("SystemInfo.Row.MuteMediaAudio"), GetBool("MuteNotifyForMedia")),
+                Toggle(Loc.T("SystemInfo.Row.MuteNotifications"), GetBool("MuteNotifyForGeneral")),
+                Toggle(Loc.T("SystemInfo.Row.MutedWithHeadset"), GetBool("IsHdaudioMutedWithHeadset")),
+                Toggle(Loc.T("SystemInfo.Row.MonoOutput"), GetBool("MonoOutput"))
             ]),
 
-            new SystemInfoCard("Power", IconBase + "systeminfo-power-20.png",
+            new SystemInfoCard(Loc.T("SystemInfo.Card.Power"), IconBase + "systeminfo-power-20.png",
             [
-                Row("Power Mode", GetVal("PowerMode")),
-                Toggle("Auto Boot", GetBool("AutoBoot")),
-                Toggle("Always On", GetBool("AlwaysOn")),
-                Row("Shutdown Timeout", GetVal("ShutdownTimeout")),
-                Row("Dim Timeout", GetVal("DimTimeout"))
+                Row(Loc.T("SystemInfo.Row.PowerMode"), GetVal("PowerMode")),
+                Toggle(Loc.T("SystemInfo.Row.AutoBoot"), GetBool("AutoBoot")),
+                Toggle(Loc.T("SystemInfo.Row.AlwaysOn"), GetBool("AlwaysOn")),
+                Row(Loc.T("SystemInfo.Row.ShutdownTimeout"), GetVal("ShutdownTimeout")),
+                Row(Loc.T("SystemInfo.Row.DimTimeout"), GetVal("DimTimeout"))
             ]),
 
-            new SystemInfoCard("Network", IconBase + "systeminfo-network-20.png",
+            new SystemInfoCard(Loc.T("SystemInfo.Card.Network"), IconBase + "systeminfo-network-20.png",
             [
-                Row("Hostname", GetVal("Hostname")),
-                Row("Wireless Radio", GetVal("WirelessRadioSettings")),
-                Row("Default Port", GetVal("DesiredPreferredLocalUDPMultiplayerPort")),
-                Row("Current Port", GetVal("CurrentPreferredLocalUDPMultiplayerPort"))
+                Row(Loc.T("SystemInfo.Row.Hostname"), GetVal("Hostname")),
+                Row(Loc.T("SystemInfo.Row.WirelessRadio"), GetVal("WirelessRadioSettings")),
+                Row(Loc.T("SystemInfo.Row.DefaultPort"), GetVal("DesiredPreferredLocalUDPMultiplayerPort")),
+                Row(Loc.T("SystemInfo.Row.CurrentPort"), GetVal("CurrentPreferredLocalUDPMultiplayerPort"))
             ]),
 
-            new SystemInfoCard("System & User", IconBase + "systeminfo-devkit-20.png",
+            new SystemInfoCard(Loc.T("SystemInfo.Card.SystemUser"), IconBase + "systeminfo-devkit-20.png",
             [
-                Row("Sandbox ID", GetVal("SandboxId")),
-                Row("Region", GetVal("GeographicRegion")),
-                Row("Language", GetVal("PreferredLanguages")),
-                Row("Time Zone", GetVal("TimeZone")),
-                Row("Default Behavior", GetVal("DefaultBehavior")),
-                Row("Auto Sign-In User", GetVal("AutoSignInUser"))
+                Row(Loc.T("SystemInfo.Row.SandboxId"), GetVal("SandboxId")),
+                Row(Loc.T("SystemInfo.Row.Region"), GetVal("GeographicRegion")),
+                Row(Loc.T("SystemInfo.Row.Language"), GetVal("PreferredLanguages")),
+                Row(Loc.T("SystemInfo.Row.TimeZone"), GetVal("TimeZone")),
+                Row(Loc.T("SystemInfo.Row.DefaultBehavior"), GetVal("DefaultBehavior")),
+                Row(Loc.T("SystemInfo.Row.AutoSignInUser"), GetVal("AutoSignInUser"))
             ]),
 
-            new SystemInfoCard("Dev Kit", IconBase + "systeminfo-devkit-20.png",
+            new SystemInfoCard(Loc.T("SystemInfo.Card.DevKit"), IconBase + "systeminfo-devkit-20.png",
             [
-                Row("Dev Mode", console?.DevMode),
-                Accent("Dev Host Expiration", DevkitCertText)
+                Row(Loc.T("SystemInfo.Row.DevMode"), console?.DevMode),
+                Accent(Loc.T("SystemInfo.Row.DevHostExpiration"), DevkitCertText)
             ])
         ];
     }

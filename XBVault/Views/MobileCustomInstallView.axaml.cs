@@ -83,7 +83,7 @@ public partial class MobileCustomInstallView : UserControl
         Wizard.StepChanged += OnWizardStepChanged;
         Wizard.FinishClicked += OnWizardFinish;
 
-        Wizard.InitSteps("Custom Install", ["Source", "Analysis", "Dependencies", "Install"], "custominstall-step", "CustomInstallWindow");
+        Wizard.InitSteps(Loc.T("Mobile.CustomInstall.Title"), [Loc.T("Mobile.CustomInstall.Step.Source"), Loc.T("Mobile.CustomInstall.Step.Analysis"), Loc.T("Mobile.CustomInstall.Step.Dependencies"), Loc.T("Mobile.CustomInstall.Step.Install")], "custominstall-step", "CustomInstallWindow");
 
         vm.PropertyChanged += (_, e) =>
         {
@@ -131,23 +131,23 @@ public partial class MobileCustomInstallView : UserControl
         switch (step)
         {
             case 0:
-                Wizard.SetStepHero("custominstall-wizard-100.png", "Choose Source",
-                    "Select a local package file or enter a download URL", "CustomInstallWindow");
+                Wizard.SetStepHero("custominstall-wizard-100.png", Loc.T("Mobile.CustomInstall.Hero.SourceTitle"),
+                    Loc.T("Mobile.CustomInstall.Hero.SourceSubtitle"), "CustomInstallWindow");
                 Wizard.SetStepContent(0, _step0Content);
                 Wizard.SetFinishMode(false);
                 UpdateNextEnabled();
                 break;
             case 1:
-                Wizard.SetStepHero("custominstall-analyze-100.png", "Analyzing",
-                    "Examining package structure and dependencies", "CustomInstallWindow");
+                Wizard.SetStepHero("custominstall-analyze-100.png", Loc.T("Mobile.CustomInstall.Hero.AnalyzingTitle"),
+                    Loc.T("Mobile.CustomInstall.Hero.AnalyzingSubtitle"), "CustomInstallWindow");
                 Wizard.SetStepContent(1, _step1Content);
                 Wizard.SetFinishMode(false);
                 Wizard.SetNextButtonEnabled(false);
                 UpdateAnalysisState();
                 break;
             case 2:
-                Wizard.SetStepHero("custominstall-packages-100.png", "Review Packages",
-                    "Review the main package and dependencies before installing", "CustomInstallWindow");
+                Wizard.SetStepHero("custominstall-packages-100.png", Loc.T("Mobile.CustomInstall.Hero.ReviewTitle"),
+                    Loc.T("Mobile.CustomInstall.Hero.ReviewSubtitle"), "CustomInstallWindow");
                 Wizard.SetStepContent(2, _step2Content);
                 Wizard.SetFinishMode(false);
                 UpdateReviewInfo();
@@ -157,10 +157,10 @@ public partial class MobileCustomInstallView : UserControl
             case 3:
                 Wizard.SetStepHero(_vm.IsInstalling ? "custominstall-download-100.png" :
                     _vm.InstallComplete ? (_vm.InstallSuccess ? "custominstall-analyze-100.png" : "custominstall-failure-100.png") :
-                    "custominstall-install-100.png", "Install",
-                    _vm.IsInstalling ? "Installing packages..." :
-                    _vm.InstallComplete ? (_vm.InstallSuccess ? "Installation successful!" : "Installation failed") :
-                    "Ready to install", "CustomInstallWindow");
+                    "custominstall-install-100.png", Loc.T("Mobile.CustomInstall.Step.Install"),
+                    _vm.IsInstalling ? Loc.T("Mobile.CustomInstall.Hero.InstallingSubtitle") :
+                    _vm.InstallComplete ? (_vm.InstallSuccess ? Loc.T("Mobile.CustomInstall.Hero.InstallSuccessSubtitle") : Loc.T("Mobile.CustomInstall.Hero.InstallFailedSubtitle")) :
+                    Loc.T("Mobile.CustomInstall.Hero.InstallReadySubtitle"), "CustomInstallWindow");
                 Wizard.SetStepContent(3, _step3Content);
                 UpdateInstallState();
                 UpdateInstallResult();
@@ -198,7 +198,7 @@ public partial class MobileCustomInstallView : UserControl
         _pkgErrorText.Text = hasMain
             ? ""
             : string.IsNullOrWhiteSpace(_vm.AnalysisResultText)
-                ? "Analysis could not identify a main package."
+                ? Loc.T("Mobile.CustomInstall.AnalysisNoMainPackage")
                 : _vm.AnalysisResultText;
         _pkgErrorText.IsVisible = !hasMain;
     }
@@ -237,9 +237,9 @@ public partial class MobileCustomInstallView : UserControl
         {
             UpdateInstallResult();
             _resultPanel.IsVisible = true;
-            Wizard.SetFinishMode(true, "Done");
+            Wizard.SetFinishMode(true, Loc.T("Mobile.Common.Done"));
             Wizard.SetStepHero(_vm.InstallSuccess ? "custominstall-analyze-100.png" : "custominstall-failure-100.png",
-                            _vm.InstallSuccess ? "Success!" : "Failed",
+                            _vm.InstallSuccess ? Loc.T("Mobile.CustomInstall.SuccessTitle") : Loc.T("Mobile.CustomInstall.FailedTitle"),
                             _vm.InstallResultMessage ?? "", "CustomInstallWindow");
         }
         else
@@ -266,7 +266,7 @@ public partial class MobileCustomInstallView : UserControl
         {
             _depListPanel.Children.Add(new TextBlock
             {
-                Text = "No dependencies added. Use the button below to add dependency files.",
+                Text = Loc.T("Mobile.CustomInstall.NoDependencies"),
                 FontSize = 13,
                 Foreground = FindBrush("TextMutedBrush"),
                 TextWrapping = TextWrapping.Wrap,
@@ -325,7 +325,7 @@ public partial class MobileCustomInstallView : UserControl
         var fileCard = MakeCard();
         var fileHeader = new TextBlock
         {
-            Text = "LOCAL FILE",
+            Text = Loc.T("Mobile.CustomInstall.LocalFileHeader"),
             FontFamily = TitleFont,
             FontSize = 11,
             FontWeight = FontWeight.Bold,
@@ -348,7 +348,7 @@ public partial class MobileCustomInstallView : UserControl
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left
         };
-        browseBtn.Content = MakeIconTextRow("custominstall-file-20.png", "Browse File...");
+        browseBtn.Content = MakeIconTextRow("custominstall-file-20.png", Loc.T("Mobile.CustomInstall.BrowseFile"));
         _browseBtn = browseBtn;
         fileContent.Children.Add(browseBtn);
         _statusLabel = new TextBlock
@@ -367,7 +367,7 @@ public partial class MobileCustomInstallView : UserControl
         var urlContent = new StackPanel { Spacing = 10 };
         var urlLabel = new TextBlock
         {
-            Text = "DOWNLOAD URL",
+            Text = Loc.T("Mobile.CustomInstall.DownloadUrlHeader"),
             FontFamily = TitleFont,
             FontSize = 11,
             FontWeight = FontWeight.Bold,
@@ -388,7 +388,7 @@ public partial class MobileCustomInstallView : UserControl
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Center
         };
-        analyzeBtn.Content = MakeIconTextRow("custominstall-analyze-20.png", "Analyze Package");
+        analyzeBtn.Content = MakeIconTextRow("custominstall-analyze-20.png", Loc.T("Mobile.CustomInstall.AnalyzePackage"));
         _analyzeBtn = analyzeBtn;
         content.Children.Add(analyzeBtn);
 
@@ -488,7 +488,7 @@ public partial class MobileCustomInstallView : UserControl
         // Dependencies header
         var depHeader = new TextBlock
         {
-            Text = "DEPENDENCIES",
+            Text = Loc.T("Mobile.CustomInstall.DependenciesHeader"),
             FontFamily = TitleFont,
             FontSize = 11,
             FontWeight = FontWeight.Bold,
@@ -519,14 +519,14 @@ public partial class MobileCustomInstallView : UserControl
             Padding = new Thickness(16, 10),
             HorizontalAlignment = HorizontalAlignment.Left
         };
-        addDepBtn.Content = MakeIconTextRow("custominstall-add-20.png", "Add dependency files");
+        addDepBtn.Content = MakeIconTextRow("custominstall-add-20.png", Loc.T("Mobile.CustomInstall.AddDependencies"));
         _addDepBtn = addDepBtn;
         content.Children.Add(addDepBtn);
 
         // Clean install checkbox
         _cleanInstallCheck = new CheckBox
         {
-            Content = "Clean install (uninstall existing version first)",
+            Content = Loc.T("Mobile.CustomInstall.CleanInstall"),
             FontSize = 13,
             FontFamily = BodyFont,
             Foreground = FindBrush("TextBrush"),
@@ -553,14 +553,14 @@ public partial class MobileCustomInstallView : UserControl
         _summaryPanel = new StackPanel { Spacing = 10 };
         var summaryCard = MakeCard();
         var summaryStack = new StackPanel { Spacing = 8 };
-        summaryStack.Children.Add(MakeSummaryRow("Package:", _summaryPackage = new TextBlock
+        summaryStack.Children.Add(MakeSummaryRow(Loc.T("Mobile.CustomInstall.SummaryPackage"), _summaryPackage = new TextBlock
         {
             FontFamily = TitleFont,
             FontSize = 13,
             FontWeight = FontWeight.Bold,
             Foreground = FindBrush("TextBrush")
         }));
-        summaryStack.Children.Add(MakeSummaryRow("Dependencies:", _summaryDeps = new TextBlock
+        summaryStack.Children.Add(MakeSummaryRow(Loc.T("Mobile.CustomInstall.SummaryDependencies"), _summaryDeps = new TextBlock
         {
             FontSize = 13,
             Foreground = FindBrush("TextMutedBrush")
@@ -576,7 +576,7 @@ public partial class MobileCustomInstallView : UserControl
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Center
         };
-        installBtn.Content = MakeIconTextRow("custominstall-install-20.png", "Start Installation");
+        installBtn.Content = MakeIconTextRow("custominstall-install-20.png", Loc.T("Mobile.CustomInstall.StartInstall"));
         _installBtn = installBtn;
         _summaryPanel.Children.Add(installBtn);
         root.Children.Add(_summaryPanel);
@@ -630,7 +630,7 @@ public partial class MobileCustomInstallView : UserControl
         });
         _resultSuccess.Children.Add(new TextBlock
         {
-            Text = "Install complete!",
+            Text = Loc.T("Mobile.Detail.InstallComplete"),
             FontSize = 20,
             FontWeight = FontWeight.Bold,
             Foreground = FindBrush("SuccessBrush"),
@@ -649,7 +649,7 @@ public partial class MobileCustomInstallView : UserControl
         });
         _resultFailure.Children.Add(new TextBlock
         {
-            Text = "Install failed",
+            Text = Loc.T("Mobile.Detail.InstallFailed"),
             FontSize = 20,
             FontWeight = FontWeight.Bold,
             Foreground = FindBrush("DangerBrush"),

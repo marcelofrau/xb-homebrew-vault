@@ -160,7 +160,7 @@ public partial class MobileFileExplorerView : UserControl
             if (topLevel is null) return;
             var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Select files to upload",
+                Title = Loc.T("Mobile.Explorer.PickFilesTitle"),
                 AllowMultiple = true
             });
             if (files.Count == 0) return;
@@ -194,7 +194,7 @@ public partial class MobileFileExplorerView : UserControl
             {
                 Logger.Error(ex, "Upload files failed");
                 vm.StatusSeverity = ToolbarStatusSeverity.Error;
-                vm.StatusMessage = $"Upload failed: {ex.Message}";
+                vm.StatusMessage = Loc.F("Mobile.Explorer.UploadFailed", ex.Message);
             }
             finally
             {
@@ -215,7 +215,7 @@ public partial class MobileFileExplorerView : UserControl
             if (topLevel is null) return;
             var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                Title = "Select folders to upload",
+                Title = Loc.T("Mobile.Explorer.PickFoldersTitle"),
                 AllowMultiple = true
             });
             if (folders.Count == 0) return;
@@ -246,7 +246,7 @@ public partial class MobileFileExplorerView : UserControl
             {
                 Logger.Error(ex, "Upload folder failed");
                 vm.StatusSeverity = ToolbarStatusSeverity.Error;
-                vm.StatusMessage = $"Upload failed: {ex.Message}";
+                vm.StatusMessage = Loc.F("Mobile.Explorer.UploadFailed", ex.Message);
             }
             finally
             {
@@ -289,10 +289,10 @@ public partial class MobileFileExplorerView : UserControl
             if (DataContext is not FileExplorerViewModel vm) return;
             var topLevel = TopLevel.GetTopLevel(this);
             if (topLevel is null) return;
-            var zipTypes = new FilePickerFileType[] { new("ZIP Archive") { Patterns = ["*.zip"] } };
+            var zipTypes = new FilePickerFileType[] { new(Loc.T("Mobile.Explorer.ZipArchiveFilter")) { Patterns = ["*.zip"] } };
             var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Select ZIP file to extract and upload",
+                Title = Loc.T("Mobile.Explorer.PickZipTitle"),
                 AllowMultiple = false,
                 FileTypeFilter = zipTypes
             });
@@ -312,7 +312,7 @@ public partial class MobileFileExplorerView : UserControl
                 {
                     Logger.Error(ex, "Upload ZIP failed");
                     vm.StatusSeverity = ToolbarStatusSeverity.Error;
-                    vm.StatusMessage = $"Upload failed: {ex.Message}";
+                    vm.StatusMessage = Loc.F("Mobile.Explorer.UploadFailed", ex.Message);
                 }
                 finally
                 {
@@ -327,7 +327,7 @@ public partial class MobileFileExplorerView : UserControl
                 {
                     Logger.Error(ex, "Upload ZIP failed");
                     vm.StatusSeverity = ToolbarStatusSeverity.Error;
-                    vm.StatusMessage = $"Upload failed: {ex.Message}";
+                    vm.StatusMessage = Loc.F("Mobile.Explorer.UploadFailed", ex.Message);
                 }
             }
         }
@@ -349,17 +349,17 @@ public partial class MobileFileExplorerView : UserControl
 
             string fileName;
             if (entries.Count == 1)
-                fileName = entries[0].Name ?? "file";
+                fileName = entries[0].Name ?? Loc.T("Mobile.Explorer.DefaultFileName");
             else
-                fileName = $"{entries.Count} files";
+                fileName = Loc.F("Mobile.Explorer.FilesCount", entries.Count);
 
             var message = entries.Count == 1
-                ? $"Download \"{fileName}\" to your device?"
-                : $"Download {entries.Count} files to your device?";
+                ? Loc.F("Mobile.Explorer.ConfirmDownloadSingle", fileName)
+                : Loc.F("Mobile.Explorer.ConfirmDownloadMultiple", entries.Count);
 
             if (vm.ShowConfirmAction is not null)
             {
-                var confirmed = await vm.ShowConfirmAction("Download", message, "Download", "Cancel");
+                var confirmed = await vm.ShowConfirmAction(Loc.T("Mobile.Explorer.Download"), message, Loc.T("Mobile.Explorer.Download"), Loc.T("Mobile.Common.Cancel"));
                 if (!confirmed) return;
             }
 

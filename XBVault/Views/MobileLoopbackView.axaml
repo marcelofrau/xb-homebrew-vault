@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:XBVault.ViewModels"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileLoopbackView"
              x:DataType="vm:LoopbackExemptViewModel"
              Background="{StaticResource BgBrush}">
@@ -20,7 +21,7 @@
                 IsVisible="{Binding IsBusy}"
                 HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
       <ProgressBar IsIndeterminate="True" Width="200"/>
-      <TextBlock Text="Loading packages..." FontSize="14"
+      <TextBlock Text="{loc:Tr Mobile.Installed.Loading}" FontSize="14"
                  Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
     </StackPanel>
 
@@ -42,7 +43,7 @@
       <StackPanel Spacing="12" Margin="16,12" MaxWidth="600" HorizontalAlignment="Center">
         <Border Background="{StaticResource SurfaceBrush}" CornerRadius="10" Padding="16,14">
           <StackPanel Spacing="10">
-            <TextBlock Text="X-Files Detected" FontSize="16" FontWeight="Bold"
+            <TextBlock Text="{loc:Tr Mobile.Loopback.XFilesDetected}" FontSize="16" FontWeight="Bold"
                        Foreground="{StaticResource AccentBrush}"/>
             <TextBlock Text="{Binding XFilesDisplayName}" FontSize="14"
                        Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
@@ -74,9 +75,9 @@
     <StackPanel Grid.Row="0"
                 IsVisible="{Binding ShowXFilesMissing}"
                 HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" Margin="24">
-      <TextBlock Text="X-Files Not Found" FontSize="16" FontWeight="Bold"
+      <TextBlock Text="{loc:Tr Mobile.Loopback.XFilesNotFound}" FontSize="16" FontWeight="Bold"
                  Foreground="{StaticResource DangerBrush}" HorizontalAlignment="Center"/>
-      <TextBlock Text="Install X-Files from the Store first" FontSize="14"
+      <TextBlock Text="{loc:Tr Mobile.Loopback.InstallXFilesHint}" FontSize="14"
                  Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"
                  TextWrapping="Wrap"/>
     </StackPanel>

@@ -1,10 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.LoopbackExemptWindow"
         Classes="dialogWindow"
         x:DataType="vm:LoopbackExemptViewModel"
-        Title="XBVault - Loopback Exempt"
+        Title="{loc:Tr Loopback.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         Width="680" Height="520"
         MinWidth="680" MinHeight="520"
@@ -35,7 +36,7 @@
                    VerticalAlignment="Center"
                    Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Left Panel: InstallShield-style wizard sidebar -->
@@ -129,22 +130,22 @@
                      Width="44" Height="44" Stretch="Uniform"
                      VerticalAlignment="Center"/>
               <StackPanel VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="Loopback Exemption" FontSize="17" FontWeight="SemiBold"/>
-                <TextBlock Text="Let a UWP app reach the console's own portal"
+                <TextBlock Text="{loc:Tr Loopback.OverviewTitle}" FontSize="17" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:Tr Loopback.OverviewSubtitle}"
                            FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
               </StackPanel>
             </StackPanel>
 
             <Separator Height="1" Background="{StaticResource BorderBrush}"/>
 
-            <TextBlock Text="Xbox apps normally can't reach the console's own Dev Portal. This grants one app permission to do it — useful for browsing LocalAppData and DevelopmentFiles on the console."
+            <TextBlock Text="{loc:Tr Loopback.OverviewBody}"
                        FontSize="13" TextWrapping="Wrap" LineHeight="19"/>
 
             <Border Padding="12,10" CornerRadius="6"
                     BorderBrush="#5555E7C3" BorderThickness="1" Background="#1A55E7C3">
               <StackPanel Spacing="6">
-                <TextBlock Text="Keep in mind" FontSize="13" FontWeight="SemiBold" Foreground="#55E7C3"/>
-                <TextBlock Text="The exemption is safe, takes seconds, and is lost on re-install or console reboot — just re-run this wizard."
+                <TextBlock Text="{loc:Tr Loopback.KeepInMindTitle}" FontSize="13" FontWeight="SemiBold" Foreground="#55E7C3"/>
+                <TextBlock Text="{loc:Tr Loopback.KeepInMindBody}"
                            FontSize="12" Foreground="#55E7C3" TextWrapping="Wrap" LineHeight="18"/>
               </StackPanel>
             </Border>
@@ -157,15 +158,15 @@
                      Width="44" Height="44" Stretch="Uniform"
                      VerticalAlignment="Center"/>
               <StackPanel VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="What is X-Files?" FontSize="17" FontWeight="SemiBold"/>
-                <TextBlock Text="Xbox homebrew file manager (UWP)"
+                <TextBlock Text="{loc:Tr Loopback.XFilesTitle}" FontSize="17" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:Tr Loopback.XFilesSubtitle}"
                            FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
               </StackPanel>
             </StackPanel>
 
             <Separator Height="1" Background="{StaticResource BorderBrush}"/>
 
-            <TextBlock Text="X-Files is an open-source Xbox app that manages files on your console. With loopback enabled, it can browse and download apps' LocalAppData and DevelopmentFiles right from the console."
+            <TextBlock Text="{loc:Tr Loopback.XFilesBody}"
                        FontSize="13" TextWrapping="Wrap" LineHeight="19"/>
 
             <Button Padding="12,7" HorizontalAlignment="Left"
@@ -173,8 +174,9 @@
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                 <Image Source="avares://XBVault/Assets/Views/LoopbackExemptWindow/loopback-link-20.png"
                        Width="18" Height="18" Stretch="Uniform"/>
-                <TextBlock Grid.Column="1" Text="Open project  github.com/marcelofrau/x-files-uwp"
-                           FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" FontSize="12" VerticalAlignment="Center">
+                  <Run Text="{loc:Tr Loopback.OpenProject}"/><Run Text="  github.com/marcelofrau/x-files-uwp"/>
+                </TextBlock>
               </Grid>
             </Button>
 
@@ -184,7 +186,7 @@
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-spinner-48.png"
                        Width="18" Height="18" Stretch="Uniform"/>
-                <TextBlock Text="Detecting X-Files on the console..."
+                <TextBlock Text="{loc:Tr Loopback.DetectingXFiles}"
                            FontSize="13" VerticalAlignment="Center"/>
               </StackPanel>
             </Border>
@@ -197,13 +199,13 @@
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <Image Source="avares://XBVault/Assets/Views/LoopbackExemptWindow/loopback-check-20.png"
                          Width="18" Height="18" Stretch="Uniform"/>
-                  <TextBlock Text="X-Files detected on the console"
+                  <TextBlock Text="{loc:Tr Loopback.XFilesDetected}"
                              FontSize="13" FontWeight="SemiBold" Foreground="#55FF55"
                              VerticalAlignment="Center"/>
                 </StackPanel>
                 <TextBlock Text="{Binding XFilesDisplayName}" FontSize="13" FontWeight="Bold"/>
                 <TextBlock FontFamily="Consolas" FontSize="12" Foreground="{StaticResource TextMutedBrush}">
-                  <Run Text="Package Family Name:  "/>
+                  <Run Text="{loc:Tr Loopback.PfnLabel}"/>
                   <Run Text="{Binding XFilesPfn}"/>
                 </TextBlock>
               </StackPanel>
@@ -217,39 +219,39 @@
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <Image Source="avares://XBVault/Assets/Views/LoopbackExemptWindow/loopback-warning-20.png"
                          Width="18" Height="18" Stretch="Uniform"/>
-                  <TextBlock Text="X-Files not found installed"
+                  <TextBlock Text="{loc:Tr Loopback.XFilesNotFound}"
                              FontSize="13" FontWeight="SemiBold" Foreground="#FF5555"
                              VerticalAlignment="Center"/>
                 </StackPanel>
-                <TextBlock Text="Install X-Files on the console first (see the project link above), then retry."
+                <TextBlock Text="{loc:Tr Loopback.XFilesInstallHint}"
                            FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="18"/>
                 <Button Padding="12,7" HorizontalAlignment="Left"
                         Command="{Binding LoadCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <Image Source="avares://XBVault/Assets/Views/LoopbackExemptWindow/loopback-shield-20.png"
                            Width="16" Height="16" Stretch="Uniform"/>
-                    <TextBlock Text="Retry detection" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Tr Loopback.RetryDetection}" FontSize="12" VerticalAlignment="Center"/>
                   </StackPanel>
                 </Button>
               </StackPanel>
             </Border>
 
-            <TextBlock Text="With this enabled, X-Files can explore LocalAppData and DevelopmentFiles on the console. The exemption is lost on re-install and console reboot."
+            <TextBlock Text="{loc:Tr Loopback.XFilesFooter}"
                        FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" LineHeight="18"/>
           </StackPanel>
 
           <!-- Step 2 (full): App selection -->
           <StackPanel IsVisible="{Binding ShowStep2Full}" Spacing="12">
             <StackPanel Spacing="2">
-              <TextBlock Text="Select the app" FontSize="17" FontWeight="SemiBold"/>
-              <TextBlock Text="Choose which installed app gets (or loses) loopback access."
+              <TextBlock Text="{loc:Tr Loopback.SelectAppTitle}" FontSize="17" FontWeight="SemiBold"/>
+              <TextBlock Text="{loc:Tr Loopback.SelectAppSubtitle}"
                          FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
             </StackPanel>
 
             <Separator Height="1" Background="{StaticResource BorderBrush}"/>
 
             <StackPanel Spacing="6">
-              <TextBlock Text="App" Classes="Muted" FontSize="12" FontWeight="SemiBold"/>
+              <TextBlock Text="{loc:Tr Loopback.AppLabel}" Classes="Muted" FontSize="12" FontWeight="SemiBold"/>
               <ComboBox ItemsSource="{Binding Packages}"
                         SelectedItem="{Binding SelectedPackage}"
                         IsEnabled="{Binding IsBusy, Converter={StaticResource BoolInverse}}">
@@ -260,14 +262,14 @@
                 </ComboBox.ItemTemplate>
               </ComboBox>
               <TextBlock FontFamily="Consolas" FontSize="12" Foreground="{StaticResource TextMutedBrush}">
-                <Run Text="Package Family Name:  "/>
+                <Run Text="{loc:Tr Loopback.PfnLabel}"/>
                 <Run Text="{Binding SelectedFamilyName}"/>
               </TextBlock>
             </StackPanel>
 
             <Border Padding="12,10" CornerRadius="6"
                     BorderBrush="#5555E7C3" BorderThickness="1" Background="#1A55E7C3">
-              <TextBlock Text="Lets this app reach the console's own Dev Portal — useful for browsing LocalAppData and DevelopmentFiles."
+              <TextBlock Text="{loc:Tr Loopback.SelectAppHint}"
                          FontSize="12" Foreground="#55E7C3" TextWrapping="Wrap" LineHeight="18"/>
             </Border>
           </StackPanel>
@@ -279,8 +281,8 @@
                      Width="44" Height="44" Stretch="Uniform"
                      VerticalAlignment="Center"/>
               <StackPanel VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="Confirm enablement" FontSize="17" FontWeight="SemiBold"/>
-                <TextBlock Text="Review before applying"
+                <TextBlock Text="{loc:Tr Loopback.ConfirmTitle}" FontSize="17" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:Tr Loopback.ConfirmSubtitle}"
                            FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
               </StackPanel>
             </StackPanel>
@@ -290,12 +292,12 @@
             <Border Padding="12,10" CornerRadius="6" Background="{StaticResource SurfaceAltBrush}">
               <StackPanel Spacing="6">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                  <TextBlock Text="App:" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
+                  <TextBlock Text="{loc:Tr Loopback.AppLabelColon}" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding XFilesDisplayName}"
                              FontSize="13" FontWeight="Bold"/>
                 </Grid>
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                  <TextBlock Text="PFN:" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
+                  <TextBlock Text="{loc:Tr Loopback.PfnShort}" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding XFilesPfn}"
                              FontFamily="Consolas" FontSize="12"/>
                 </Grid>
@@ -304,7 +306,7 @@
 
             <Border Padding="12,10" CornerRadius="6"
                     BorderBrush="#5555E7C3" BorderThickness="1" Background="#1A55E7C3">
-              <TextBlock Text="Safe and quick. If X-Files already has it, nothing changes."
+              <TextBlock Text="{loc:Tr Loopback.ConfirmHint}"
                          FontSize="12" Foreground="#55E7C3" TextWrapping="Wrap" LineHeight="18"/>
             </Border>
           </StackPanel>
@@ -312,8 +314,8 @@
           <!-- Step 3 (full): Action -->
           <StackPanel IsVisible="{Binding ShowStep3Full}" Spacing="12">
             <StackPanel Spacing="2">
-              <TextBlock Text="Choose the action" FontSize="17" FontWeight="SemiBold"/>
-              <TextBlock Text="Enable or remove loopback access for the selected app."
+              <TextBlock Text="{loc:Tr Loopback.ActionTitle}" FontSize="17" FontWeight="SemiBold"/>
+              <TextBlock Text="{loc:Tr Loopback.ActionSubtitle}"
                          FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
             </StackPanel>
 
@@ -322,12 +324,12 @@
             <Border Padding="12,10" CornerRadius="6" Background="{StaticResource SurfaceAltBrush}">
               <StackPanel Spacing="6">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                  <TextBlock Text="App:" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
+                  <TextBlock Text="{loc:Tr Loopback.AppLabelColon}" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding SelectedPackage.DisplayName}"
                              FontSize="13" FontWeight="Bold"/>
                 </Grid>
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                  <TextBlock Text="PFN:" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
+                  <TextBlock Text="{loc:Tr Loopback.PfnShort}" FontSize="13" Foreground="{StaticResource TextDimBrush}"/>
                   <TextBlock Grid.Column="1" Text="{Binding SelectedFamilyName}"
                              FontFamily="Consolas" FontSize="12"/>
                 </Grid>
@@ -336,15 +338,15 @@
 
             <RadioButton IsChecked="{Binding ApplyExemption}" FontSize="13">
               <StackPanel Spacing="2">
-                <TextBlock Text="Enable loopback" FontSize="13" FontWeight="SemiBold"/>
-                <TextBlock Text="Grant access so the app can reach the Dev Portal REST API on itself."
+                <TextBlock Text="{loc:Tr Loopback.EnableLoopback}" FontSize="13" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:Tr Loopback.EnableLoopbackDesc}"
                            FontSize="11" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
               </StackPanel>
             </RadioButton>
             <RadioButton IsChecked="{Binding ApplyExemption, Converter={StaticResource BoolInverse}}" FontSize="13">
               <StackPanel Spacing="2">
-                <TextBlock Text="Remove loopback" FontSize="13" FontWeight="SemiBold"/>
-                <TextBlock Text="Revoke access; the app can no longer reach the portal on itself."
+                <TextBlock Text="{loc:Tr Loopback.RemoveLoopback}" FontSize="13" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:Tr Loopback.RemoveLoopbackDesc}"
                            FontSize="11" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
               </StackPanel>
             </RadioButton>
@@ -360,7 +362,7 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/LoopbackExemptWindow/loopback-shield-20.png"
                          Width="16" Height="16" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Check current status" FontSize="12" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Loopback.CheckStatus}" FontSize="12" VerticalAlignment="Center"/>
                 </Grid>
               </Button>
             </StackPanel>
@@ -402,7 +404,7 @@
                   <RotateTransform Angle="0"/>
                 </Image.RenderTransform>
               </Image>
-              <TextBlock Text="Running checknetisolation..."
+              <TextBlock Text="{loc:Tr Loopback.RunningCommand}"
                          FontSize="16" FontWeight="SemiBold"
                          HorizontalAlignment="Center"/>
               <ProgressBar IsIndeterminate="True"
@@ -422,7 +424,7 @@
                 <Image Source="avares://XBVault/Assets/Views/LoopbackExemptWindow/loopback-check-100.png"
                        Width="100" Height="100" Stretch="Uniform"
                        HorizontalAlignment="Center"/>
-                <TextBlock Text="Loopback exemption applied!"
+                <TextBlock Text="{loc:Tr Loopback.SuccessTitle}"
                            FontSize="20" FontWeight="Bold"
                            Foreground="{StaticResource SuccessBrush}"
                            TextAlignment="Center"/>
@@ -434,7 +436,7 @@
                 <Image Source="avares://XBVault/Assets/Views/LoopbackExemptWindow/loopback-warning-100.png"
                        Width="100" Height="100" Stretch="Uniform"
                        HorizontalAlignment="Center"/>
-                <TextBlock Text="Something went wrong"
+                <TextBlock Text="{loc:Tr Loopback.FailureTitle}"
                            FontSize="20" FontWeight="Bold"
                            Foreground="{StaticResource DangerBrush}"
                            TextAlignment="Center"/>
@@ -468,7 +470,7 @@
                     HorizontalAlignment="Left"
                     Command="{Binding CloseCommand}"
                     IsVisible="{Binding ShowCancel}">
-              <TextBlock Text="Cancel"
+              <TextBlock Text="{loc:Tr Common.Cancel}"
                          FontSize="12" VerticalAlignment="Center"/>
             </Button>
 
@@ -481,7 +483,7 @@
                       Command="{Binding GoBackCommand}"
                       IsEnabled="{Binding CanGoBack}"
                       IsVisible="{Binding ShowBack}">
-                <TextBlock Text="Back"
+                <TextBlock Text="{loc:Tr Common.Back}"
                            FontSize="13" VerticalAlignment="Center"/>
               </Button>
 
@@ -489,7 +491,7 @@
                       Command="{Binding GoNextCommand}"
                       IsEnabled="{Binding CanGoNext}"
                       IsVisible="{Binding ShowNext}">
-                <TextBlock Text="Next"
+                <TextBlock Text="{loc:Tr Common.Next}"
                            FontSize="13" FontWeight="SemiBold"
                            VerticalAlignment="Center"/>
               </Button>
@@ -522,7 +524,7 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                   <Image Source="avares://XBVault/Assets/Views/LoopbackExemptWindow/loopback-check-20.png"
                          Width="18" Height="18" Stretch="Uniform"/>
-                  <TextBlock Grid.Column="1" Text="Done"
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Common.Done}"
                              FontSize="13" FontWeight="SemiBold"
                              VerticalAlignment="Center"/>
                 </Grid>

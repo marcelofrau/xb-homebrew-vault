@@ -112,7 +112,7 @@ public partial class ScreenshotViewModel : ObservableObject, IDisposable
 
     private static Cursor? _appStartingCursor;
 
-    public string LiveButtonText => IsLiveCapturing ? "Stop Live" : "Start Live";
+    public string LiveButtonText => IsLiveCapturing ? Loc.T("Screenshot.StopLive") : Loc.T("Screenshot.StartLive");
 
     public Func<Stream, Task<string?>>? SaveScreenshotDialog { get; set; }
 
@@ -138,7 +138,7 @@ public partial class ScreenshotViewModel : ObservableObject, IDisposable
         var data = await _systemService.CaptureScreenshotAsync();
         if (data is null)
         {
-            StatusMessage = "Screenshot not available — Xbox Dev Mode does not support this API";
+            StatusMessage = Loc.T("Screenshot.NotAvailable");
             StatusType = StatusSeverity.Info;
             IsCapturing = false;
             return;
@@ -158,7 +158,7 @@ public partial class ScreenshotViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            StatusMessage = "Screenshot failed";
+            StatusMessage = Loc.T("Screenshot.Failed");
             StatusType = StatusSeverity.Error;
             Logger.Error(ex, "CaptureScreenshot failed");
         }
@@ -244,7 +244,7 @@ public partial class ScreenshotViewModel : ObservableObject, IDisposable
         var path = await SaveScreenshotDialog(ms);
         if (!string.IsNullOrWhiteSpace(path))
         {
-            StatusMessage = $"Saved to {path}";
+            StatusMessage = Loc.F("Screenshot.SavedTo", path);
             StatusType = StatusSeverity.Success;
         }
     }

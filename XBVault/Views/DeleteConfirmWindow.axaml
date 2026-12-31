@@ -1,10 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.DeleteConfirmWindow"
         Classes="dialogWindow"
         x:DataType="vm:DeleteConfirmViewModel"
-        Title="XBVault - Delete"
+        Title="{loc:Tr DeleteConfirm.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         Width="560" Height="420"
         WindowStartupLocation="CenterOwner"
@@ -23,11 +24,11 @@
       <Grid Height="32" PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="Confirm Deletion"
+        <TextBlock Text="{loc:Tr DeleteConfirm.Title}"
                    Foreground="#1A1A1A" FontSize="14" FontWeight="Bold"
                    VerticalAlignment="Center" Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Header: Icon + Summary -->
@@ -42,7 +43,7 @@
                        Foreground="{StaticResource DangerBrush}"/>
             <TextBlock FontSize="12" Foreground="{StaticResource TextMutedBrush}"
                        IsVisible="{Binding FileCount, Converter={StaticResource IntPositive}}">
-              <Run Text="{Binding FileCount}"/><Run Text=" item(s)"/>
+              <Run Text="{Binding FileCount}"/><Run Text="{loc:Tr DeleteConfirm.ItemsSuffix}"/>
             </TextBlock>
           </StackPanel>
         </Grid>
@@ -66,7 +67,7 @@
                       Margin="0,8,0,0">
             <Button Command="{Binding CancelCommand}"
                     Padding="12,6" MinWidth="90">
-              <TextBlock Text="Cancel" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <TextBlock Text="{loc:Tr Common.Cancel}" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </Button>
             <Button Command="{Binding ConfirmCommand}"
                     Padding="12,6" MinWidth="90"
@@ -75,7 +76,7 @@
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                 <Image Source="avares://XBVault/Assets/Views/ErrorDialog/errordialog-trash-48.png"
                        Width="16" Height="16" Stretch="Uniform"/>
-                <TextBlock Grid.Column="1" Text="Delete" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{loc:Tr Common.Delete}" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </Grid>
               <Button.Styles>
                 <Style Selector="Button:pointerover">

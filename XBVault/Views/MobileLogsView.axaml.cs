@@ -17,11 +17,11 @@ namespace XBVault.Views;
 
 public partial class MobileLogsView : UserControl, IDisposable
 {
-    private static readonly FilePickerFileType[] SaveLogFileTypes =
+    private static FilePickerFileType[] GetSaveLogFileTypes() =>
     [
-        new FilePickerFileType("ZIP Archive") { Patterns = new[] { "*.zip" } },
-        new FilePickerFileType("Log file") { Patterns = new[] { "*.log" } },
-        new FilePickerFileType("All files") { Patterns = new[] { "*.*" } }
+        new FilePickerFileType(Loc.T("Mobile.Explorer.ZipArchiveFilter")) { Patterns = new[] { "*.zip" } },
+        new FilePickerFileType(Loc.T("Mobile.Logs.LogFileFilter")) { Patterns = new[] { "*.log" } },
+        new FilePickerFileType(Loc.T("Mobile.Logs.AllFilesFilter")) { Patterns = new[] { "*.*" } }
     ];
 
     private CancellationTokenSource? _shareCts;
@@ -102,9 +102,9 @@ public partial class MobileLogsView : UserControl, IDisposable
 
                 var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
                 {
-                    Title = "Save Logs",
+                    Title = Loc.T("Mobile.Logs.SaveDialogTitle"),
                     SuggestedFileName = defaultName,
-                    FileTypeChoices = SaveLogFileTypes
+                    FileTypeChoices = GetSaveLogFileTypes()
                 });
 
                 if (file is null) return;
@@ -112,7 +112,7 @@ public partial class MobileLogsView : UserControl, IDisposable
                 var logDir = Logger.LogDirectory;
                 if (string.IsNullOrEmpty(logDir) || !Directory.Exists(logDir))
                 {
-                    UploadStatusText.Text = "No logs found.";
+                    UploadStatusText.Text = Loc.T("Mobile.Logs.NoLogsFound");
                     UploadOverlay.IsVisible = true;
                     await Task.Delay(2000);
                     UploadOverlay.IsVisible = false;
@@ -123,7 +123,7 @@ public partial class MobileLogsView : UserControl, IDisposable
                 var targetFile = await file.OpenWriteAsync();
                 if (targetFile is null)
                 {
-                    UploadStatusText.Text = "Could not open destination file.";
+                    UploadStatusText.Text = Loc.T("Mobile.Logs.CouldNotOpenDest");
                     UploadOverlay.IsVisible = true;
                     await Task.Delay(2000);
                     UploadOverlay.IsVisible = false;
@@ -155,7 +155,7 @@ public partial class MobileLogsView : UserControl, IDisposable
                 }
                 await targetFile.DisposeAsync();
 
-                UploadStatusText.Text = $"Saved to: {file.Name}";
+                UploadStatusText.Text = Loc.F("Mobile.Logs.SavedTo", file.Name);
                 UploadOverlay.IsVisible = true;
                 await Task.Delay(2000);
                 UploadOverlay.IsVisible = false;
@@ -163,7 +163,7 @@ public partial class MobileLogsView : UserControl, IDisposable
             catch (Exception ex)
             {
                 Logger.Error(ex, "SaveLogs");
-                UploadStatusText.Text = $"Error: {ex.Message}";
+                UploadStatusText.Text = Loc.F("Mobile.Logs.ErrorFormat", ex.Message);
                 UploadOverlay.IsVisible = true;
                 await Task.Delay(3000);
                 UploadOverlay.IsVisible = false;
@@ -185,7 +185,7 @@ public partial class MobileLogsView : UserControl, IDisposable
             try
             {
                 UploadOverlay.IsVisible = true;
-                UploadStatusText.Text = "Collecting logs...";
+                UploadStatusText.Text = Loc.T("Mobile.Logs.Collecting");
 
                 var progress = new Progress<double>(p =>
                 {
@@ -193,10 +193,10 @@ public partial class MobileLogsView : UserControl, IDisposable
                     {
                         UploadStatusText.Text = p switch
                         {
-                            < 0.3 => "Preparing logs...",
-                            < 0.5 => "Zipping logs...",
-                            < 0.9 => "Uploading to GoFile...",
-                            _ => "Done!"
+                            < 0.3 => Loc.T("Mobile.Logs.Preparing"),
+                            < 0.5 => Loc.T("Mobile.Logs.Zipping"),
+                            < 0.9 => Loc.T("Mobile.Logs.UploadingGoFile"),
+                            _ => Loc.T("Mobile.Common.Done")
                         };
                     });
                 });
@@ -207,7 +207,7 @@ public partial class MobileLogsView : UserControl, IDisposable
 
                 if (url is null)
                 {
-                    UploadStatusText.Text = "No logs to share.";
+                    UploadStatusText.Text = Loc.T("Mobile.Logs.NoLogsToShare");
                     UploadOverlay.IsVisible = true;
                     await Task.Delay(2000);
                     UploadOverlay.IsVisible = false;
@@ -228,7 +228,7 @@ public partial class MobileLogsView : UserControl, IDisposable
             catch (Exception ex)
             {
                 Logger.Error(ex, "ShareLogs");
-                UploadStatusText.Text = $"Error: {ex.Message}";
+                UploadStatusText.Text = Loc.F("Mobile.Logs.ErrorFormat", ex.Message);
                 UploadOverlay.IsVisible = true;
                 await Task.Delay(3000);
                 UploadOverlay.IsVisible = false;

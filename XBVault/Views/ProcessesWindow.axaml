@@ -2,10 +2,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
         xmlns:models="using:XBVault.Models"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.ProcessesWindow"
         Classes="dialogWindow"
         x:DataType="vm:ProcessesViewModel"
-        Title="XBVault - Processes"
+        Title="{loc:Tr Processes.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         WindowStartupLocation="CenterOwner"
         Width="720" Height="540"
@@ -24,22 +25,22 @@
       <Grid Height="32" PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="Processes"
+        <TextBlock Text="{loc:Tr Processes.Title}"
                    Foreground="#1A1A1A" FontSize="14" FontWeight="Bold"
                    VerticalAlignment="Center" Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
       <Border Grid.Row="1" Padding="20">
         <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
           <TextBlock Grid.Row="0"
-                     Text="Running processes on Xbox"
+                     Text="{loc:Tr Processes.Subtitle}"
                      FontSize="11"
                      Foreground="{StaticResource TextMutedBrush}"/>
 
           <TextBox Grid.Row="1"
                    Text="{Binding FilterText}"
-                    PlaceholderText="Filter processes..."
+                    PlaceholderText="{loc:Tr Processes.FilterPlaceholder}"
                     
                    FontSize="13"
                    Padding="10,8"/>
@@ -73,14 +74,14 @@
                           Background="Transparent" BorderThickness="0"
                           Padding="8,6" HorizontalContentAlignment="Stretch" Cursor="Hand">
                     <TextBlock FontSize="11" FontWeight="Bold" Foreground="#1A1A1A">
-                      <Run Text="Image Name"/><Run Text="{Binding SortImageNameIndicator}"/>
+                      <Run Text="{loc:Tr Processes.ColumnImageName}"/><Run Text="{Binding SortImageNameIndicator}"/>
                     </TextBlock>
                   </Button>
                   <Button Grid.Column="2" Command="{Binding SortByCommand}" CommandParameter="MemoryUsage"
                           Background="Transparent" BorderThickness="0"
                           Padding="8,6" HorizontalContentAlignment="Stretch" Cursor="Hand">
                     <TextBlock FontSize="11" FontWeight="Bold" Foreground="#1A1A1A" TextAlignment="Right">
-                      <Run Text="Memory"/><Run Text="{Binding SortMemoryIndicator}"/>
+                      <Run Text="{loc:Tr Processes.ColumnMemory}"/><Run Text="{Binding SortMemoryIndicator}"/>
                     </TextBlock>
                   </Button>
                   <Button Grid.Column="3" Command="{Binding SortByCommand}" CommandParameter="CpuUsage"
@@ -94,7 +95,7 @@
                           Background="Transparent" BorderThickness="0"
                           Padding="8,6" HorizontalContentAlignment="Stretch" Cursor="Hand">
                     <TextBlock FontSize="11" FontWeight="Bold" Foreground="#1A1A1A" TextAlignment="Right">
-                      <Run Text="User"/><Run Text="{Binding SortUserIndicator}"/>
+                      <Run Text="{loc:Tr Processes.ColumnUser}"/><Run Text="{Binding SortUserIndicator}"/>
                     </TextBlock>
                   </Button>
                 </Grid>
@@ -145,7 +146,7 @@
                          IsVisible="{Binding #ProcRefreshBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                          Width="20" Height="20" Stretch="Uniform"/>
                 </Grid>
-                <TextBlock Grid.Column="1" Text="Refresh" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{loc:Tr Common.Refresh}" VerticalAlignment="Center"/>
               </Grid>
             </Button>
             <TextBlock Grid.Column="1"
@@ -169,7 +170,7 @@
                          IsVisible="{Binding #KillBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                          Width="20" Height="20" Stretch="Uniform"/>
                 </Grid>
-                <TextBlock Grid.Column="1" Text="Kill Selected" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{loc:Tr Processes.KillSelected}" VerticalAlignment="Center"/>
               </Grid>
             </Button>
           </Grid>

@@ -128,7 +128,7 @@ public partial class NetworkInfoViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusMessage = "Network info failed";
+            StatusMessage = Loc.T("NetworkInfo.Error.Failed");
             Logger.Error(ex, "RefreshNetworkInfo failed");
         }
         finally

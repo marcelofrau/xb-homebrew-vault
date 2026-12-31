@@ -138,7 +138,7 @@ public sealed class MobileUiActions
                             await Auth.FetchSmbPasswordAsync();
                             _s.Main.IsXboxConnected = true;
                             Auth.MarkConnected();
-                            _s.Main.ConnectionStatusText = "Connected";
+                            _s.Main.ConnectionStatusText = Loc.T("Ui.Connected");
                         }
                     }
                     _s.Main.UpdateConnectionStatus();
@@ -153,10 +153,10 @@ public sealed class MobileUiActions
             Logger.Info("Android: stored password cannot be decrypted — prompting for reconfiguration");
             var pvm = new MobileConfirmDialogViewModel
             {
-                Title = "Stored password unavailable",
-                Message = "The saved Xbox password could not be decrypted — the configuration file came from another machine/user or is corrupt. Would you like to run the Setup Wizard again to reconfigure?",
-                ConfirmText = "Reconfigure",
-                CancelText = "Not now"
+                Title = Loc.T("Ui.StoredPasswordUnavailableTitle"),
+                Message = Loc.T("Ui.StoredPasswordUnavailableMessage"),
+                ConfirmText = Loc.T("Ui.Reconfigure"),
+                CancelText = Loc.T("Ui.NotNow")
             };
             var pdlg = new MobileConfirmDialogView { DataContext = pvm };
             var ptcs = pvm.WaitForResult();
@@ -174,18 +174,18 @@ public sealed class MobileUiActions
         _s.Tools.ShowConnectAction = ShowConnectDialogAsync;
         _s.Tools.ShowScreenshotAction = ShowScreenshot;
         _s.Tools.ShowSystemInfoAction = ShowMobileSystemInfo;
-        _s.Tools.ShowCrashDataAction = () => ShowToolOverlay("Crash Data", () => _s.System.GetCrashDumpsAsync());
-        _s.Tools.ShowProcessesAction = () => ShowToolOverlay("Processes", () => _s.Process.GetProcessesAsync());
-        _s.Tools.ShowNetworkInfoAction = () => ShowToolOverlay("Network Info", () => Network.GetNetworkConfigAsync());
+        _s.Tools.ShowCrashDataAction = () => ShowToolOverlay(Loc.T("MobileUi.ToolCrashData"), () => _s.System.GetCrashDumpsAsync());
+        _s.Tools.ShowProcessesAction = () => ShowToolOverlay(Loc.T("MobileUi.ToolProcesses"), () => _s.Process.GetProcessesAsync());
+        _s.Tools.ShowNetworkInfoAction = () => ShowToolOverlay(Loc.T("MobileUi.ToolNetworkInfo"), () => Network.GetNetworkConfigAsync());
         _s.Tools.ShowPerformanceAction = ShowPerformance;
         _s.Tools.ShowUsbPermissionAction = async () =>
         {
             if (_s.Tools.ShowInfoAsync is not null)
             {
                 await _s.Tools.ShowInfoAsync(
-                    "Windows Only",
-                    "USB Media Drive activation is currently only available on Windows.",
-                    "We're evaluating support for Android. Stay tuned for future updates!");
+                    Loc.T("MobileUi.WindowsOnlyTitle"),
+                    Loc.T("MobileUi.WindowsOnlyDescription"),
+                    Loc.T("MobileUi.WindowsOnlyDetails"));
             }
         };
         _s.Tools.OpenLoopbackExemptAction = () => OpenLoopbackExempt(quickMode: false);
@@ -219,7 +219,7 @@ public sealed class MobileUiActions
                 var text = await loadData();
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
-                    vm.ContentText = text ?? "(no data)";
+                    vm.ContentText = text ?? Loc.T("MobileUi.NoData");
                     vm.IsLoading = false;
                 });
             }
@@ -227,7 +227,7 @@ public sealed class MobileUiActions
             {
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
-                    vm.StatusMessage = $"Failed to load: {ex.Message}";
+                    vm.StatusMessage = Loc.F("MobileUi.FailedToLoad", ex.Message);
                     vm.IsLoading = false;
                 });
             }
@@ -245,7 +245,7 @@ public sealed class MobileUiActions
                 var topLevel = TopLevel.GetTopLevel(_main)!;
                 var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
                 {
-                    Title = "Save Screenshot",
+                    Title = Loc.T("MobileUi.SaveScreenshotTitle"),
                     SuggestedFileName = $"screenshot_{DateTime.Now:yyyyMMdd_HHmmss}.png",
                     FileTypeChoices = new List<FilePickerFileType> { new FilePickerFileType("PNG") { Patterns = ScreenshotPatterns } }
                 });
@@ -262,7 +262,7 @@ public sealed class MobileUiActions
         };
         var sView = new MobileScreenshotView { DataContext = vm };
         var overlay = new MobileToolOverlayView();
-        overlay.SetTitle("Screenshot");
+        overlay.SetTitle(Loc.T("MobileUi.ToolScreenshot"));
         overlay.SetContent(sView);
         overlay.SetOnBack(() => { vm.Dispose(); _main.CloseOverlay(); });
         _main.ShowOverlay(overlay);
@@ -273,7 +273,7 @@ public sealed class MobileUiActions
         var vm = new SystemInfoViewModel(Auth, _s.System);
         var view = new MobileSystemInfoView { DataContext = vm };
         var overlay = new MobileToolOverlayView();
-        overlay.SetTitle("System Info");
+        overlay.SetTitle(Loc.T("MobileUi.ToolSystemInfo"));
         overlay.SetContent(view);
         overlay.SetOnBack(() => _main.CloseOverlay());
         _main.ShowOverlay(overlay);
@@ -285,7 +285,7 @@ public sealed class MobileUiActions
         var vm = new MobileToolResultViewModel { IsLoading = true };
         var view = new MobileToolResultView { DataContext = vm };
         var overlay = new MobileToolOverlayView();
-        overlay.SetTitle("Performance");
+        overlay.SetTitle(Loc.T("MobileUi.ToolPerformance"));
         overlay.SetContent(view);
         overlay.SetOnBack(() => _main.CloseOverlay());
         _main.ShowOverlay(overlay);
@@ -300,11 +300,11 @@ public sealed class MobileUiActions
                     var b = new System.Text.StringBuilder();
                     b.AppendLine(ica, $"CPU: {snap.CpuLoad}%");
                     b.AppendLine(ica, $"GPU: {snap.GpuUsage}%");
-                    b.AppendLine(ica, $"Memory Used: {snap.MemoryUsedMB:F1} MB");
-                    b.AppendLine(ica, $"Memory Total: {snap.MemoryTotalMB:F1} MB");
-                    b.AppendLine(ica, $"Committed: {snap.MemoryCommittedBytes / 1024 / 1024} MB");
-                    b.AppendLine(ica, $"IO Read: {snap.IOReadSpeed / 1024} KB/s  Write: {snap.IOWriteSpeed / 1024} KB/s");
-                    b.AppendLine(ica, $"Net In: {snap.NetworkInBytes / 1024} KB  Out: {snap.NetworkOutBytes / 1024} KB");
+                    b.AppendLine(Loc.FI("MobileUi.PerfMemoryUsed", snap.MemoryUsedMB));
+                    b.AppendLine(Loc.FI("MobileUi.PerfMemoryTotal", snap.MemoryTotalMB));
+                    b.AppendLine(Loc.FI("MobileUi.PerfCommitted", snap.MemoryCommittedBytes / 1024 / 1024));
+                    b.AppendLine(Loc.FI("MobileUi.PerfIo", snap.IOReadSpeed / 1024, snap.IOWriteSpeed / 1024));
+                    b.AppendLine(Loc.FI("MobileUi.PerfNet", snap.NetworkInBytes / 1024, snap.NetworkOutBytes / 1024));
                     _ = Dispatcher.UIThread.InvokeAsync(() =>
                     {
                         vm.ContentText = b.ToString();
@@ -314,13 +314,13 @@ public sealed class MobileUiActions
 
             if (vm.IsLoading)
             {
-                vm.StatusMessage = "Performance data not available — WebSocket may not be supported";
+                vm.StatusMessage = Loc.T("MobileUi.PerfUnavailable");
                 vm.IsLoading = false;
             }
         }
         catch (Exception ex)
         {
-            vm.StatusMessage = $"Performance failed: {ex.Message}";
+            vm.StatusMessage = Loc.F("MobileUi.PerfFailed", ex.Message);
             vm.IsLoading = false;
         }
     }
@@ -335,7 +335,7 @@ public sealed class MobileUiActions
         var lView = new MobileLoopbackView();
         lView.SetViewModel(vm);
         var overlay = new MobileToolOverlayView();
-        overlay.SetTitle(quickMode ? "X-Files Enablement" : "Loopback Exempt");
+        overlay.SetTitle(quickMode ? Loc.T("MobileUi.ToolXFilesEnablement") : Loc.T("MobileUi.ToolLoopbackExempt"));
         overlay.SetContent(lView);
         overlay.SetOnBack(() => _main.CloseOverlay());
         _main.ShowOverlay(overlay);
@@ -414,8 +414,8 @@ public sealed class MobileUiActions
         {
             Title = title,
             Message = message,
-            ConfirmText = confirmText ?? "OK",
-            CancelText = cancelText ?? "Cancel",
+            ConfirmText = confirmText ?? Loc.T("Ui.Ok"),
+            CancelText = cancelText ?? Loc.T("Ui.Cancel"),
             ImageSource = iconSource
         };
         var dlg = new MobileConfirmDialogView { DataContext = vm };
@@ -534,22 +534,22 @@ public sealed class MobileUiActions
         _s.Installed.ConfirmAutostartAction = async (pkg, previousName) =>
         {
             var message = string.IsNullOrEmpty(previousName)
-                ? $"Launch {pkg.Name} automatically when XBVault connects to the Xbox?"
-                : $"Replace {previousName} with {pkg.Name} as the app that launches automatically on connect?";
+                ? Loc.F("Ui.AutostartMessage", pkg.Name)
+                : Loc.F("Ui.AutostartReplaceMessage", previousName, pkg.Name);
             return await ShowConfirmDialogAsync(
-                            "Autostart on Connect", message, "Enable", "Cancel",
+                            Loc.T("Ui.AutostartTitle"), message, Loc.T("Ui.Enable"), Loc.T("Ui.Cancel"),
                             "avares://XBVault/Assets/Views/InstalledView/installed-autostart-100.png", null);
         };
 
         _s.Installed.ConfirmUninstallAsync = async pkg =>
             await ShowConfirmDialogAsync(
-                "Uninstall Package", $"Are you sure you want to uninstall {pkg.Name}?", "Uninstall", "Cancel",
+                Loc.T("Ui.UninstallPackageTitle"), Loc.F("Ui.UninstallPackageMessage", pkg.Name), Loc.T("Ui.Uninstall"), Loc.T("Ui.Cancel"),
                 "avares://XBVault/Assets/Views/InstalledView/installed-uninstall-100.png", null);
 
         _s.Installed.NotifyAutostartAction = message =>
         {
             _s.Notifications.Notify(
-                "Autostart",
+                Loc.T("Ui.AutostartNotificationTitle"),
                 message,
                 "avares://XBVault/Assets/Views/InstalledView/installed-autostart-16.png");
         };
@@ -585,12 +585,12 @@ public sealed class MobileUiActions
         };
         _s.Installed.ConfirmReinstallAsync = async pkg =>
                     await ShowConfirmDialogAsync(
-                        "Confirm Reinstall", $"Reinstall \"{pkg.Name}\"? This will reinstall over the existing installation and keep your app data.", "Reinstall", "Cancel",
+                        Loc.T("Ui.ConfirmReinstallTitle"), Loc.F("Ui.ConfirmReinstallMessage", pkg.Name), Loc.T("Ui.Reinstall"), Loc.T("Ui.Cancel"),
                         "avares://XBVault/Assets/Views/InstalledView/installed-update-100.png", null);
 
         _s.Browse.ConfirmUninstallAsync = pkg =>
                     ShowConfirmDialogAsync(
-                        "Confirm Uninstall", $"Uninstall \"{pkg.Name}\"? This will remove the app from your Xbox.", "Uninstall", "Cancel",
+                        Loc.T("Ui.ConfirmUninstallTitle"), Loc.F("Ui.ConfirmUninstallMessage", pkg.Name), Loc.T("Ui.Uninstall"), Loc.T("Ui.Cancel"),
                         "avares://XBVault/Assets/Views/InstalledView/installed-uninstall-100.png", null);
         _s.Browse.ReinstallFromDetailAction = pkg =>
                     _s.Installed.ReinstallPackageCommand.ExecuteAsync(pkg);
@@ -601,10 +601,9 @@ public sealed class MobileUiActions
             var newId = item.PackageIdentity?.Name ?? item.Name;
             var backupDir = _s.Migration.GetBackupDirectory(item.Id);
             var ok = await ShowConfirmDialogAsync(
-                "Update & Migrate Data",
-                $"\"{item.Name}\" changed package identity ({oldId} → {newId}).\n\n" +
-                $"XBVault will back up LocalState to {backupDir}, install the new package with copied data, and remove the old package only after migration succeeds.",
-                "Update & migrate", "Cancel",
+                Loc.T("Ui.UpdateMigrateTitle"),
+                Loc.F("MobileUi.UpdateMigrateMessage", item.Name, oldId, newId, backupDir),
+                Loc.T("Ui.UpdateAndMigrate"), Loc.T("Ui.Cancel"),
                 "avares://XBVault/Assets/Views/InstalledView/installed-update-100.png", null);
             return (ok, CopyExistingData: true, AllowSwap: false);
         };
@@ -615,10 +614,9 @@ public sealed class MobileUiActions
             var oldId = oldPkg.PackageFamilyName ?? oldPkg.Name;
             var backupDir = _s.Migration.GetBackupDirectory(item.Id);
             return await ShowConfirmDialogAsync(
-                "Confirm Same-Identity Swap",
-                $"\"{item.Name}\" uses the same package identity as \"{oldName}\" ({oldId}).\n\n" +
-                $"XBVault will back up LocalState to {backupDir}, uninstall \"{oldName}\", install \"{item.Name}\", and restore your data. Proceed?",
-                "Backup & swap", "Cancel",
+                Loc.T("Ui.SwapMigrationTitle"),
+                Loc.F("MobileUi.SwapMigrationMessage", item.Name, oldName, oldId, backupDir),
+                Loc.T("Ui.BackupAndSwap"), Loc.T("Ui.Cancel"),
                 "avares://XBVault/Assets/Views/InstalledView/installed-update-100.png", null);
         };
 
@@ -637,9 +635,9 @@ public sealed class MobileUiActions
         if (!Auth.IsConnected)
         {
             ShowInfoDialogAsync(
-                "Not Connected",
-                "Connect to an Xbox first before updating apps.",
-                "Open Connection settings and connect to your Xbox Developer Mode console.")
+                Loc.T("Ui.NotConnectedTitle"),
+                Loc.T("Ui.NotConnectedUpdateMessage"),
+                Loc.T("MobileUi.NotConnectedDetails"))
                 .FireAndForget("MobileUiActions.UpdateAllNotConnected");
             return;
         }
@@ -702,13 +700,13 @@ public sealed class MobileUiActions
         _s.FileExplorer.ShowDeleteConfirmAsync = async entries =>
         {
             var hasFolders = entries.Any(e => e.IsDirectory);
-            var suffix = hasFolders ? " (including all contents)" : "";
+            var suffix = hasFolders ? Loc.T("MobileUi.DeleteIncludingContents") : "";
             var summary = entries.Count == 1
-                ? $"Delete {entries[0].Name}{suffix}?"
-                : $"Delete {entries.Count} items{suffix}?";
+                ? Loc.F("MobileUi.DeleteOneMessage", entries[0].Name, suffix)
+                : Loc.F("MobileUi.DeleteManyMessage", entries.Count, suffix);
 
             return await ShowConfirmDialogAsync(
-                "Confirm Delete", summary, "Delete", "Cancel",
+                Loc.T("MobileUi.ConfirmDeleteTitle"), summary, Loc.T("Ui.Delete"), Loc.T("Ui.Cancel"),
                 "avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-delete-32.png", null);
         };
 
@@ -782,8 +780,8 @@ public sealed class MobileUiActions
             {
                 Title = title,
                 Message = message,
-                ConfirmText = confirmText ?? "OK",
-                CancelText = cancelText ?? "Cancel"
+                ConfirmText = confirmText ?? Loc.T("Ui.Ok"),
+                CancelText = cancelText ?? Loc.T("Ui.Cancel")
             };
             var dlg = new MobileConfirmDialogView { DataContext = vm };
             var tcs = vm.WaitForResult();
@@ -837,7 +835,7 @@ public sealed class MobileUiActions
             var topLevel = TopLevel.GetTopLevel(_main)!;
             var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                Title = "Select destination folder",
+                Title = Loc.T("MobileUi.SelectDestinationFolderTitle"),
                 AllowMultiple = false
             });
             return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
@@ -893,7 +891,7 @@ public sealed class MobileUiActions
             Logger.Debug("ShowMobileCustomInstall: VM created, setting up delegates");
             var pickFileFilter = new List<FilePickerFileType>
             {
-                new FilePickerFileType("Package files")
+                new FilePickerFileType(Loc.T("Ui.PackageFilesType"))
                 {
                     Patterns = PackagePatterns
                 }
@@ -905,7 +903,7 @@ public sealed class MobileUiActions
                     var topLevel = TopLevel.GetTopLevel(_main)!;
                     var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
                     {
-                        Title = "Select Package",
+                        Title = Loc.T("Ui.SelectPackageTitle"),
                         AllowMultiple = false,
                         FileTypeFilter = pickFileFilter
                     });
@@ -937,7 +935,7 @@ public sealed class MobileUiActions
                     var topLevel = TopLevel.GetTopLevel(_main)!;
                     var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
                     {
-                        Title = "Select Dependencies",
+                        Title = Loc.T("Ui.SelectDependenciesTitle"),
                         AllowMultiple = true,
                         FileTypeFilter = pickFileFilter
                     });
@@ -982,8 +980,8 @@ public sealed class MobileUiActions
         {
             Logger.Error(ex, "ShowMobileCustomInstall failed");
             Dispatcher.UIThread.Post(() =>
-                App.ShowErrorDialogSafe("Custom Install Error",
-                    "Failed to open the custom install wizard.",
+                App.ShowErrorDialogSafe(Loc.T("MobileUi.CustomInstallErrorTitle"),
+                    Loc.T("MobileUi.CustomInstallErrorDescription"),
                     ex.ToString(), ErrorDialogType.Error));
         }
     }
@@ -1005,8 +1003,8 @@ public sealed class MobileUiActions
         {
             Logger.Error(ex, "ShowMobileCustomInstallWithFile failed");
             Dispatcher.UIThread.Post(() =>
-                App.ShowErrorDialogSafe("Custom Install Error",
-                    "Failed to open the custom install wizard.",
+                App.ShowErrorDialogSafe(Loc.T("MobileUi.CustomInstallErrorTitle"),
+                    Loc.T("MobileUi.CustomInstallErrorDescription"),
                     ex.ToString(), ErrorDialogType.Error));
         }
     }

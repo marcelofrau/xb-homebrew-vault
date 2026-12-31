@@ -57,14 +57,13 @@ public partial class LogsView : UserControl
         if (clipboard is not null)
             clipboard.SetTextAsync(sb.ToString()).FireAndForget();
 
-        var orig = CopyButtonText.Text;
-        CopyButtonText.Text = "Copied!";
+        CopyButtonText.Text = Loc.T("Logs.Copied");
         // restore text after delay without blocking UI thread
         Task.Run(async () =>
         {
             await Task.Delay(CopyFeedbackDelayMs).ConfigureAwait(false);
             // update UI on UI thread
-            XBVault.Helpers.UIHelpers.RunOnUI(() => CopyButtonText.Text = orig);
+            XBVault.Helpers.UIHelpers.RunOnUI(() => CopyButtonText.Text = Loc.T("Logs.CopyAll"));
         }).FireAndForget();
     }
 
@@ -89,19 +88,19 @@ public partial class LogsView : UserControl
         {
             ShareLogsButton.IsEnabled = false;
             ShareOverlay.IsVisible = true;
-            ShareStatusText.Text = "Preparing logs...";
+            ShareStatusText.Text = Loc.T("Logs.PreparingLogs");
             try
             {
                 var url = await XBVault.Services.LogShareService.ShareAllLogsAsync();
                 if (string.IsNullOrEmpty(url))
                 {
-                    ShareStatusText.Text = "No logs to share.";
+                    ShareStatusText.Text = Loc.T("Logs.NoLogsToShare");
                     await Task.Delay(2000);
                     ShareOverlay.IsVisible = false;
                     return;
                 }
 
-                ShareStatusText.Text = "Generating QR code...";
+                ShareStatusText.Text = Loc.T("Logs.GeneratingQrCode");
                 var qrBitmap = XBVault.Services.QRCodeService.GenerateQrBitmap(url);
                 var window = new QrDialogWindow(url, qrBitmap);
                 var parentWindow = TopLevel.GetTopLevel(this) as Window;

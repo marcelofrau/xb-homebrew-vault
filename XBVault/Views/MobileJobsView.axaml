@@ -3,6 +3,7 @@
              xmlns:services="using:XBVault.Services"
              xmlns:models="using:XBVault.Models"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileJobsView"
              x:DataType="services:BackgroundTaskService"
              Background="{StaticResource BgBrush}">
@@ -21,7 +22,7 @@
     <!-- Title bar -->
     <views:MobileTitleBar Grid.Row="0"
                           x:Name="TitleBar"
-                          Title="Background Tasks"
+                          Title="{loc:Tr Mobile.Jobs.Title}"
                           ShowBackButton="True"
                           ShowAppIcon="False"/>
 
@@ -31,7 +32,7 @@
 
         <!-- Empty state -->
         <TextBlock IsVisible="{Binding ActiveCount, Converter={StaticResource IntToBoolInverse}}"
-                   Text="No active tasks."
+                   Text="{loc:Tr Mobile.Jobs.Empty}"
                    FontSize="14"
                    Foreground="{StaticResource TextMutedBrush}"
                    TextAlignment="Center"
@@ -39,7 +40,7 @@
 
         <!-- Active tasks -->
         <StackPanel Spacing="6" IsVisible="{Binding ActiveCount, Converter={StaticResource IntToBool}}">
-          <TextBlock Text="ACTIVE"
+          <TextBlock Text="{loc:Tr Mobile.Jobs.SectionActive}"
                      FontSize="11"
                      FontWeight="Bold"
                      Foreground="{StaticResource AccentBrush}"
@@ -86,7 +87,7 @@
 
         <!-- Scheduled jobs -->
         <StackPanel Spacing="6" IsVisible="{Binding ScheduledJobs.Count, Converter={StaticResource IntToBool}}">
-          <TextBlock Text="SCHEDULED"
+          <TextBlock Text="{loc:Tr Mobile.Jobs.SectionScheduled}"
                      FontSize="11"
                      FontWeight="Bold"
                      Foreground="{StaticResource TextDimBrush}"
@@ -126,7 +127,7 @@
 
         <!-- Recent tasks -->
         <StackPanel Spacing="6" IsVisible="{Binding RecentTasks.Count, Converter={StaticResource IntToBool}}">
-          <TextBlock Text="RECENT"
+          <TextBlock Text="{loc:Tr Mobile.Jobs.SectionRecent}"
                      FontSize="11"
                      FontWeight="Bold"
                      Foreground="{StaticResource TextDimBrush}"

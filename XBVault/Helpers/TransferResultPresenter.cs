@@ -21,10 +21,13 @@ public static class TransferResultPresenter
 {
     public static TransferStatusPresentation Present(TransferResult result, TransferDirection direction)
     {
-        var label = direction == TransferDirection.Upload ? "Upload" : "Download";
-
         if (result.Cancelled)
-            return new(ToolbarStatusSeverity.None, result.StatusMessage ?? $"{label} cancelled", []);
+        {
+            var cancelledFallback = direction == TransferDirection.Upload
+                ? Loc.T("TransferResult.UploadCancelled")
+                : Loc.T("TransferResult.DownloadCancelled");
+            return new(ToolbarStatusSeverity.None, result.StatusMessage ?? cancelledFallback, []);
+        }
 
         if (result.IsEmptyResult)
             return new(ToolbarStatusSeverity.Info, result.StatusMessage ?? string.Empty, []);
@@ -37,6 +40,9 @@ public static class TransferResultPresenter
             return new(ToolbarStatusSeverity.Success, result.StatusMessage ?? string.Empty, entries);
         }
 
-        return new(ToolbarStatusSeverity.Error, result.StatusMessage ?? $"{label} failed", []);
+        var failedFallback = direction == TransferDirection.Upload
+            ? Loc.T("TransferResult.UploadFailed")
+            : Loc.T("TransferResult.DownloadFailed");
+        return new(ToolbarStatusSeverity.Error, result.StatusMessage ?? failedFallback, []);
     }
 }

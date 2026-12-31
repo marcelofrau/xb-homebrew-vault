@@ -1,8 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.ErrorDialog"
         Classes="dialogWindow"
-        Title="Error"
+        Title="{loc:Tr ErrorDialog.Title}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         Width="540" Height="420"
         WindowStartupLocation="CenterOwner"
@@ -32,7 +33,7 @@
                  VerticalAlignment="Center"
                  Margin="12,0"/>
       <Button Grid.Column="1" Classes="WindowClose"
-              Click="OnCloseClick" ToolTip.Tip="Close"/>
+              Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
     </Grid>
 
     <!-- Header: Icon + Description -->
@@ -74,12 +75,12 @@
                   Padding="12,6"
                   HorizontalAlignment="Left"
                   Click="OnCloseClick"
-                  ToolTip.Tip="Close this dialog">
+                  ToolTip.Tip="{loc:Tr ErrorDialog.CloseTooltip}">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
 <Image Source="avares://XBVault/Assets/Views/ErrorDialog/errordialog-closebtn-20.png"
  Width="20" Height="20"
                       Stretch="Uniform"/>
-              <TextBlock Grid.Column="1" Text="Close" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr Common.Close}" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </Grid>
           </Button>
 
@@ -93,47 +94,47 @@
                     Padding="12,6"
                     Click="OnConnectClick"
                     IsVisible="False"
-                    ToolTip.Tip="Connect to your Xbox now">
+                    ToolTip.Tip="{loc:Tr ErrorDialog.ConnectTooltip}">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                 <Image Source="avares://XBVault/Assets/Views/ConnectionWindow/connection-connect-20.png"
                        Width="20" Height="20"
                        Stretch="Uniform"/>
-                <TextBlock Grid.Column="1" Text="Connect" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{loc:Tr Common.Connect}" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </Grid>
             </Button>
             <Button x:Name="CopyBtn"
                     Classes="Accent"
                     Padding="12,6"
                     Click="OnCopyClick"
-                    ToolTip.Tip="Copy error details to clipboard">
+                    ToolTip.Tip="{loc:Tr ErrorDialog.CopyTooltip}">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                 <Image Source="avares://XBVault/Assets/Views/ErrorDialog/errordialog-copy-20.png"
 Width="20" Height="20"
                         Stretch="Uniform"/>
-                <TextBlock Grid.Column="1" Text="Copy Error" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{loc:Tr ErrorDialog.CopyError}" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </Grid>
             </Button>
             <Button x:Name="DownloadBtn"
                     Padding="12,6"
                     Click="OnDownloadClick"
                     IsVisible="False"
-                    ToolTip.Tip="Open download page in browser">
+                    ToolTip.Tip="{loc:Tr ErrorDialog.DownloadTooltip}">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                 <Image Source="avares://XBVault/Assets/Views/ErrorDialog/errordialog-download-20.png"
 Width="20" Height="20"
                         Stretch="Uniform"/>
-                <TextBlock x:Name="DownloadText" Grid.Column="1" Text="Download" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="DownloadText" Grid.Column="1" Text="{loc:Tr Common.Download}" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </Grid>
             </Button>
             <Button x:Name="RestartBtn"
                     Padding="12,6"
                     Click="OnRestartClick"
-                    ToolTip.Tip="Restart the application">
+                    ToolTip.Tip="{loc:Tr ErrorDialog.RestartTooltip}">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                 <Image Source="avares://XBVault/Assets/Views/ErrorDialog/errordialog-restart-20.png"
 Width="20" Height="20"
                         Stretch="Uniform"/>
-                <TextBlock Grid.Column="1" Text="Restart" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{loc:Tr Common.Restart}" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </Grid>
             </Button>
           </StackPanel>

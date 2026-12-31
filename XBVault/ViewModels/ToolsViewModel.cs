@@ -39,7 +39,7 @@ public partial class ToolsViewModel : ObservableObject
     {
         if (await _authService.EnsureConnectedAsync())
             return true;
-        StatusMessage = "Not connected. Connect via sidebar first.";
+        StatusMessage = Loc.T("Tools.NotConnectedConnectSidebar");
         return false;
     }
 
@@ -143,9 +143,9 @@ public partial class ToolsViewModel : ObservableObject
             if (ShowInfoAsync is not null)
             {
                 await ShowInfoAsync(
-                    "Windows Only",
-                    "USB Media Drive activation is currently only available on Windows.",
-                    "We're evaluating support for Linux and macOS. Stay tuned for future updates!");
+                    Loc.T("Tools.WindowsOnlyTitle"),
+                    Loc.T("Tools.WindowsOnlyMessage"),
+                    Loc.T("Tools.WindowsOnlyDetail"));
             }
             return;
         }
@@ -173,7 +173,7 @@ public partial class ToolsViewModel : ObservableObject
         var url = _authService.GetDevPortalUrl();
         if (string.IsNullOrEmpty(url))
         {
-            StatusMessage = "No Xbox URL configured";
+            StatusMessage = Loc.T("Tools.NoXboxUrlConfigured");
             return;
         }
         try
@@ -185,7 +185,7 @@ public partial class ToolsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusMessage = "Failed to open browser";
+            StatusMessage = Loc.T("Tools.FailedToOpenBrowser");
             Logger.Error(ex, "OpenDevPortal failed");
         }
     }
@@ -196,18 +196,18 @@ public partial class ToolsViewModel : ObservableObject
         if (!await EnsureConnectedAsync()) return;
         if (ShowConfirmAsync is not null)
         {
-            var ok = await ShowConfirmAsync("Restart Xbox", "Are you sure you want to restart the Xbox? This will disconnect you.", "Restart", "Cancel", null, "avares://XBVault/Assets/Views/ErrorDialog/errordialog-restart-48.png");
+            var ok = await ShowConfirmAsync(Loc.T("Tools.RestartXboxTitle"), Loc.T("Tools.RestartXboxConfirmMessage"), Loc.T("Tools.RestartButton"), Loc.T("Tools.CancelButton"), null, "avares://XBVault/Assets/Views/ErrorDialog/errordialog-restart-48.png");
             if (!ok) return;
         }
-        StatusMessage = "Restarting Xbox...";
+        StatusMessage = Loc.T("Tools.RestartingXbox");
         try
         {
             var ok = await _systemService.RestartXboxAsync();
-            StatusMessage = ok ? "Restart command sent" : "Restart failed";
+            StatusMessage = ok ? Loc.T("Tools.RestartCommandSent") : Loc.T("Tools.RestartFailed");
         }
         catch (Exception ex)
         {
-            StatusMessage = "Restart failed";
+            StatusMessage = Loc.T("Tools.RestartFailed");
             Logger.Error(ex, "Restart failed");
         }
     }
@@ -218,18 +218,18 @@ public partial class ToolsViewModel : ObservableObject
         if (!await EnsureConnectedAsync()) return;
         if (ShowConfirmAsync is not null)
         {
-            var ok = await ShowConfirmAsync("Shutdown Xbox", "Are you sure you want to shutdown the Xbox? This will disconnect you.", "Shutdown", "Cancel", null, "avares://XBVault/Assets/Views/ErrorDialog/errordialog-shutdown-48.png");
+            var ok = await ShowConfirmAsync(Loc.T("Tools.ShutdownXboxTitle"), Loc.T("Tools.ShutdownXboxConfirmMessage"), Loc.T("Tools.ShutdownButton"), Loc.T("Tools.CancelButton"), null, "avares://XBVault/Assets/Views/ErrorDialog/errordialog-shutdown-48.png");
             if (!ok) return;
         }
-        StatusMessage = "Shutting down Xbox...";
+        StatusMessage = Loc.T("Tools.ShuttingDownXbox");
         try
         {
             var ok = await _systemService.ShutdownXboxAsync();
-            StatusMessage = ok ? "Shutdown command sent" : "Shutdown failed";
+            StatusMessage = ok ? Loc.T("Tools.ShutdownCommandSent") : Loc.T("Tools.ShutdownFailed");
         }
         catch (Exception ex)
         {
-            StatusMessage = "Shutdown failed";
+            StatusMessage = Loc.T("Tools.ShutdownFailed");
             Logger.Error(ex, "Shutdown failed");
         }
     }

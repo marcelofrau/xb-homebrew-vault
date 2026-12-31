@@ -93,7 +93,7 @@ public partial class CrashDataViewModel : ObservableObject
             var json = await _systemService.GetCrashDumpsAsync();
             if (json is null)
             {
-                StatusMessage = "Failed to get crash dumps (API may not be available on this console)";
+                StatusMessage = Loc.T("CrashData.Error.GetDumpsUnavailable");
                 CrashDumps.Clear();
                 return;
             }
@@ -102,7 +102,7 @@ public partial class CrashDataViewModel : ObservableObject
             if (resp?.CrashDumps is null || resp.CrashDumps.Count == 0)
             {
                 CrashDumps.Clear();
-                StatusMessage = "No crash dumps found";
+                StatusMessage = Loc.T("CrashData.Empty");
                 return;
             }
 
@@ -112,7 +112,7 @@ public partial class CrashDataViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusMessage = "Failed to load crash data";
+            StatusMessage = Loc.T("CrashData.Error.LoadFailed");
             Logger.Error(ex, "LoadCrashData failed");
         }
     }
@@ -127,17 +127,17 @@ public partial class CrashDataViewModel : ObservableObject
             {
                 CrashDumpEnabled = !CrashDumpEnabled;
                 StatusMessage = CrashDumpEnabled
-                    ? "Crash dumps enabled"
-                    : "Crash dumps disabled";
+                    ? Loc.T("CrashData.Enabled")
+                    : Loc.T("CrashData.Disabled");
             }
             else
             {
-                StatusMessage = "Failed to toggle crash dump setting";
+                StatusMessage = Loc.T("CrashData.Error.ToggleFailed");
             }
         }
         catch (Exception ex)
         {
-            StatusMessage = "Error toggling crash dump setting";
+            StatusMessage = Loc.T("CrashData.Error.ToggleException");
             Logger.Error(ex, "ToggleCrashDump failed");
         }
     }
@@ -156,16 +156,16 @@ public partial class CrashDataViewModel : ObservableObject
             {
                 CrashDumps.Remove(SelectedCrashDump);
                 SelectedCrashDump = null;
-                StatusMessage = $"Deleted: {name}";
+                StatusMessage = Loc.F("CrashData.Deleted", name);
             }
             else
             {
-                StatusMessage = $"Failed to delete: {name}";
+                StatusMessage = Loc.F("CrashData.Error.DeleteFailed", name);
             }
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Error deleting {name}";
+            StatusMessage = Loc.F("CrashData.Error.DeleteException", name);
             Logger.Error(ex, $"DeleteCrashDump failed for {name}");
         }
     }
@@ -200,7 +200,7 @@ public partial class CrashDataViewModel : ObservableObject
 
         SelectedCrashDump = null;
         StatusMessage = deleted > 0
-            ? $"Deleted {deleted} crash dump(s)"
-            : "No crash dumps deleted";
+            ? Loc.F("CrashData.DeletedCount", deleted)
+            : Loc.T("CrashData.NoneDeleted");
     }
 }

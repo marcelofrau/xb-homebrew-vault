@@ -2,10 +2,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
         xmlns:m="using:XBVault.Models"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.NetworkInfoWindow"
         Classes="dialogWindow"
         x:DataType="vm:NetworkInfoViewModel"
-        Title="XBVault - Network Info"
+        Title="{loc:Tr NetworkInfo.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         WindowStartupLocation="CenterOwner"
         Width="760" Height="620"
@@ -36,11 +37,11 @@
       <Grid Height="32" PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="Network Info"
+        <TextBlock Text="{loc:Tr NetworkInfo.Title}"
                    Foreground="#1A1A1A" FontSize="14" FontWeight="Bold"
                    VerticalAlignment="Center" Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Content -->
@@ -50,7 +51,7 @@
           <!-- Loading -->
           <Border Background="{StaticResource SurfaceAltBrush}" CornerRadius="8" Padding="24"
                   IsVisible="{Binding IsLoading}">
-            <TextBlock Text="Scanning network interfaces..."
+            <TextBlock Text="{loc:Tr NetworkInfo.Scanning}"
                        Foreground="{StaticResource TextMutedBrush}" FontSize="13"
                        HorizontalAlignment="Center"/>
           </Border>
@@ -58,7 +59,7 @@
           <!-- No results -->
           <Border Background="{StaticResource SurfaceAltBrush}" CornerRadius="8" Padding="24"
                   IsVisible="{Binding Adapters.Count, Converter={StaticResource IntToBool}, ConverterParameter=invert}">
-            <TextBlock Text="No network adapters found"
+            <TextBlock Text="{loc:Tr NetworkInfo.NoAdapters}"
                        Foreground="{StaticResource TextMutedBrush}" FontSize="13"
                        HorizontalAlignment="Center"/>
           </Border>
@@ -69,7 +70,7 @@
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
               <Image Source="avares://XBVault/Assets/Views/NetworkInfoWindow/networkinfo-router-20.png"
                      Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" Text="Network Adapters" Classes="section-title"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr NetworkInfo.NetworkAdapters}" Classes="section-title"/>
             </Grid>
             <ItemsControl ItemsSource="{Binding Adapters}">
               <ItemsControl.ItemsPanel>
@@ -102,7 +103,7 @@
                              IsVisible="{Binding GatewaysDisplay, Converter={StaticResource StringNotEmpty}}"/>
                       <StackPanel Grid.Column="1" Grid.Row="2" Orientation="Horizontal" Spacing="4"
                                   IsVisible="{Binding GatewaysDisplay, Converter={StaticResource StringNotEmpty}}">
-                        <TextBlock Text="Gateway" Classes="field-label"/>
+                        <TextBlock Text="{loc:Tr NetworkInfo.Gateway}" Classes="field-label"/>
                         <TextBlock Text="{Binding GatewaysDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="13"/>
                       </StackPanel>
 
@@ -143,7 +144,7 @@
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
               <Image Source="avares://XBVault/Assets/Views/NetworkInfoWindow/networkinfo-wifi-20.png"
                      Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" Text="Available WiFi Networks" Classes="section-title"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr NetworkInfo.AvailableWifi}" Classes="section-title"/>
             </Grid>
             <ItemsControl ItemsSource="{Binding WifiNetworks}">
               <ItemsControl.ItemsPanel>

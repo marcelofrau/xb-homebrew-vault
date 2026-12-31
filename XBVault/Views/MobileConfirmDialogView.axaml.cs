@@ -52,10 +52,10 @@ public partial class MobileConfirmDialogViewModel : ObservableObject
     private string? _imageSource;
 
     [ObservableProperty]
-    private string _confirmText = "OK";
+    private string _confirmText = Loc.T("Mobile.Common.Ok");
 
     [ObservableProperty]
-    private string _cancelText = "Cancel";
+    private string _cancelText = Loc.T("Mobile.Common.Cancel");
 
     public Task<bool> WaitForResult()
     {

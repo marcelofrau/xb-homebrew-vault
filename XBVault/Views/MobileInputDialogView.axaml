@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileInputDialogView"
              x:DataType="views:MobileInputDialogViewModel"
              Background="#AA000000">
@@ -25,7 +26,7 @@
         <TextBox Text="{Binding Value}" FontSize="14" Padding="10,8"
                  Background="{StaticResource SurfaceAltBrush}" Foreground="{StaticResource TextBrush}"
                  BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
-                 CornerRadius="6" PlaceholderText="Enter name..."/>
+                 CornerRadius="6" PlaceholderText="{loc:Tr Mobile.InputDialog.Placeholder}"/>
         <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
           <Button Command="{Binding CancelCommand}"
                   Padding="20,12" FontSize="14" Background="{StaticResource SurfaceAltBrush}"

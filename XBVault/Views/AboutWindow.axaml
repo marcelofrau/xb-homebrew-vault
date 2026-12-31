@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:XBVault.Controls"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.AboutWindow"
         Classes="dialogWindow"
-        Title="XBVault - About"
+        Title="{loc:Tr About.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         Width="500" Height="420"
         WindowStartupLocation="CenterOwner"
@@ -63,7 +64,7 @@
                    HorizontalAlignment="Center"
                    LetterSpacing="3"
                    Margin="0,-4,0,0"/>
-      <TextBlock Text="Desktop manager for Xbox Dev Mode homebrew"
+      <TextBlock Text="{loc:Tr Splash.Tagline}"
                  FontSize="12"
                  Foreground="#B0B0B0"
                  HorizontalAlignment="Center"/>
@@ -83,7 +84,7 @@
                   BorderThickness="0"
                   Padding="3"
                   VerticalAlignment="Center"
-                  ToolTip.Tip="Release notes and changelog"
+                  ToolTip.Tip="{loc:Tr About.ChangelogTooltip}"
                   Click="OnChangelogClick">
             <Image Source="avares://XBVault/Assets/Views/AboutWindow/about-changelog-20.png"
                    Width="14" Height="14"
@@ -111,14 +112,14 @@
               BorderThickness="0"
               Focusable="False"
               HorizontalAlignment="Center"
-              ToolTip.Tip="Visit Emulation Revival website"
+              ToolTip.Tip="{loc:Tr Common.VisitErTooltip}"
               Click="OnErLinkClick">
         <StackPanel Spacing="2">
           <Image Source="avares://XBVault/Assets/Views/AboutWindow/about-erlogo.png"
                  Width="140" Height="40"
                  Stretch="Uniform"
                  HorizontalAlignment="Center"/>
-          <TextBlock Text="Catalog powered by Emulation Revival"
+          <TextBlock Text="{loc:Tr About.CatalogPoweredBy}"
                      FontSize="11"
                      Foreground="#777"
                      HorizontalAlignment="Center"/>
@@ -128,7 +129,7 @@
               Background="Transparent"
               BorderThickness="0"
               HorizontalAlignment="Center"
-              ToolTip.Tip="Open project on GitHub"
+              ToolTip.Tip="{loc:Tr About.GitHubTooltip}"
               Click="OnProjectLinkClick">
         <TextBlock Text="github.com/marcelofrau/xb-homebrew-vault"
                    FontSize="11"
@@ -147,7 +148,7 @@
 <Image Source="avares://XBVault/Assets/Views/AboutWindow/about-close-20.png"
  Width="20" Height="20"
                 Stretch="Uniform"/>
-        <TextBlock Grid.Column="1" Text="CLOSE"
+        <TextBlock Grid.Column="1" Text="{loc:Tr About.Close}"
                    FontSize="12"
                    FontWeight="SemiBold"
                    VerticalAlignment="Center"/>

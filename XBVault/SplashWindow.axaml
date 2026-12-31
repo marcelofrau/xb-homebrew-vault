@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.SplashWindow"
-        Title="XBVault - Home"
+        Title="{loc:Tr Splash.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         Width="500" Height="380"
         WindowStartupLocation="CenterScreen"
@@ -37,7 +38,7 @@
                    HorizontalAlignment="Center"
                    LetterSpacing="3"
                    Margin="0,-4,0,0"/>
-      <TextBlock Text="Desk top manager for Xbox Dev Mode homebrew"
+      <TextBlock Text="{loc:Tr Splash.Tagline}"
                  FontSize="12"
                  Foreground="#B0B0B0"
                  HorizontalAlignment="Center"/>

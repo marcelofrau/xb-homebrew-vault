@@ -4,6 +4,7 @@ using XBVault.ViewModels;
 
 namespace XBVault.Tests;
 
+[Collection("GlobalSettings")]
 public class SettingsViewModelTests : IDisposable
 {
     private readonly string _dir;
@@ -11,6 +12,7 @@ public class SettingsViewModelTests : IDisposable
     private readonly string _origMinLogLevel;
     private readonly bool _origAutoConnect;
     private readonly int _origUpdateInterval;
+    private readonly string _origLanguage;
     private readonly LogLevel _origLoggerMinLevel;
 
     public SettingsViewModelTests()
@@ -23,6 +25,7 @@ public class SettingsViewModelTests : IDisposable
         _origMinLogLevel = cur.MinLogLevel;
         _origAutoConnect = cur.AutoConnect;
         _origUpdateInterval = cur.UpdateCheckIntervalMinutes;
+        _origLanguage = cur.Language;
         _origLoggerMinLevel = Logger.MinLevel;
     }
 
@@ -33,6 +36,7 @@ public class SettingsViewModelTests : IDisposable
         cur.MinLogLevel = _origMinLogLevel;
         cur.AutoConnect = _origAutoConnect;
         cur.UpdateCheckIntervalMinutes = _origUpdateInterval;
+        cur.Language = _origLanguage;
         Logger.MinLevel = _origLoggerMinLevel;
 
         if (Directory.Exists(_dir))

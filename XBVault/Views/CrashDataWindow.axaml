@@ -2,10 +2,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
         xmlns:models="using:XBVault.Models"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.CrashDataWindow"
         Classes="dialogWindow"
         x:DataType="vm:CrashDataViewModel"
-        Title="XBVault - Crash Data"
+        Title="{loc:Tr CrashData.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         WindowStartupLocation="CenterOwner"
         Width="680" Height="480"
@@ -23,16 +24,16 @@
       <Grid Height="32" PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="Crash Data"
+        <TextBlock Text="{loc:Tr CrashData.Title}"
                    Foreground="#1A1A1A" FontSize="14" FontWeight="Bold"
                    VerticalAlignment="Center" Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
       <Border Grid.Row="1" Padding="20">
         <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
           <TextBlock Grid.Row="0"
-                     Text="Crash dumps and diagnostics from the Xbox console"
+                     Text="{loc:Tr CrashData.Subtitle}"
                      FontSize="11"
                      Foreground="{StaticResource TextMutedBrush}"/>
 
@@ -40,7 +41,7 @@
                   CornerRadius="6" Padding="14,10">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
               <TextBlock VerticalAlignment="Center"
-                         Text="Crash Dump Collection" FontSize="13"
+                         Text="{loc:Tr CrashData.DumpCollection}" FontSize="13"
                          Foreground="{StaticResource TextMutedBrush}"/>
               <TextBlock Grid.Column="1" VerticalAlignment="Center"
                          FontSize="13" FontWeight="SemiBold">
@@ -61,10 +62,10 @@
               <Border Padding="0" CornerRadius="6,6,0,0"
                       Background="{StaticResource TitleGradient}">
                 <Grid ColumnDefinitions="*,120,140" ColumnSpacing="10" Margin="8,6">
-                  <TextBlock Text="File Name" FontSize="11" FontWeight="Bold" Foreground="#1A1A1A"/>
-                  <TextBlock Grid.Column="1" Text="Size" FontSize="11" FontWeight="Bold"
+                  <TextBlock Text="{loc:Tr CrashData.ColumnFileName}" FontSize="11" FontWeight="Bold" Foreground="#1A1A1A"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr CrashData.ColumnSize}" FontSize="11" FontWeight="Bold"
                              Foreground="#1A1A1A" TextAlignment="Right"/>
-                  <TextBlock Grid.Column="2" Text="Created" FontSize="11" FontWeight="Bold"
+                  <TextBlock Grid.Column="2" Text="{loc:Tr CrashData.ColumnCreated}" FontSize="11" FontWeight="Bold"
                              Foreground="#1A1A1A" TextAlignment="Right"/>
                 </Grid>
               </Border>
@@ -112,7 +113,7 @@
                          IsVisible="{Binding #CrashRefreshBtn.IsEnabled, Converter={StaticResource BoolInverse}}"
                          Width="20" Height="20" Stretch="Uniform"/>
                 </Grid>
-                <TextBlock Grid.Column="1" Text="Refresh" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{loc:Tr Common.Refresh}" VerticalAlignment="Center"/>
               </Grid>
             </Button>
             <TextBlock Grid.Column="1"
@@ -124,12 +125,12 @@
             <Button Grid.Column="2" Command="{Binding DeleteSelectedCommand}"
                     IsEnabled="{Binding IsCrashDumpSelected}"
                     Classes="Danger" Padding="14,8">
-              <TextBlock Text="Delete Selected" VerticalAlignment="Center"/>
+              <TextBlock Text="{loc:Tr CrashData.DeleteSelected}" VerticalAlignment="Center"/>
             </Button>
             <Button Grid.Column="3" Command="{Binding DeleteAllCommand}"
                     IsEnabled="{Binding HasCrashDumps}"
                     Classes="Danger" Padding="14,8">
-              <TextBlock Text="Delete All" VerticalAlignment="Center"/>
+              <TextBlock Text="{loc:Tr CrashData.DeleteAll}" VerticalAlignment="Center"/>
             </Button>
           </Grid>
         </Grid>

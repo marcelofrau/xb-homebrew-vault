@@ -3,6 +3,7 @@
              xmlns:vm="using:XBVault.ViewModels"
              xmlns:models="using:XBVault.Models"
              xmlns:controls="using:XBVault.Controls"
+             xmlns:loc="using:XBVault.Localization"
 
              x:Class="XBVault.Views.BrowseView"
              Cursor="{Binding Cursor}" x:DataType="vm:BrowseViewModel">
@@ -14,9 +15,9 @@
           ColumnDefinitions="*,Auto"
           Margin="0,14,0,16">
       <StackPanel>
-        <TextBlock Text="BROWSE"
+        <TextBlock Text="{loc:Tr Browse.Title}"
                    Classes="PageTitle"/>
-        <TextBlock Text="Discover homebrew apps and emulators from Emulation Revival"
+        <TextBlock Text="{loc:Tr Browse.Subtitle}"
                    Classes="Muted"
                    FontSize="14"
                    Margin="0,4,0,0"/>
@@ -28,7 +29,7 @@
                   Foreground="{StaticResource TextMutedBrush}"
                   FontSize="12"
                   HorizontalAlignment="Right">
-          <TextBlock Text="Show experimental"/>
+          <TextBlock Text="{loc:Tr Browse.ShowExperimental}"/>
         </CheckBox>
         <StackPanel Orientation="Horizontal" Spacing="8"
                     HorizontalAlignment="Right">
@@ -53,22 +54,22 @@
           </Button>
           <Button Command="{Binding OpenCustomInstallCommand}"
                   Padding="10,6"
-                  ToolTip.Tip="Install a package from a local file or URL">
+                  ToolTip.Tip="{loc:Tr Common.CustomInstallTooltip}">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
               <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-install-20.png"
                      Width="20" Height="20"
                      Stretch="Uniform"/>
-              <TextBlock Grid.Column="1" Text="Custom Install" FontSize="13" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr Common.CustomInstall}" FontSize="13" VerticalAlignment="Center"/>
             </Grid>
           </Button>
           <Button Command="{Binding RefreshCatalogCommand}"
                   Padding="10,6"
-                  ToolTip.Tip="Force re-download catalog">
+                  ToolTip.Tip="{loc:Tr Browse.RefreshTooltip}">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
               <Image Source="avares://XBVault/Assets/Views/BrowseView/browse-refresh-20.png"
                      Width="20" Height="20"
                      Stretch="Uniform"/>
-              <TextBlock Grid.Column="1" Text="Refresh" FontSize="13" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr Common.Refresh}" FontSize="13" VerticalAlignment="Center"/>
             </Grid>
           </Button>
         </StackPanel>
@@ -80,7 +81,7 @@
           ColumnDefinitions="5*,*"
           ColumnSpacing="12"
           Margin="0,0,0,16">
-      <TextBox PlaceholderText="Search catalog..."
+      <TextBox PlaceholderText="{loc:Tr Browse.SearchPlaceholder}"
                Text="{Binding SearchText}"
                Padding="12,8"/>
       <ComboBox Grid.Column="1"
@@ -128,7 +129,7 @@
         <ProgressBar IsIndeterminate="True"
                      Width="200"
                      Foreground="{StaticResource AccentBrush}"/>
-        <TextBlock Text="Loading catalog..."
+        <TextBlock Text="{loc:Tr Common.LoadingCatalog}"
                    Foreground="{StaticResource TextMutedBrush}"
                    FontSize="13"
                    HorizontalAlignment="Center"/>
@@ -141,11 +142,11 @@
       <StackPanel HorizontalAlignment="Center"
                   VerticalAlignment="Center"
                   Spacing="8">
-        <TextBlock Text="No items found"
+        <TextBlock Text="{loc:Tr Browse.NoItemsFound}"
                    FontSize="16"
                    Foreground="{StaticResource TextMutedBrush}"
                    HorizontalAlignment="Center"/>
-        <TextBlock Text="Adjust your search or filters"
+        <TextBlock Text="{loc:Tr Browse.AdjustFilters}"
                    FontSize="13"
                    Foreground="{StaticResource TextDimBrush}"
                    HorizontalAlignment="Center"/>
@@ -170,12 +171,12 @@
                  Stretch="Uniform"
                  HorizontalAlignment="Center"
                  Opacity="0.8"/>
-          <TextBlock Text="Drop a package to install"
+          <TextBlock Text="{loc:Tr Common.DropPackageToInstall}"
                      FontSize="16"
                      FontWeight="SemiBold"
                      Foreground="White"
                      HorizontalAlignment="Center"/>
-          <TextBlock Text=".appx, .msix, .appxbundle, .msixbundle or .zip"
+          <TextBlock Text="{loc:Tr Common.SupportedFormatsHint}"
                      FontSize="12"
                      Foreground="#CCFFFFFF"
                      HorizontalAlignment="Center"/>

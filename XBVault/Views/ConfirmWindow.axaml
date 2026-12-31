@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.ConfirmWindow"
         Classes="dialogWindow"
         x:DataType="vm:ConfirmViewModel"
@@ -34,7 +35,7 @@
                    VerticalAlignment="Center"
                    Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <Border Grid.Row="1" BorderThickness="0">

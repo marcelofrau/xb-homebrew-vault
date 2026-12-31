@@ -63,12 +63,12 @@ public partial class UpdateAllItem : ObservableObject
 
     public string StatusLabel => Status switch
     {
-        UpdateAllItemStatus.Pending => "Pending",
-        UpdateAllItemStatus.Updating => "Updating...",
-        UpdateAllItemStatus.Succeeded => "Updated",
-        UpdateAllItemStatus.Failed => "Failed",
-        UpdateAllItemStatus.Cancelled => "Cancelled",
-        UpdateAllItemStatus.SkippedMigration => "Manual migration",
+        UpdateAllItemStatus.Pending => Loc.T("UpdateAll.ItemStatus.Pending"),
+        UpdateAllItemStatus.Updating => Loc.T("UpdateAll.ItemStatus.Updating"),
+        UpdateAllItemStatus.Succeeded => Loc.T("UpdateAll.ItemStatus.Succeeded"),
+        UpdateAllItemStatus.Failed => Loc.T("UpdateAll.ItemStatus.Failed"),
+        UpdateAllItemStatus.Cancelled => Loc.T("UpdateAll.ItemStatus.Cancelled"),
+        UpdateAllItemStatus.SkippedMigration => Loc.T("UpdateAll.ItemStatus.SkippedMigration"),
         _ => string.Empty
     };
 
@@ -85,7 +85,7 @@ public partial class UpdateAllItem : ObservableObject
         _isSelected = !needsMigration;
         _status = needsMigration ? UpdateAllItemStatus.SkippedMigration : UpdateAllItemStatus.Pending;
         _statusDetail = needsMigration
-            ? "Legacy package identity — update individually to migrate save data safely."
+            ? Loc.T("UpdateAll.LegacyMigrationDetail")
             : null;
     }
 }
@@ -144,7 +144,7 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
     private bool _isScanning;
 
     [ObservableProperty]
-    private string _scanStatusText = "Checking installed packages...";
+    private string _scanStatusText = Loc.T("UpdateAll.Scan.CheckingPackages");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasScanError))]
@@ -226,17 +226,19 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
     public int MigrationCount => Items.Count(i => i.NeedsMigration);
     public bool HasMigrationItems => MigrationCount > 0;
     public bool AllSelectableSelected => SelectableCount > 0 && SelectedCount == SelectableCount;
-    public string SelectAllButtonText => AllSelectableSelected ? "Deselect All" : "Select All";
+    public string SelectAllButtonText => AllSelectableSelected ? Loc.T("UpdateAll.DeselectAll") : Loc.T("UpdateAll.SelectAll");
     public string SelectionSummary => SelectableCount == 0
-        ? "No automatic updates selected"
-        : $"{SelectedCount} of {SelectableCount} app(s) selected";
+        ? Loc.T("UpdateAll.NoAutomaticSelected")
+        : Loc.F("UpdateAll.SelectionSummary", SelectedCount, SelectableCount);
     public string ConfirmHeaderText => SelectedItems.Count == 1
-        ? "Ready to update 1 app on your Xbox"
-        : $"Ready to update {SelectedItems.Count} apps on your Xbox";
-    public string StartButtonText => $"Update {SelectedItems.Count} App{(SelectedItems.Count == 1 ? "" : "s")}";
+        ? Loc.T("UpdateAll.ConfirmHeader.One")
+        : Loc.F("UpdateAll.ConfirmHeader.Many", SelectedItems.Count);
+    public string StartButtonText => SelectedItems.Count == 1
+        ? Loc.T("UpdateAll.StartButton.One")
+        : Loc.F("UpdateAll.StartButton.Many", SelectedItems.Count);
     public string UpdatingHeaderText => SelectedItems.Count == 0
-        ? "Updating..."
-        : $"Updating {CurrentItemIndex} of {SelectedItems.Count}: {CurrentItemName}";
+        ? Loc.T("UpdateAll.ItemStatus.Updating")
+        : Loc.F("UpdateAll.UpdatingHeader", CurrentItemIndex, SelectedItems.Count, CurrentItemName);
 
     public bool CanGoBack => CurrentStep == 2 && !IsScanning && !IsUpdating && !IsComplete;
     public bool CanGoNext => CurrentStep switch
@@ -266,13 +268,13 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
         ScanError = null;
         CurrentStep = 0;
         IsScanning = true;
-        ScanStatusText = "Checking Xbox connection...";
+        ScanStatusText = Loc.T("UpdateAll.Scan.CheckingConnection");
 
         try
         {
             if (!_authService.IsConnected && !await _authService.EnsureConnectedAsync())
             {
-                ScanError = "Not connected to Xbox. Connect to your console and try again.";
+                ScanError = Loc.T("UpdateAll.Error.NotConnected");
                 CurrentStep = 1;
                 NotifySelectionProperties();
                 return;
@@ -280,19 +282,19 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
 
             if (!_versionChecker.HasCatalog)
             {
-                ScanError = "Catalog is not loaded yet. Open Browse to load the catalog first.";
+                ScanError = Loc.T("UpdateAll.Error.CatalogNotLoaded");
                 CurrentStep = 1;
                 NotifySelectionProperties();
                 return;
             }
 
-            ScanStatusText = "Fetching installed packages from Xbox...";
+            ScanStatusText = Loc.T("UpdateAll.Scan.FetchingPackages");
             var allInstalled = await _packageService.GetInstalledPackagesAsync();
             var userInstalled = allInstalled
                 .Where(InstalledViewModel.ShouldDisplayInInstalledList)
                 .ToList();
 
-            ScanStatusText = "Comparing installed versions against catalog...";
+            ScanStatusText = Loc.T("UpdateAll.Scan.ComparingVersions");
             var resolved = _versionChecker.ResolveInstalledPackages(userInstalled, ignoreSuppression: true);
 
             var found = new List<UpdateAllItem>();
@@ -326,7 +328,7 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Logger.Error(ex, "UpdateAllWizard: scan failed");
-            ScanError = $"Scan failed: {ex.Message}";
+            ScanError = Loc.F("UpdateAll.Error.ScanFailed", ex.Message);
             CurrentStep = 1;
             NotifySelectionProperties();
         }
@@ -411,7 +413,7 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
     {
         if (!IsUpdating) return;
         WasAborted = true;
-        CurrentStatusText = "Stopping after current operation...";
+        CurrentStatusText = Loc.T("UpdateAll.Status.StoppingAfterCurrent");
         Logger.Info("UpdateAllWizard: user requested abort");
         _updateCts?.Cancel();
     }
@@ -444,7 +446,7 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
         ItemProgress = 0;
         CurrentItemIndex = 0;
         CurrentItemName = string.Empty;
-        CurrentStatusText = "Starting updates...";
+        CurrentStatusText = Loc.T("UpdateAll.Status.StartingUpdates");
 
         foreach (var item in SelectedItems)
         {
@@ -472,16 +474,16 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
                 CurrentItemName = item.Name;
                 OnPropertyChanged(nameof(UpdatingHeaderText));
                 item.Status = UpdateAllItemStatus.Updating;
-                item.StatusDetail = "Preparing download...";
+                item.StatusDetail = Loc.T("UpdateAll.Status.PreparingDownload");
                 ItemProgress = 0;
                 OverallProgress = (double)i / total;
-                CurrentStatusText = $"Downloading {item.Name}...";
+                CurrentStatusText = Loc.F("UpdateAll.Status.Downloading", item.Name);
 
                 var downloadUrl = item.Catalog.DownloadUrl;
                 if (string.IsNullOrWhiteSpace(downloadUrl))
                 {
                     item.Status = UpdateAllItemStatus.Failed;
-                    item.StatusDetail = "No download URL available for this package.";
+                    item.StatusDetail = Loc.T("UpdateAll.Error.NoDownloadUrl");
                     FailedCount++;
                     Logger.Warn($"UpdateAllWizard: skipping '{item.Name}' — no download URL");
                     continue;
@@ -508,7 +510,7 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
                     if (ct.IsCancellationRequested)
                     {
                         item.Status = UpdateAllItemStatus.Cancelled;
-                        item.StatusDetail = "Cancelled by user.";
+                        item.StatusDetail = Loc.T("UpdateAll.Status.CancelledByUser");
                         CancelledCount++;
                         MarkRemainingCancelled(i + 1);
                         break;
@@ -517,7 +519,7 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
                     if (result.Success)
                     {
                         item.Status = UpdateAllItemStatus.Succeeded;
-                        item.StatusDetail = $"Updated to {item.AvailableVersion}";
+                        item.StatusDetail = Loc.F("UpdateAll.Status.UpdatedTo", item.AvailableVersion);
                         SucceededCount++;
                         _versionChecker.RecordUpdate(item.Catalog, item.Installed);
                         Logger.Info($"UpdateAllWizard: [{i + 1}/{total}] succeeded — {item.Name}");
@@ -526,7 +528,7 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
                     {
                         item.Status = UpdateAllItemStatus.Failed;
                         item.StatusDetail = string.IsNullOrWhiteSpace(result.Message)
-                            ? $"Failed ({result.Stage})"
+                            ? Loc.F("UpdateAll.Status.FailedStage", result.Stage)
                             : result.Message;
                         FailedCount++;
                         Logger.Warn($"UpdateAllWizard: [{i + 1}/{total}] failed — {item.Name}: {item.StatusDetail}");
@@ -535,7 +537,7 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
                 catch (OperationCanceledException)
                 {
                     item.Status = UpdateAllItemStatus.Cancelled;
-                    item.StatusDetail = "Cancelled by user.";
+                    item.StatusDetail = Loc.T("UpdateAll.Status.CancelledByUser");
                     CancelledCount++;
                     MarkRemainingCancelled(i + 1);
                     break;
@@ -569,7 +571,7 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
         {
             var remaining = SelectedItems[j];
             remaining.Status = UpdateAllItemStatus.Cancelled;
-            remaining.StatusDetail = "Cancelled by user.";
+            remaining.StatusDetail = Loc.T("UpdateAll.Status.CancelledByUser");
             CancelledCount++;
         }
     }
@@ -579,23 +581,23 @@ public partial class UpdateAllWizardViewModel : ObservableObject, IDisposable
         var total = SelectedItems.Count;
         if (SucceededCount == total && FailedCount == 0 && CancelledCount == 0)
         {
-            SummaryTitle = total == 1 ? "1 app updated successfully!" : $"All {total} apps updated successfully!";
-            SummarySubtitle = "Your installed apps and catalog badges have been refreshed.";
+            SummaryTitle = total == 1 ? Loc.T("UpdateAll.Summary.AllSucceeded.One") : Loc.F("UpdateAll.Summary.AllSucceeded.Many", total);
+            SummarySubtitle = Loc.T("UpdateAll.Summary.AllSucceededSubtitle");
         }
         else if (WasAborted)
         {
-            SummaryTitle = "Batch update stopped";
-            SummarySubtitle = $"{SucceededCount} updated, {FailedCount} failed, {CancelledCount} cancelled.";
+            SummaryTitle = Loc.T("UpdateAll.Summary.StoppedTitle");
+            SummarySubtitle = Loc.F("UpdateAll.Summary.StoppedSubtitle", SucceededCount, FailedCount, CancelledCount);
         }
         else if (SucceededCount > 0)
         {
-            SummaryTitle = $"Updated {SucceededCount} of {total} apps";
-            SummarySubtitle = $"{FailedCount} app(s) failed — review details below.";
+            SummaryTitle = Loc.F("UpdateAll.Summary.PartialTitle", SucceededCount, total);
+            SummarySubtitle = Loc.F("UpdateAll.Summary.PartialSubtitle", FailedCount);
         }
         else
         {
-            SummaryTitle = "Update failed";
-            SummarySubtitle = $"None of the {total} selected app(s) could be updated.";
+            SummaryTitle = Loc.T("UpdateAll.Summary.FailedTitle");
+            SummarySubtitle = Loc.F("UpdateAll.Summary.FailedSubtitle", total);
         }
     }
 

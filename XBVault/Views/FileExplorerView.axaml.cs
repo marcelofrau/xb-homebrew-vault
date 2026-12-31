@@ -17,8 +17,6 @@ namespace XBVault.Views;
 
 public partial class FileExplorerView : UserControl
 {
-    private static readonly FilePickerFileType[] ZipFileTypes = [new("ZIP Archive") { Patterns = ["*.zip"] }];
-
     private FileExplorerViewModel? _vm;
     private DispatcherTimer? _cdTimer;
     private double _cdAngle;
@@ -337,7 +335,7 @@ public partial class FileExplorerView : UserControl
 
             var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Select files to upload",
+                Title = Loc.T("FileExplorer.SelectFilesToUpload"),
                 AllowMultiple = true
             });
             var filePaths = files.Select(f => f.TryGetLocalPath()).Where(p => p is not null).Cast<string>().ToArray();
@@ -359,13 +357,13 @@ public partial class FileExplorerView : UserControl
 
             var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Select files to upload",
+                Title = Loc.T("FileExplorer.SelectFilesToUpload"),
                 AllowMultiple = true
             });
             var filePaths = files.Select(f => f.TryGetLocalPath()).Where(p => p is not null).Cast<string>().ToArray();
             if (filePaths.Length == 0)
             {
-                await ShowInfoDialogAsync("No files selected", "You did not select any files to upload.");
+                await ShowInfoDialogAsync(Loc.T("FileExplorer.NoFilesSelectedTitle"), Loc.T("FileExplorer.NoFilesSelectedMessage"));
                 return;
             }
 
@@ -385,13 +383,13 @@ public partial class FileExplorerView : UserControl
 
             var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                Title = "Select folders to upload",
+                Title = Loc.T("FileExplorer.SelectFoldersToUpload"),
                 AllowMultiple = true
             });
             var folderPaths = folders.Select(f => f.TryGetLocalPath()).Where(p => p is not null).Cast<string>().ToArray();
             if (folderPaths.Length == 0)
             {
-                await ShowInfoDialogAsync("No folders selected", "You did not select any folders to upload.");
+                await ShowInfoDialogAsync(Loc.T("FileExplorer.NoFoldersSelectedTitle"), Loc.T("FileExplorer.NoFoldersSelectedMessage"));
                 return;
             }
 
@@ -411,13 +409,13 @@ public partial class FileExplorerView : UserControl
 
             var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Select ZIP file to extract and upload",
+                Title = Loc.T("FileExplorer.SelectZipToUpload"),
                 AllowMultiple = false,
-                FileTypeFilter = ZipFileTypes
+                FileTypeFilter = [new(Loc.T("FileExplorer.ZipArchive")) { Patterns = ["*.zip"] }]
             });
             if (files.Count == 0)
             {
-                await ShowInfoDialogAsync("No file selected", "You did not select a ZIP file to extract and upload.");
+                await ShowInfoDialogAsync(Loc.T("FileExplorer.NoZipSelectedTitle"), Loc.T("FileExplorer.NoZipSelectedMessage"));
                 return;
             }
             var zipPath = files[0].TryGetLocalPath();
@@ -434,7 +432,7 @@ public partial class FileExplorerView : UserControl
         var topLevel = TopLevel.GetTopLevel(this) as Window;
         if (topLevel is null) return;
 
-        var vm = new ConfirmViewModel(title, message, "OK", "", isDestructive: false);
+        var vm = new ConfirmViewModel(title, message, Loc.T("Common.Ok"), "", isDestructive: false);
         var win = new ConfirmWindow { DataContext = vm };
         await win.ShowDialog(topLevel);
     }
@@ -443,24 +441,24 @@ public partial class FileExplorerView : UserControl
     {
         if (_vm is null) return false;
         var hasFolders = entries.Any(e => e.IsDirectory);
-        var suffix = hasFolders ? " (including all contents)" : "";
+        var suffix = hasFolders ? Loc.T("FileExplorer.DeleteIncludesContents") : "";
         var summary = entries.Count == 1
-            ? $"Delete {entries[0].Name}{suffix}?"
-            : $"Delete {entries.Count} items{suffix}?";
+            ? Loc.F("FileExplorer.DeleteConfirmSingle", entries[0].Name, suffix)
+            : Loc.F("FileExplorer.DeleteConfirmMultiple", entries.Count, suffix);
 
         var paths = new List<string>();
         foreach (var e in entries)
         {
             if (e.IsDirectory)
             {
-                paths.Add($"{e.FullPath}\\(folder)");
+                paths.Add(Loc.F("FileExplorer.DeleteFolderEntry", e.FullPath));
                 try
                 {
                     var sub = await _vm.RecursiveListForAsync(e.FullPath);
                     foreach (var f in sub.Where(x => !x.IsDirectory))
                         paths.Add($"  {f.FullPath}");
                 }
-                catch { paths.Add($"  <unable to list>"); }
+                catch { paths.Add($"  {Loc.T("FileExplorer.UnableToList")}"); }
             }
             else
             {
@@ -616,7 +614,7 @@ public partial class FileExplorerView : UserControl
 
         var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Select destination folder",
+            Title = Loc.T("FileExplorer.SelectDestinationFolder"),
             AllowMultiple = false
         });
 
@@ -642,7 +640,7 @@ public partial class FileExplorerView : UserControl
 
     private void ShowWinScpNotFoundDialog(string title, string description, string url)
     {
-        var vm = new ConfirmViewModel(title, description, "Download", "Close",
+        var vm = new ConfirmViewModel(title, description, Loc.T("Common.Download"), Loc.T("Common.Close"),
             "avares://XBVault/Assets/Views/ConnectionWindow/connection-connect-20.png",
             "avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-winscp-24.png");
         var win = new ConfirmWindow { DataContext = vm };
@@ -753,12 +751,16 @@ public partial class FileExplorerView : UserControl
             if (packageFiles.Length > 0 && _vm.ShowConfirmAction is not null && _vm.OpenCustomInstallWithFileAction is not null)
             {
                 var msg = packageFiles.Length == 1
-                    ? $"{Path.GetFileName(packageFiles[0])} looks like an installable package."
-                    : $"{packageFiles.Length} files look like installable packages.";
+                    ? Loc.F("FileExplorer.DropPackageSingle", Path.GetFileName(packageFiles[0]))
+                    : Loc.F("FileExplorer.DropPackageMultiple", packageFiles.Length);
 
-                msg += "\n\nInstall or copy?";
+                msg += "\n\n" + Loc.T("FileExplorer.DropPackageQuestion");
 
-                var install = await _vm.ShowConfirmAction("Install package?", msg, "Install", "Copy only");
+                var install = await _vm.ShowConfirmAction(
+                    Loc.T("FileExplorer.InstallPackageTitle"),
+                    msg,
+                    Loc.T("Common.Install"),
+                    Loc.T("FileExplorer.CopyOnly"));
                 if (install)
                 {
                     foreach (var pf in packageFiles)

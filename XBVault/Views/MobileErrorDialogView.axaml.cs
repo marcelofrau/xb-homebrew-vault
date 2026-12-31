@@ -63,7 +63,7 @@ public partial class MobileErrorDialogView : UserControl
     private void OnCopyClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MobileErrorDialogViewModel vm) return;
-        var text = $"{vm.Title}\n\n{vm.Description}\n\n--- Details ---\n{vm.Details}";
+        var text = $"{vm.Title}\n\n{vm.Description}\n\n{Loc.T("Mobile.ErrorDialog.ClipboardDetailsHeader")}\n{vm.Details}";
         try
         {
             if (TopLevel.GetTopLevel(this)?.Clipboard is { } cb)
@@ -84,7 +84,7 @@ public partial class MobileErrorDialogView : UserControl
 
 public partial class MobileErrorDialogViewModel : ObservableObject
 {
-    [ObservableProperty] private string _title = "Error";
+    [ObservableProperty] private string _title = Loc.T("Mobile.Common.Error");
     [ObservableProperty] private string _description = "";
     [ObservableProperty] private string? _details;
     [ObservableProperty] private string? _downloadUrl;

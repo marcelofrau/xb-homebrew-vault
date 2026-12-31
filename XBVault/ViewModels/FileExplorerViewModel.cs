@@ -38,6 +38,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
         _deleteCts?.Cancel();
         _deleteCts?.Dispose();
         _deleteCts = null;
@@ -53,9 +54,16 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         _portal = portal;
         _authService.ConnectionChanged += OnBoxConnectionChanged;
         _sftpService.ConnectionChanged += OnSftpConnectionChanged;
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
         IsConnected = _authService.IsConnected;
         UpdateStatusText();
         Logger.Debug("FileExplorerViewModel initialized");
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        UpdateStatusText();
+        OnPropertyChanged(nameof(OperationLockedTooltip));
     }
 
     public void RefreshConnectionState()
@@ -106,11 +114,11 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
                 ErrorMessage = null;
                 StatusSeverity = ToolbarStatusSeverity.None;
                 StatusMessage = string.Empty;
-                StatusText = "Ready to browse";
+                StatusText = Loc.T("FileExplorer.StatusReadyToBrowse");
             }
             else
             {
-                StatusText = "Connected";
+                StatusText = Loc.T("FileExplorer.StatusConnected");
             }
             NotifyStateDependentProperties();
         });
@@ -140,9 +148,9 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
     public bool CanDownloadMultiple => (SelectedEntries.Any(e => !e.IsDrive) || HasSelectedEntry) && !ShowActivity;
     public bool CanRenameSingle => SelectedEntries.Count == 1 && CanModifyFiles;
     public string OperationLockedTooltip => ShowActivity
-        ? "Waiting for current operation to finish..."
+        ? Loc.T("FileExplorer.LockedWaitingOperation")
         : PortalAppFilesService.IsPortalPath(CurrentPath) && !PortalAppFilesService.HasPackageContext(CurrentPath)
-            ? "User Files is read-only"
+            ? Loc.T("FileExplorer.LockedUserFilesReadOnly")
             : string.Empty;
     public bool ShowPortalBanner => PortalAppFilesService.IsPortalPath(CurrentPath);
 
@@ -268,7 +276,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
     private string _statusMessage = string.Empty;
 
     [ObservableProperty]
-    private string _statusText = "Not connected";
+    private string _statusText = Loc.T("FileExplorer.StatusNotConnected");
 
     [ObservableProperty]
     private string _initStepText = string.Empty;
@@ -396,18 +404,18 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
     private void UpdateStatusText()
     {
         if (!IsConnected)
-            StatusText = "Not connected";
+            StatusText = Loc.T("FileExplorer.StatusNotConnected");
         else if (_sftpService.IsConnected)
-            StatusText = "Connected";
+            StatusText = Loc.T("FileExplorer.StatusConnected");
         else
-            StatusText = "Ready to browse";
+            StatusText = Loc.T("FileExplorer.StatusReadyToBrowse");
     }
 
     private void SetReadOnlyStatus()
     {
         Logger.Warn($"FileExplorer: '{CurrentPath}' is read-only (portal User Files)");
         StatusSeverity = ToolbarStatusSeverity.Warning;
-        StatusMessage = "Not available on User Files (read-only)";
+        StatusMessage = Loc.T("FileExplorer.NotAvailableUserFilesReadOnly");
     }
 
     [RelayCommand]
@@ -441,11 +449,11 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             IsLoading = true;
             ErrorMessage = null;
 
-            InitStepText = "Discovering credentials...";
+            InitStepText = Loc.T("FileExplorer.InitDiscoveringCredentials");
             Logger.Debug("Fetching SMB password...");
             await _authService.FetchSmbPasswordAsync();
 
-            InitStepText = "Connecting to Xbox via SFTP...";
+            InitStepText = Loc.T("FileExplorer.InitConnectingSftp");
             Logger.Debug("InitializeAsync: getting SSH credentials...");
             var creds = _authService.GetSshCredentials();
             _sftpPassword = creds.Password;
@@ -454,17 +462,17 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             await _sftpService.ConnectAsync(creds.Host, creds.Port, creds.Username, creds.Password);
             Logger.Debug("InitializeAsync: SFTP connected, loading tree roots...");
 
-            InitStepText = "Listing available drives...";
+            InitStepText = Loc.T("FileExplorer.InitListingDrives");
             await LoadTreeRootsAsync();
             Logger.Debug("InitializeAsync: tree roots loaded successfully");
 
-            InitStepText = "Ready";
-            StatusText = "Connected";
+            InitStepText = Loc.T("FileExplorer.InitReady");
+            StatusText = Loc.T("FileExplorer.StatusConnected");
         }
         catch (Exception ex)
         {
             Logger.Error(ex, "Failed to initialize file explorer");
-            ErrorMessage = $"Connection failed: {ex.Message}";
+            ErrorMessage = Loc.F("FileExplorer.ConnectionFailed", ex.Message);
             InitStepText = string.Empty;
         }
         finally
@@ -485,7 +493,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             IsDrive = true,
             IsPortal = true,
             IconName = "userfiles",
-            ToolTip = "App LocalAppData / DevelopmentFiles (read-only, via portal)",
+            ToolTip = Loc.T("FileExplorer.PortalRootToolTip"),
             LastModified = DateTime.MinValue,
             Children = { new SftpEntry { Name = "" } }
         });
@@ -571,13 +579,13 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         var isExternal = l == "E" || l == "F";
         var e = new SftpEntry
         {
-            Name = isExternal ? $"{l}:\\ (external)" : $"{l}:\\",
+            Name = isExternal ? Loc.F("FileExplorer.ExternalDriveName", l) : $"{l}:\\",
             FullPath = $"{l}:\\",
             IsDirectory = true,
             IsDrive = true,
             LastModified = DateTime.MinValue,
             IconName = isExternal ? null : "ssd",
-            ToolTip = isExternal ? "External USB storage drive" : null
+            ToolTip = isExternal ? Loc.T("FileExplorer.ExternalDriveToolTip") : null
         };
         e.Children.Add(new SftpEntry { Name = "" });
         return e;
@@ -681,7 +689,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             else
             {
                 StatusSeverity = ToolbarStatusSeverity.Warning;
-                StatusMessage = "Navigation failed: path is empty";
+                StatusMessage = Loc.T("FileExplorer.NavFailedEmptyPath");
             }
             return;
         }
@@ -735,7 +743,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             if (ReferenceEquals(_navCts, navigation))
             {
                 StatusSeverity = ToolbarStatusSeverity.Warning;
-                StatusMessage = $"Could not open: {path}";
+                StatusMessage = Loc.F("FileExplorer.CouldNotOpen", path);
             }
         }
         finally
@@ -840,7 +848,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         {
             Logger.Warn($"RefreshAsync: failed for '{CurrentPath}' — {ex.Message}");
             StatusSeverity = ToolbarStatusSeverity.Warning;
-            StatusMessage = $"Refresh failed: {CurrentPath}";
+            StatusMessage = Loc.F("FileExplorer.RefreshFailed", CurrentPath);
         }
     }
 
@@ -954,7 +962,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             {
                 foreach (var f in files)
                 {
-                    UploadStatusText = $"Uploading {Path.GetFileName(f)}...";
+                    UploadStatusText = Loc.F("FileExplorer.UploadingItem", Path.GetFileName(f));
                     var fileDone = done;
                     var fileProgress = new Progress<double>(p =>
                         UploadProgress = (fileDone + p) / total);
@@ -969,7 +977,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
                 foreach (var folder in folders)
                 {
                     var folderName = Path.GetFileName(folder.TrimEnd('\\', '/'));
-                    UploadStatusText = $"Uploading {folderName}...";
+                    UploadStatusText = Loc.F("FileExplorer.UploadingItem", folderName);
                     await _portal.CreateFolderAsync(CurrentPath, folderName);
                     var folderDone = done;
                     var folderProgress = new Progress<double>(p =>
@@ -982,7 +990,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
 
             if (!string.IsNullOrEmpty(zipExtractPath))
             {
-                UploadStatusText = "Extracting & uploading archive...";
+                UploadStatusText = Loc.T("FileExplorer.ExtractingUploadingArchive");
                 var tempDir = Path.Combine(Path.GetTempPath(), "XBVault", Path.GetFileNameWithoutExtension(zipExtractPath));
                 Directory.CreateDirectory(tempDir);
                 try
@@ -1000,13 +1008,13 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
 
             await RefreshAsync();
             StatusSeverity = ToolbarStatusSeverity.Success;
-            StatusMessage = "Upload complete";
+            StatusMessage = Loc.T("FileExplorer.UploadComplete");
         }
         catch (Exception ex)
         {
             Logger.Error(ex, "Portal upload failed");
             StatusSeverity = ToolbarStatusSeverity.Error;
-            StatusMessage = $"Upload failed: {ex.Message}";
+            StatusMessage = Loc.F("FileExplorer.UploadFailed", ex.Message);
         }
         finally
         {
@@ -1090,7 +1098,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             {
                 Logger.Info("DownloadSelectedAsync: no selection and at drive root — aborting");
                 StatusSeverity = ToolbarStatusSeverity.Info;
-                StatusMessage = "Select a folder to download";
+                StatusMessage = Loc.T("FileExplorer.SelectFolderToDownload");
                 return;
             }
             Logger.Info($"DownloadSelectedAsync: fallback to current path '{CurrentPath}'");
@@ -1168,9 +1176,9 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             ShowErrorDialog?.Invoke(
-                "Download failed",
-                $"Could not download '{entry.Name}'.",
-                $"Source: {entry.FullPath}\n\nTarget: {savePath}\n\nError: {ex.Message}");
+                Loc.T("FileExplorer.DownloadFailedTitle"),
+                Loc.F("FileExplorer.CouldNotDownloadFile", entry.Name),
+                Loc.F("FileExplorer.DownloadErrorDetail", entry.FullPath, savePath, ex.Message));
         }
         finally
         {
@@ -1205,9 +1213,9 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             ShowErrorDialog?.Invoke(
-                "Download failed",
-                $"Could not download folder '{entry.Name}'.",
-                $"Source: {entry.FullPath}\n\nTarget: {localRoot}\n\nError: {ex.Message}");
+                Loc.T("FileExplorer.DownloadFailedTitle"),
+                Loc.F("FileExplorer.CouldNotDownloadFolder", entry.Name),
+                Loc.F("FileExplorer.DownloadErrorDetail", entry.FullPath, localRoot, ex.Message));
         }
         finally
         {
@@ -1232,7 +1240,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         DownloadProgress = 0;
         try
         {
-            DownloadStatusText = $"Compressing {folder.Name}...";
+            DownloadStatusText = Loc.F("FileExplorer.CompressingFolder", folder.Name);
             await _portal.DownloadFolderAsZipAsync(folder, saveZipPath, new Progress<double>(p => DownloadProgress = p));
 
             if (PostDownloadSaveAsync is not null && PendingSaveTempPath is not null)
@@ -1240,15 +1248,15 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
 
             ApplyDownloadResult(TransferResult.OkDownload(folder.Name + ".zip", 1));
             StatusSeverity = ToolbarStatusSeverity.Success;
-            StatusMessage = $"Folder saved as {folder.Name}.zip";
+            StatusMessage = Loc.F("FileExplorer.FolderSavedAsZip", folder.Name);
         }
         catch (Exception ex)
         {
             Logger.Error(ex, $"Portal folder zip download failed: {folder.FullPath}");
             ShowErrorDialog?.Invoke(
-                "Download failed",
-                $"Could not zip and download folder '{folder.Name}'.",
-                $"Source: {folder.FullPath}\n\nTarget: {saveZipPath}\n\nError: {ex.Message}");
+                Loc.T("FileExplorer.DownloadFailedTitle"),
+                Loc.F("FileExplorer.CouldNotZipFolder", folder.Name),
+                Loc.F("FileExplorer.DownloadErrorDetail", folder.FullPath, saveZipPath, ex.Message));
         }
         finally
         {
@@ -1270,7 +1278,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         var files = await _portal.RecursiveListAsync(entry.FullPath);
         var fileEntries = files.Where(f => !f.IsDirectory).ToList();
         if (fileEntries.Count == 0)
-            return TransferResult.EmptyResult("Empty folder — nothing to download");
+            return TransferResult.EmptyResult(Loc.T("FileExplorer.EmptyFolderNothingToDownload"));
 
         var root = entry.FullPath.TrimEnd('\\');
         int done = 0;
@@ -1281,7 +1289,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
                 : f.Name;
             var localPath = Path.Combine(destination, rel);
             Directory.CreateDirectory(Path.GetDirectoryName(localPath)!);
-            DownloadStatusText = $"Downloading {f.Name}...";
+            DownloadStatusText = Loc.F("FileExplorer.DownloadingItem", f.Name);
             await _portal.DownloadFileAsync(f, localPath, new Progress<double>(p => DownloadProgress = p));
             done++;
             DownloadProgress = (double)done / fileEntries.Count;
@@ -1301,7 +1309,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             int ok = 0, fail = 0;
             for (int i = 0; i < entries.Count; i++)
             {
-                DownloadStatusText = $"Downloading ({i + 1}/{entries.Count})...";
+                DownloadStatusText = Loc.F("FileExplorer.DownloadingBatch", i + 1, entries.Count);
                 try
                 {
                     var result = await DownloadPortalAsync(entries[i], Path.Combine(localDir, entries[i].Name));
@@ -1310,7 +1318,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
                 catch (OperationCanceledException)
                 {
                     StatusSeverity = ToolbarStatusSeverity.None;
-                    StatusMessage = "Download cancelled";
+                    StatusMessage = Loc.T("FileExplorer.DownloadCancelled");
                     return;
                 }
                 catch (Exception ex)
@@ -1320,7 +1328,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
                 }
             }
             StatusSeverity = fail == 0 ? ToolbarStatusSeverity.Success : ToolbarStatusSeverity.Error;
-            StatusMessage = fail == 0 ? $"Downloaded {ok} item(s)" : $"Downloaded {ok}, failed {fail}";
+            StatusMessage = fail == 0 ? Loc.F("FileExplorer.DownloadedItems", ok) : Loc.F("FileExplorer.DownloadedWithFailures", ok, fail);
         }
         finally
         {
@@ -1399,7 +1407,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
 
                 var entry = entries[i];
                 Logger.Trace($"DeleteSelectedAsync: [{i + 1}/{entries.Count}] '{entry.FullPath}' (IsDir={entry.IsDirectory})");
-                DeleteStatusText = $"Deleting {entry.Name}... ({i + 1}/{entries.Count})";
+                DeleteStatusText = Loc.F("FileExplorer.DeletingItem", entry.Name, i + 1, entries.Count);
                 DeleteProgress = (double)i / entries.Count;
 
                 try
@@ -1417,19 +1425,19 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
                 {
                     Logger.Error(ex, $"Delete failed: {entry.Name}");
                     StatusSeverity = ToolbarStatusSeverity.Error;
-                    StatusMessage = $"Delete failed: {entry.Name}: {ex.Message}";
+                    StatusMessage = Loc.F("FileExplorer.DeleteFailed", entry.Name, ex.Message);
                 }
             }
 
             DeleteProgress = 1;
             StatusSeverity = ToolbarStatusSeverity.Success;
-            StatusMessage = $"{entries.Count} item(s) deleted";
+            StatusMessage = Loc.F("FileExplorer.ItemsDeleted", entries.Count);
         }
         catch (OperationCanceledException)
         {
             Logger.Warn("DeleteSelectedAsync cancelled");
             StatusSeverity = ToolbarStatusSeverity.None;
-            StatusMessage = "Delete cancelled";
+            StatusMessage = Loc.T("FileExplorer.DeleteCancelled");
         }
         finally
         {
@@ -1449,7 +1457,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         var isPortal = PortalAppFilesService.IsPortalPath(parentPath);
 
         var name = ShowInputDialogAsync is not null
-            ? await ShowInputDialogAsync("New Folder", $"Enter folder name:\nLocation: {parentPath}", "New Folder",
+            ? await ShowInputDialogAsync(Loc.T("FileExplorer.NewFolderTitle"), Loc.F("FileExplorer.NewFolderPrompt", parentPath), Loc.T("FileExplorer.NewFolderTitle"),
                 "avares://XBVault/Assets/Views/InputDialog/inputdialog-newfolder-48.png")
             : null;
 
@@ -1490,14 +1498,14 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
 
             Logger.Trace($"CreateFolderAsync: folder '{dir}' created");
             StatusSeverity = ToolbarStatusSeverity.Success;
-            StatusMessage = $"Folder \"{name}\" created";
+            StatusMessage = Loc.F("FileExplorer.FolderCreated", name);
             await RefreshAsync();
         }
         catch (Exception ex)
         {
             Logger.Error(ex, $"Create folder failed: {name}");
             StatusSeverity = ToolbarStatusSeverity.Error;
-            StatusMessage = $"Create folder failed: {name}: {ex.Message}";
+            StatusMessage = Loc.F("FileExplorer.CreateFolderFailed", name, ex.Message);
         }
     }
 
@@ -1510,7 +1518,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         if (entry is null || entry.IsPlaceholder || entry.IsDrive) return;
 
         var newName = ShowInputDialogAsync is not null
-            ? await ShowInputDialogAsync("Rename", $"Enter new name for \"{entry.Name}\":", entry.Name,
+            ? await ShowInputDialogAsync(Loc.T("FileExplorer.RenameTitle"), Loc.F("FileExplorer.RenamePrompt", entry.Name), entry.Name,
                 "avares://XBVault/Assets/Views/InputDialog/inputdialog-rename-48.png")
             : null;
 
@@ -1552,13 +1560,13 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
             }
 
             StatusSeverity = ToolbarStatusSeverity.Success;
-            StatusMessage = $"Renamed to \"{newName}\"";
+            StatusMessage = Loc.F("FileExplorer.RenamedTo", newName);
         }
         catch (Exception ex)
         {
             Logger.Error(ex, $"Rename failed: {entry.Name}");
             StatusSeverity = ToolbarStatusSeverity.Error;
-            StatusMessage = $"Rename failed: {entry.Name}: {ex.Message}";
+            StatusMessage = Loc.F("FileExplorer.RenameFailed", entry.Name, ex.Message);
         }
     }
 
@@ -1585,7 +1593,7 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Logger.Error(ex, "OpenConnectionInfoAsync failed");
-            ShowErrorDialog?.Invoke("SFTP Info Error", "Failed to open connection info dialog.", ex.ToString());
+            ShowErrorDialog?.Invoke(Loc.T("FileExplorer.SftpInfoErrorTitle"), Loc.T("FileExplorer.SftpInfoErrorMessage"), ex.ToString());
         }
     }
 
@@ -1602,8 +1610,8 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         {
             Logger.Warn("WinSCP executable not found, offering download");
             ShowWinScpNotFoundDialog?.Invoke(
-                "WinSCP not found",
-                "Could not find WinSCP installation. Click Download to install WinSCP, then try again.",
+                Loc.T("FileExplorer.WinScpNotFoundTitle"),
+                Loc.T("FileExplorer.WinScpNotFoundMessage"),
                 url);
             return Task.CompletedTask;
         }
@@ -1616,9 +1624,9 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         {
             Logger.Error(ex, "Failed to launch WinSCP");
             ShowErrorDialog?.Invoke(
-                "Failed to launch WinSCP",
-                $"WinSCP was found at {exe} but could not be launched.",
-                $"Path: {exe}\n\nSFTP URL: {url}\n\nError: {ex.Message}");
+                Loc.T("FileExplorer.WinScpLaunchFailedTitle"),
+                Loc.F("FileExplorer.WinScpLaunchFailedMessage", exe),
+                Loc.F("FileExplorer.WinScpLaunchFailedDetail", exe, url, ex.Message));
         }
         return Task.CompletedTask;
     }
@@ -1696,9 +1704,9 @@ public partial class FileExplorerViewModel : ObservableObject, IDisposable
         {
             Logger.Error(ex, "Failed to launch terminal");
             ShowErrorDialog?.Invoke(
-                "Failed to launch terminal",
-                $"Could not open the SSH terminal.",
-                $"Host: {creds.Host}:{creds.Port}\n\nError: {ex.Message}");
+                Loc.T("FileExplorer.TerminalLaunchFailedTitle"),
+                Loc.T("FileExplorer.TerminalLaunchFailedMessage"),
+                Loc.F("FileExplorer.TerminalLaunchFailedDetail", creds.Host, creds.Port, ex.Message));
         }
     }
 

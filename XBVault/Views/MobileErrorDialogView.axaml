@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileErrorDialogView"
              x:DataType="views:MobileErrorDialogViewModel"
              Background="#AA000000">
@@ -42,7 +43,7 @@
                 CornerRadius="8" Padding="12,8"
                 IsVisible="{Binding HasDetails}">
           <Grid RowDefinitions="Auto,*">
-            <TextBlock Text="DETAILS"
+            <TextBlock Text="{loc:Tr Mobile.ErrorDialog.Details}"
                        FontSize="10" FontWeight="Bold"
                        Foreground="{StaticResource TextDimBrush}"
                        Opacity="0.6" LetterSpacing="1.2"
@@ -72,12 +73,12 @@
           <Button x:Name="CopyBtn"
                   Padding="12,10" CornerRadius="8"
                   Click="OnCopyClick"
-                  ToolTip.Tip="Copy error details to clipboard"
+                  ToolTip.Tip="{loc:Tr Mobile.ErrorDialog.CopyTooltip}"
                   IsVisible="{Binding HasDetails}">
             <Grid ColumnDefinitions="Auto,8,Auto" VerticalAlignment="Center">
               <Image Source="avares://XBVault/Assets/Views/ErrorDialog/errordialog-copy-20.png"
                      Width="18" Height="18" Stretch="Uniform"/>
-              <TextBlock Grid.Column="2" Text="Copy Error"
+              <TextBlock Grid.Column="2" Text="{loc:Tr Mobile.ErrorDialog.CopyError}"
                          FontSize="13" FontWeight="SemiBold"
                          Foreground="{StaticResource TextMutedBrush}"
                          VerticalAlignment="Center"/>
@@ -89,13 +90,13 @@
                   Grid.Column="1"
                   Padding="16,10" CornerRadius="8"
                   Click="OnDownloadClick"
-                  ToolTip.Tip="Open download page in browser"
+                  ToolTip.Tip="{loc:Tr Mobile.ErrorDialog.DownloadTooltip}"
                   IsVisible="{Binding HasDownload}"
                   HorizontalAlignment="Center">
             <Grid ColumnDefinitions="Auto,8,Auto" VerticalAlignment="Center">
               <Image Source="avares://XBVault/Assets/Views/ErrorDialog/errordialog-download-20.png"
                      Width="18" Height="18" Stretch="Uniform"/>
-              <TextBlock Grid.Column="2" Text="Download"
+              <TextBlock Grid.Column="2" Text="{loc:Tr Mobile.ErrorDialog.Download}"
                          FontSize="13" FontWeight="SemiBold"
                          Foreground="{StaticResource TextMutedBrush}"
                          VerticalAlignment="Center"/>
@@ -108,7 +109,7 @@
                   Click="OnOkClick"
                   Background="{StaticResource AccentBrush}"
                   MinWidth="100">
-            <TextBlock Text="OK" FontSize="14" FontWeight="Bold"
+            <TextBlock Text="{loc:Tr Mobile.Common.Ok}" FontSize="14" FontWeight="Bold"
                        Foreground="#1A1A1A" VerticalAlignment="Center"/>
           </Button>
         </Grid>

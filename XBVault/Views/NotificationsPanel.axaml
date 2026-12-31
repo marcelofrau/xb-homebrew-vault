@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:services="using:XBVault.Services"
              xmlns:models="using:XBVault.Models"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.NotificationsPanel"
              x:DataType="services:NotificationCenterService">
 
@@ -17,7 +18,7 @@
       <!-- Header -->
       <Grid ColumnDefinitions="*,Auto,Auto" Margin="4,4,4,6">
         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <TextBlock Text="Notifications"
+          <TextBlock Text="{loc:Tr Notifications.Title}"
                      FontSize="15"
                      FontWeight="Bold"
                      Foreground="{StaticResource TextBrush}"/>
@@ -36,7 +37,7 @@
           </Border>
         </StackPanel>
         <Button Grid.Column="1"
-                Content="Clear all"
+                Content="{loc:Tr Notifications.ClearAll}"
                 FontSize="12"
                 Padding="6,2"
                 Background="Transparent"
@@ -69,7 +70,7 @@
                     BorderThickness="1"
                     CornerRadius="4"
                     Padding="10,8">
-              <TextBlock Text="No notifications yet."
+              <TextBlock Text="{loc:Tr Notifications.Empty}"
                          FontSize="13"
                          Foreground="{StaticResource TextMutedBrush}"
                          TextAlignment="Center"/>
@@ -78,7 +79,7 @@
 
           <!-- Active -->
           <StackPanel Spacing="2" IsVisible="{Binding Active.Count, Converter={StaticResource IntToBool}}">
-            <TextBlock Text="ACTIVE"
+            <TextBlock Text="{loc:Tr Notifications.Active}"
                        FontSize="11"
                        FontWeight="Bold"
                        Foreground="{StaticResource AccentBrush}"
@@ -163,7 +164,7 @@
 
           <!-- History -->
           <StackPanel Spacing="2">
-            <TextBlock Text="HISTORY"
+            <TextBlock Text="{loc:Tr Notifications.History}"
                        FontSize="11"
                        FontWeight="Bold"
                        Foreground="{StaticResource TextDimBrush}"

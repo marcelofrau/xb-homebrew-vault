@@ -4,6 +4,7 @@
              xmlns:controls="using:XBVault.Controls"
              xmlns:vm="using:XBVault.ViewModels"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileFileExplorerView"
              x:DataType="vm:FileExplorerViewModel"
              Background="{StaticResource BgBrush}">
@@ -86,9 +87,9 @@
         <Image Source="avares://XBVault/Assets/Views/InstalledView/installed-disconnected-64.png"
                Width="64" Height="64" Stretch="Uniform"
                HorizontalAlignment="Center" Opacity="0.6"/>
-        <TextBlock Text="Not connected" FontSize="16" FontWeight="SemiBold"
+        <TextBlock Text="{loc:Tr Mobile.Explorer.NotConnected}" FontSize="16" FontWeight="SemiBold"
                    Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
-        <TextBlock Text="Connect to browse Xbox files" FontSize="13"
+        <TextBlock Text="{loc:Tr Mobile.Explorer.ConnectHint}" FontSize="13"
                    Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
         <Button Command="{Binding ConnectCommand}"
                 Padding="20,12" FontSize="15"
@@ -96,7 +97,7 @@
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Image Source="avares://XBVault/Assets/Views/ConnectionWindow/connection-connect-20.png"
                    Width="22" Height="22" Stretch="Uniform"/>
-            <TextBlock Text="Connect" VerticalAlignment="Center"/>
+            <TextBlock Text="{loc:Tr Mobile.Connection.Connect}" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
       </StackPanel>
@@ -108,15 +109,15 @@
                 HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
       <Image Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-empty-64.png"
              Width="64" Height="64" Stretch="Uniform" Opacity="0.6" HorizontalAlignment="Center"/>
-      <TextBlock Text="Ready to browse" FontSize="16" FontWeight="SemiBold"
+      <TextBlock Text="{loc:Tr Mobile.Explorer.ReadyTitle}" FontSize="16" FontWeight="SemiBold"
                  Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
-      <TextBlock Text="Tap below to explore Xbox file system" FontSize="13"
+      <TextBlock Text="{loc:Tr Mobile.Explorer.ReadyHint}" FontSize="13"
                  Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
       <Button Command="{Binding InitializeCommand}" Padding="20,12" FontSize="15" HorizontalAlignment="Center">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Image Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-folder-20.png"
                  Width="22" Height="22" Stretch="Uniform"/>
-          <TextBlock Text="Browse Files" VerticalAlignment="Center"/>
+          <TextBlock Text="{loc:Tr Mobile.Explorer.BrowseFiles}" VerticalAlignment="Center"/>
         </StackPanel>
       </Button>
     </StackPanel>
@@ -151,7 +152,7 @@
                      Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-home-40-disabled.png"
                      IsVisible="{Binding #HomeBtn.IsEnabled, Converter={StaticResource BoolInverse}}"/>
             </Grid>
-            <TextBlock Text="Home" FontSize="11" HorizontalAlignment="Center"
+            <TextBlock Text="{loc:Tr Mobile.Explorer.Home}" FontSize="11" HorizontalAlignment="Center"
                        Foreground="{StaticResource TextMutedBrush}"/>
           </StackPanel>
         </Button>
@@ -161,24 +162,24 @@
                 IsEnabled="{Binding CanBrowse}">
           <Button.Flyout>
             <MenuFlyout>
-              <MenuItem Header="Browse Drives" Click="OnBrowseDrivesClick">
+              <MenuItem Header="{loc:Tr Mobile.Explorer.BrowseDrives}" Click="OnBrowseDrivesClick">
                 <MenuItem.Icon>
                   <Image Width="24" Height="24" Stretch="Uniform" Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-browse-drives-32.png"/>
                 </MenuItem.Icon>
               </MenuItem>
-              <MenuItem Header="Refresh" Click="OnRefreshClick">
+              <MenuItem Header="{loc:Tr Mobile.Common.Refresh}" Click="OnRefreshClick">
                 <MenuItem.Icon>
                   <Image Width="24" Height="24" Stretch="Uniform" Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-refresh-32.png"/>
                 </MenuItem.Icon>
               </MenuItem>
               <Separator/>
-              <MenuItem Header="New Folder" Click="OnNewFolderClick">
+              <MenuItem Header="{loc:Tr Mobile.Explorer.NewFolder}" Click="OnNewFolderClick">
                 <MenuItem.Icon>
                   <Image Width="24" Height="24" Stretch="Uniform" Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-newfolder-32.png"/>
                 </MenuItem.Icon>
               </MenuItem>
               <Separator/>
-              <MenuItem Header="Show All Drives">
+              <MenuItem Header="{loc:Tr Mobile.Explorer.ShowAllDrives}">
                 <MenuItem.Template>
                   <ControlTemplate>
                     <Border Padding="4,2" Background="Transparent">
@@ -186,7 +187,7 @@
                         <CheckBox IsChecked="{Binding ShowAllDrives}" VerticalAlignment="Center"/>
                         <Image Width="24" Height="24" Stretch="Uniform"
                                Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-drives-40.png"/>
-                        <TextBlock Text="Show All Drives" FontSize="15" VerticalAlignment="Center"
+                        <TextBlock Text="{loc:Tr Mobile.Explorer.ShowAllDrives}" FontSize="15" VerticalAlignment="Center"
                                    Foreground="{StaticResource TextBrush}"/>
                       </StackPanel>
                     </Border>
@@ -204,7 +205,7 @@
                      Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-browse-disabled-40.png"
                      IsVisible="{Binding #BrowseToolbarBtn.IsEnabled, Converter={StaticResource BoolInverse}}"/>
             </Grid>
-            <TextBlock Text="Folders" FontSize="11" HorizontalAlignment="Center"
+            <TextBlock Text="{loc:Tr Mobile.Explorer.Folders}" FontSize="11" HorizontalAlignment="Center"
                        Foreground="{StaticResource TextMutedBrush}"/>
           </StackPanel>
         </Button>
@@ -214,13 +215,13 @@
                 IsEnabled="{Binding CanModifyFiles}">
           <Button.Flyout>
             <MenuFlyout>
-              <MenuItem Header="Rename" Click="OnRenameClick">
+              <MenuItem Header="{loc:Tr Mobile.Explorer.Rename}" Click="OnRenameClick">
                 <MenuItem.Icon>
                   <Image Width="24" Height="24" Stretch="Uniform" Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-rename-32.png"/>
                 </MenuItem.Icon>
               </MenuItem>
               <Separator/>
-              <MenuItem Header="Delete" Click="OnDeleteClick" Foreground="{StaticResource DangerBrush}">
+              <MenuItem Header="{loc:Tr Mobile.Explorer.Delete}" Click="OnDeleteClick" Foreground="{StaticResource DangerBrush}">
                 <MenuItem.Icon>
                   <Image Width="24" Height="24" Stretch="Uniform" Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-delete-32.png"/>
                 </MenuItem.Icon>
@@ -236,7 +237,7 @@
                      Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-file-disabled-40.png"
                      IsVisible="{Binding #ModifyBtn.IsEnabled, Converter={StaticResource BoolInverse}}"/>
             </Grid>
-            <TextBlock Text="Files" FontSize="11" HorizontalAlignment="Center"
+            <TextBlock Text="{loc:Tr Mobile.Explorer.Files}" FontSize="11" HorizontalAlignment="Center"
                        Foreground="{StaticResource TextMutedBrush}"/>
           </StackPanel>
         </Button>
@@ -246,18 +247,18 @@
                 IsEnabled="{Binding CanModifyFiles}">
           <Button.Flyout>
             <MenuFlyout>
-              <MenuItem Header="Upload Files" Click="OnUploadFilesClick">
+              <MenuItem Header="{loc:Tr Mobile.Explorer.UploadFiles}" Click="OnUploadFilesClick">
                 <MenuItem.Icon>
                   <Image Width="24" Height="24" Stretch="Uniform" Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-upload-40.png"/>
                 </MenuItem.Icon>
               </MenuItem>
-              <MenuItem Header="Upload Folder" Click="OnUploadFolderClick">
+              <MenuItem Header="{loc:Tr Mobile.Explorer.UploadFolder}" Click="OnUploadFolderClick">
                 <MenuItem.Icon>
                   <Image Width="24" Height="24" Stretch="Uniform" Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-folder-upload-40.png"/>
                 </MenuItem.Icon>
               </MenuItem>
               <Separator/>
-              <MenuItem Header="Upload ZIP &amp; Extract" Click="OnUploadZipClick">
+              <MenuItem Header="{loc:Tr Mobile.Explorer.UploadZip}" Click="OnUploadZipClick">
                 <MenuItem.Icon>
                   <Image Width="24" Height="24" Stretch="Uniform" Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-archive-32.png"/>
                 </MenuItem.Icon>
@@ -273,7 +274,7 @@
                      Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-upload-disabled-40.png"
                      IsVisible="{Binding #UploadBtn.IsEnabled, Converter={StaticResource BoolInverse}}"/>
             </Grid>
-            <TextBlock Text="Upload" FontSize="11" HorizontalAlignment="Center"
+            <TextBlock Text="{loc:Tr Mobile.Explorer.Upload}" FontSize="11" HorizontalAlignment="Center"
                        Foreground="{StaticResource TextMutedBrush}"/>
           </StackPanel>
         </Button>
@@ -291,7 +292,7 @@
                      Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-download-disabled-40.png"
                      IsVisible="{Binding #DownloadBtn.IsEnabled, Converter={StaticResource BoolInverse}}"/>
             </Grid>
-            <TextBlock Text="Download" FontSize="11" HorizontalAlignment="Center"
+            <TextBlock Text="{loc:Tr Mobile.Explorer.Download}" FontSize="11" HorizontalAlignment="Center"
                        Foreground="{StaticResource TextMutedBrush}"/>
           </StackPanel>
         </Button>
@@ -405,8 +406,8 @@
           <Image Source="avares://XBVault/Assets/Views/MobileFileExplorer/mobilefileexplorer-warning-20.png"
                  Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Top" Margin="0,2,0,0"/>
           <StackPanel Grid.Column="1" Spacing="2">
-            <TextBlock Text="Web Portal mode" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}"/>
-            <TextBlock Text="Navigation uses Xbox Web Portal (REST)." FontSize="11"
+            <TextBlock Text="{loc:Tr Mobile.Explorer.PortalModeTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}"/>
+            <TextBlock Text="{loc:Tr Mobile.Explorer.PortalModeHint}" FontSize="11"
                        Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
           </StackPanel>
         </Grid>

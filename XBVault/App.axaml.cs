@@ -41,6 +41,9 @@ public partial class App : Application
                 Logger.Error($"Pre-flight error: {e}");
         }
 
+        // Initialize localization from saved preference before constructing any views
+        LocalizationService.Instance.Initialize(SettingsService.Current.Language);
+
         // Apply saved log level from settings
         var savedLevel = SettingsService.Current.MinLogLevel;
         Logger.MinLevel = savedLevel switch
@@ -106,13 +109,13 @@ public partial class App : Application
         {
             var ex = e.ExceptionObject as Exception;
             Logger.Fatal(ex ?? new InvalidOperationException("Unknown"), "AppDomain unhandled exception");
-            ShowErrorDialogSafe("Fatal Error", "An unrecoverable error occurred.", ex?.ToString() ?? "Unknown error", ErrorDialogType.Error);
+            ShowErrorDialogSafe(Loc.T("App.FatalErrorTitle"), Loc.T("App.FatalErrorDescription"), ex?.ToString() ?? Loc.T("App.UnknownError"), ErrorDialogType.Error);
         };
 
         TaskScheduler.UnobservedTaskException += (_, e) =>
         {
             Logger.Error(e.Exception, "Unobserved task exception");
-            ShowErrorDialogSafe("Task Error", "An unhandled error occurred in a background task.", e.Exception.ToString(), ErrorDialogType.Error);
+            ShowErrorDialogSafe(Loc.T("App.TaskErrorTitle"), Loc.T("App.TaskErrorDescription"), e.Exception.ToString(), ErrorDialogType.Error);
             e.SetObserved();
         };
 
@@ -121,7 +124,7 @@ public partial class App : Application
             dispatcher.UnhandledException += (_, e) =>
             {
                 Logger.Error(e.Exception, "Dispatcher unhandled exception");
-                ShowErrorDialogSafe("Error", "An unexpected error occurred in the UI.", e.Exception.ToString(), ErrorDialogType.Error);
+                ShowErrorDialogSafe(Loc.T("App.UiErrorTitle"), Loc.T("App.UiErrorDescription"), e.Exception.ToString(), ErrorDialogType.Error);
                 e.Handled = true;
             };
         }
@@ -266,7 +269,7 @@ public partial class App : Application
                 rootPanel.Children.Remove(splash);
                 rootPanel.Children.Add(new TextBlock
                 {
-                    Text = $"Android init failed:\n{fullMsg}",
+                    Text = Loc.F("App.AndroidInitFailed", fullMsg),
                     TextWrapping = Avalonia.Media.TextWrapping.Wrap,
                     Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.Red),
                     FontSize = 12,
@@ -283,10 +286,10 @@ public partial class App : Application
         while (!task.IsFinished)
             await Task.Delay(100);
         if (task.IsFailed)
-            notifications.Notify("Autoconnect failed", "Could not connect to the Xbox console.",
+            notifications.Notify(Loc.T("App.AutoconnectFailedTitle"), Loc.T("App.AutoconnectFailedMessage"),
                 "avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-status-error-20.png");
         else if (task.Status == BackgroundTaskStatus.Succeeded)
-            notifications.Notify("Connected", "Connected to the Xbox console.",
+            notifications.Notify(Loc.T("App.ConnectedTitle"), Loc.T("App.ConnectedMessage"),
                 "avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-status-success-20.png");
     }
 
@@ -317,9 +320,9 @@ public partial class App : Application
                     {
                         DataContext = new MobileErrorDialogViewModel
                         {
-                            Title = "Update Available",
-                            Description = $"XB Homebrew Vault {release.TagName} is available. You are currently running {BuildInfo.DisplayVersion}.",
-                            Details = "Visit the releases page to download the latest version.",
+                            Title = Loc.T("App.UpdateAvailableTitle"),
+                            Description = Loc.F("App.UpdateAvailableDescription", release.TagName, BuildInfo.DisplayVersion),
+                            Details = Loc.T("App.UpdateAvailableDetailsVisit"),
                             DialogType = ErrorDialogType.Info,
                             DownloadUrl = releaseUrl
                         }
@@ -339,14 +342,14 @@ public partial class App : Application
             var downloadUrl = GitHubReleaseCheckerService.GetZipDownloadUrl(
                 release, System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier);
             var dlg = new ErrorDialog(
-                "Update Available",
-                $"XB Homebrew Vault {release.TagName} is available. You are currently running {BuildInfo.DisplayVersion}.",
+                Loc.T("App.UpdateAvailableTitle"),
+                Loc.F("App.UpdateAvailableDescription", release.TagName, BuildInfo.DisplayVersion),
                 downloadUrl is null
-                    ? "Visit the releases page to download the latest version."
-                    : "Download the ZIP and extract it to a new folder to use the latest version.",
+                    ? Loc.T("App.UpdateAvailableDetailsVisit")
+                    : Loc.T("App.UpdateAvailableDetailsZip"),
                 ErrorDialogType.Info)
             {
-                DownloadLabel = downloadUrl is null ? "Open releases" : "Download ZIP"
+                DownloadLabel = downloadUrl is null ? Loc.T("App.OpenReleases") : Loc.T("App.DownloadZip")
             };
             dlg.DownloadAction = () =>
             {

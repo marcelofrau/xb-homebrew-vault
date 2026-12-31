@@ -44,12 +44,12 @@ public partial class MobileConnectionView : UserControl
                     if (!success && DataContext is ConnectionViewModel vm)
                     {
                         var lines = vm.OutputLines;
-                        var detail = lines.Count > 0 ? string.Join("\n", lines.TakeLast(5)) : "Connection failed";
+                        var detail = lines.Count > 0 ? string.Join("\n", lines.TakeLast(5)) : Loc.T("Mobile.Connection.FailedDetail");
                         var msg = detail.Contains("PASSWORD REJECTED") || detail.Contains("ACCESS DENIED")
-                            ? "Check your credentials in Settings and try again."
+                            ? Loc.T("Mobile.Connection.ErrorAuth")
                             : detail.Contains("BUSY SIGNAL") || detail.Contains("NO CARRIER") || detail.Contains("NO ANSWER")
-                                ? "Xbox may be off or unreachable. Verify it's powered on and on the same network."
-                                : "Verify your Xbox connection settings and try again.";
+                                ? Loc.T("Mobile.Connection.ErrorUnreachable")
+                                : Loc.T("Mobile.Connection.ErrorGeneric");
 
                         var errorType = detail.Contains("PASSWORD REJECTED") || detail.Contains("ACCESS DENIED")
                             ? ErrorDialogType.Warn
@@ -59,7 +59,7 @@ public partial class MobileConnectionView : UserControl
                         {
                             DataContext = new MobileErrorDialogViewModel
                             {
-                                Title = "Connection Failed",
+                                Title = Loc.T("Mobile.Connection.FailedTitle"),
                                 Description = msg,
                                 Details = detail,
                                 DialogType = errorType

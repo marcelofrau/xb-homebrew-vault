@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileToolResultView"
              x:DataType="views:MobileToolResultViewModel"
              Background="{StaticResource BgBrush}">
@@ -20,7 +21,7 @@
                 IsVisible="{Binding IsLoading}"
                 HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
       <ProgressBar IsIndeterminate="True" Width="200"/>
-      <TextBlock Text="Loading..." FontSize="14"
+      <TextBlock Text="{loc:Tr Mobile.Common.Loading}" FontSize="14"
                  Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
     </StackPanel>
 

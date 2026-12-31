@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileScreenshotView"
              x:DataType="views:MobileScreenshotViewModel"
              Background="{StaticResource BgBrush}">
@@ -21,7 +22,7 @@
                 IsVisible="{Binding IsCapturing}"
                 HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
       <ProgressBar IsIndeterminate="True" Width="200"/>
-      <TextBlock Text="Capturing..." FontSize="14"
+      <TextBlock Text="{loc:Tr Mobile.Screenshot.Capturing}" FontSize="14"
                  Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
     </StackPanel>
 
@@ -50,7 +51,7 @@
             <Grid ColumnDefinitions="22,Auto" ColumnSpacing="8">
               <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-save-20.png"
                      Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" Text="Save Screenshot" FontSize="15" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr Mobile.Screenshot.Save}" FontSize="15" VerticalAlignment="Center"/>
             </Grid>
           </Button>
           <Button Grid.Column="1" Command="{Binding CaptureScreenshotCommand}"
@@ -58,7 +59,7 @@
             <Grid ColumnDefinitions="22,Auto" ColumnSpacing="8">
               <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-screenshot-20.png"
                      Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" Text="Capture New" FontSize="15" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr Mobile.Screenshot.CaptureNew}" FontSize="15" VerticalAlignment="Center"/>
             </Grid>
           </Button>
         </Grid>
@@ -71,14 +72,14 @@
                 HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20">
       <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-screenshot-100.png"
              Width="64" Height="64" Stretch="Uniform" Opacity="0.4"/>
-      <TextBlock Text="No screenshot captured yet" FontSize="14"
+      <TextBlock Text="{loc:Tr Mobile.Screenshot.Empty}" FontSize="14"
                  Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
       <Button Command="{Binding CaptureScreenshotCommand}"
               Padding="24,16" HorizontalAlignment="Center">
         <Grid ColumnDefinitions="22,Auto" ColumnSpacing="8">
           <Image Source="avares://XBVault/Assets/Views/ToolsView/tools-screenshot-20.png"
                  Width="22" Height="22" Stretch="Uniform" VerticalAlignment="Center"/>
-          <TextBlock Grid.Column="1" Text="Capture Screenshot" FontSize="15" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Mobile.Screenshot.Capture}" FontSize="15" VerticalAlignment="Center"/>
         </Grid>
       </Button>
     </StackPanel>

@@ -158,7 +158,7 @@ public partial class UsbPermissionViewModel : ObservableObject
             IsDriveValid = true;
             ValidationMessage = isNtfs
                 ? null
-                : "Drive is not NTFS. Formatting to NTFS is optional but recommended for Xbox compatibility.";
+                : Loc.T("UsbPermission.Validation.NotNtfs");
         }
         else
         {
@@ -237,7 +237,7 @@ public partial class UsbPermissionViewModel : ObservableObject
 
         Logger.Info($"ApplyAsync: starting for drive {SelectedDrive.DriveLetter}");
         IsApplying = true;
-        ApplyProgressText = "Applying permissions...";
+        ApplyProgressText = Loc.T("UsbPermission.Progress.Applying");
         CurrentStep = 3;
 
         // Minimum 1s delay so spinner is visible
@@ -256,7 +256,7 @@ public partial class UsbPermissionViewModel : ObservableObject
             var errors = new List<string>();
 
             // Step 1: enumerate top-level items (skip protected system dirs)
-            ApplyProgressText = "Enumerating drive contents...";
+            ApplyProgressText = Loc.T("UsbPermission.Progress.Enumerating");
             var entries = Directory.EnumerateFileSystemEntries(driveRoot).ToList();
             var items = new List<string>();
             foreach (var entry in entries)
@@ -274,18 +274,18 @@ public partial class UsbPermissionViewModel : ObservableObject
             // Step 2: run every icacls in ONE elevated batch (single UAC prompt).
             // Volume-root ACL changes need admin; per-item elevation would pop
             // UAC once per entry. Output goes to a temp file we parse after.
-            ApplyProgressText = "Setting permissions...";
+            ApplyProgressText = Loc.T("UsbPermission.Progress.Setting");
             var (ok, message) = await RunElevatedIcaclsAsync(driveRoot, items);
             if (ok)
             {
                 ApplySuccess = true;
-                ResultMessage = "Drive ready for Xbox!";
+                ResultMessage = Loc.T("UsbPermission.Result.Ready");
                 ResultDetails = null;
             }
             else
             {
                 ApplySuccess = false;
-                ResultMessage = "Failed to apply permissions on some items";
+                ResultMessage = Loc.T("UsbPermission.Result.PartialFailure");
                 ResultDetails = message;
             }
         }
@@ -293,7 +293,7 @@ public partial class UsbPermissionViewModel : ObservableObject
         {
             Logger.Error(ex, "ApplyAsync: exception");
             ApplySuccess = false;
-            ResultMessage = "Failed to apply permissions";
+            ResultMessage = Loc.T("UsbPermission.Result.Failure");
             ResultDetails = ex.Message;
         }
 
@@ -359,7 +359,7 @@ public partial class UsbPermissionViewModel : ObservableObject
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {
             Logger.Warn("RunElevatedIcaclsAsync: UAC declined by user");
-            return (false, "Administrator permission was declined. The drive was not modified.");
+            return (false, Loc.T("UsbPermission.Error.UacDeclined"));
         }
         finally
         {
@@ -376,14 +376,14 @@ public partial class UsbPermissionViewModel : ObservableObject
         // Root marker
         var rootBlock = ExtractBlock(output, "===TARGET:ROOT===");
         if (rootBlock is not null && BlockFailed(rootBlock))
-            errors.Add($"Root ({driveRoot}\\: {(BlockReason(rootBlock) ?? "Access is denied")})");
+            errors.Add(Loc.F("UsbPermission.Error.RootEntry", driveRoot, BlockReason(rootBlock) ?? Loc.T("UsbPermission.Error.AccessDenied")));
 
         for (int i = 0; i < items.Count; i++)
         {
             var block = ExtractBlock(output, $"===TARGET:{i}===");
             if (block is null || !BlockFailed(block)) continue;
             var name = Path.GetFileName(items[i]);
-            errors.Add($"{name}: {BlockReason(block) ?? "Access is denied"}");
+            errors.Add($"{name}: {BlockReason(block) ?? Loc.T("UsbPermission.Error.AccessDenied")}");
         }
 
         return (errors.Count == 0, errors.Count == 0 ? null : string.Join("\n", errors.Take(10)));
@@ -411,7 +411,7 @@ public partial class UsbPermissionViewModel : ObservableObject
 
     internal static string? BlockReason(string block)
     {
-        return block.Contains("denied", StringComparison.OrdinalIgnoreCase) ? "Access is denied" : null;
+        return block.Contains("denied", StringComparison.OrdinalIgnoreCase) ? Loc.T("UsbPermission.Error.AccessDenied") : null;
     }
 
     private static void TryDelete(string path)

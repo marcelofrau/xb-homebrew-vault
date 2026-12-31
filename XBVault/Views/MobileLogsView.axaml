@@ -6,6 +6,7 @@ xmlns:logmodel="using:XBVault.Services"
 xmlns:converters="using:XBVault.Converters"
              xmlns:controls="using:XBVault.Controls"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileLogsView"
              x:DataType="vm:LogsViewModel"
              Background="{StaticResource BgBrush}">
@@ -27,7 +28,7 @@ xmlns:converters="using:XBVault.Converters"
   <Grid RowDefinitions="Auto,Auto,*">
 
     <!-- Title bar -->
-    <views:MobileTitleBar Grid.Row="0" x:Name="TitleBar" Title="LOGS" ShowAppIcon="False" ShowBackButton="True"/>
+    <views:MobileTitleBar Grid.Row="0" x:Name="TitleBar" Title="{loc:Tr Mobile.Logs.Title}" ShowAppIcon="False" ShowBackButton="True"/>
 
     <!-- Toolbar: auto-scroll + share -->
     <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}"
@@ -37,7 +38,7 @@ xmlns:converters="using:XBVault.Converters"
         <StackPanel Orientation="Horizontal" Spacing="6">
           <CheckBox IsChecked="{Binding AutoScroll}"
                     FontSize="13" Foreground="White"/>
-          <TextBlock Text="Auto-scroll" FontSize="13"
+          <TextBlock Text="{loc:Tr Mobile.Logs.AutoScroll}" FontSize="13"
                      Foreground="White" VerticalAlignment="Center"/>
         </StackPanel>
 
@@ -48,7 +49,7 @@ xmlns:converters="using:XBVault.Converters"
           <Grid ColumnDefinitions="18,8,Auto" ColumnSpacing="6">
             <Image Source="avares://XBVault/Assets/Views/LogsView/logs-save-20.png"
                    Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="2" Text="Save" FontSize="14"
+            <TextBlock Grid.Column="2" Text="{loc:Tr Mobile.Logs.Save}" FontSize="14"
                        VerticalAlignment="Center" Foreground="White"/>
           </Grid>
         </Button>
@@ -58,7 +59,7 @@ xmlns:converters="using:XBVault.Converters"
           <Grid ColumnDefinitions="18,8,Auto" ColumnSpacing="6">
             <Image Source="avares://XBVault/Assets/Views/LogsView/logs-send-20.png"
                    Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="2" Text="Share" FontSize="14"
+            <TextBlock Grid.Column="2" Text="{loc:Tr Mobile.Logs.Share}" FontSize="14"
                        VerticalAlignment="Center" Foreground="White"/>
           </Grid>
         </Button>
@@ -110,7 +111,7 @@ xmlns:converters="using:XBVault.Converters"
           <StackPanel Spacing="10" HorizontalAlignment="Center">
             <controls:CdSpinner HorizontalAlignment="Center" Width="48" Height="48"
                                 ShowText="False"/>
-            <TextBlock x:Name="UploadStatusText" Text="Uploading logs..."
+            <TextBlock x:Name="UploadStatusText" Text="{loc:Tr Mobile.Logs.Uploading}"
                        FontSize="13" Foreground="White" HorizontalAlignment="Center"/>
           </StackPanel>
         </Border>

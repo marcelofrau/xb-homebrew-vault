@@ -45,7 +45,7 @@ public partial class MobileSetupWizardView : UserControl
     {
         InitializeComponent();
 
-        _addressBox = MakeTextBox("e.g. 192.168.1.100");
+        _addressBox = MakeTextBox(Loc.T("Mobile.SetupWizard.AddressPlaceholder"));
         _addressBox.TextChanged += (_, _) => UpdateNextEnabled();
         _addressBox.TextChanged += (_, _) => ValidateAddress();
 
@@ -57,7 +57,7 @@ public partial class MobileSetupWizardView : UserControl
 
         _httpsCheck = new CheckBox
         {
-            Content = "Use HTTPS (recommended)",
+            Content = Loc.T("Mobile.SetupWizard.UseHttps"),
             FontSize = 14,
             FontFamily = BodyFont,
             Foreground = FindBrush("TextBrush"),
@@ -65,13 +65,13 @@ public partial class MobileSetupWizardView : UserControl
             Margin = new Thickness(0, 4, 0, 0)
         };
 
-        _usernameBox = MakeTextBox("e.g. DevPortalUser");
+        _usernameBox = MakeTextBox(Loc.T("Mobile.SetupWizard.UsernamePlaceholder"));
         _usernameBox.TextChanged += (_, _) => UpdateNextEnabled();
         _usernameBox.TextChanged += (_, _) => ValidateUsername();
 
         _passwordBox = new TextBox
         {
-            PlaceholderText = "Password",
+            PlaceholderText = Loc.T("Mobile.SetupWizard.Password"),
             FontSize = 15,
             FontFamily = BodyFont,
             PasswordChar = '*',
@@ -101,8 +101,8 @@ public partial class MobileSetupWizardView : UserControl
         _usernameBox.Text = vm.Username ?? "";
         _passwordBox.Text = vm.Password ?? "";
 
-        Wizard.InitSteps("Setup Wizard", ["Welcome", "Console", "Auth", "Ready"]);
-        Wizard.SetWizardTitle("Setup Wizard");
+        Wizard.InitSteps(Loc.T("Mobile.SetupWizard.Title"), [Loc.T("Mobile.SetupWizard.Step.Welcome"), Loc.T("Mobile.SetupWizard.Step.Console"), Loc.T("Mobile.SetupWizard.Step.Auth"), Loc.T("Mobile.SetupWizard.Step.Ready")]);
+        Wizard.SetWizardTitle(Loc.T("Mobile.SetupWizard.Title"));
 
         _httpsCheck.PropertyChanged += (_, _) => UpdateNextEnabled();
 
@@ -121,12 +121,12 @@ public partial class MobileSetupWizardView : UserControl
         var text = _portBox.Text ?? "";
         if (string.IsNullOrWhiteSpace(text))
         {
-            SetFieldInvalid(_portBox, _portError, "Port is required");
+            SetFieldInvalid(_portBox, _portError, Loc.T("Mobile.Validation.PortRequired"));
             return;
         }
         if (!int.TryParse(text, out var portVal) || portVal < 1 || portVal > 65535)
         {
-            SetFieldInvalid(_portBox, _portError, "Must be 1-65535");
+            SetFieldInvalid(_portBox, _portError, Loc.T("Mobile.Validation.PortRange"));
             return;
         }
         SetFieldInvalid(_portBox, _portError, "");
@@ -135,13 +135,13 @@ public partial class MobileSetupWizardView : UserControl
     private void ValidateUsername()
     {
         var valid = !string.IsNullOrWhiteSpace(_usernameBox.Text);
-        SetFieldInvalid(_usernameBox, _usernameError, valid ? "" : "Username is required");
+        SetFieldInvalid(_usernameBox, _usernameError, valid ? "" : Loc.T("Mobile.Validation.UsernameRequired"));
     }
 
     private void ValidatePassword()
     {
         var valid = !string.IsNullOrWhiteSpace(_passwordBox.Text);
-        SetFieldInvalid(_passwordBox, _passwordError, valid ? "" : "Password is required");
+        SetFieldInvalid(_passwordBox, _passwordError, valid ? "" : Loc.T("Mobile.Validation.PasswordRequired"));
     }
 
     private static void SetFieldInvalid(TextBox box, TextBlock errorBlock, string error)
@@ -220,7 +220,7 @@ public partial class MobileSetupWizardView : UserControl
 
         content.Children.Add(new TextBlock
         {
-            Text = "Welcome to XB Homebrew Vault",
+            Text = Loc.T("Mobile.SetupWizard.WelcomeHeading"),
             FontFamily = TitleFont,
             FontSize = 20,
             FontWeight = FontWeight.Bold,
@@ -232,9 +232,9 @@ public partial class MobileSetupWizardView : UserControl
         var descCard = MakeCard();
         var descStack = new StackPanel { Spacing = 8 };
         descStack.Children.Add(MakeRichText(
-            "This wizard will help you connect to your Xbox in ",
-            ("Developer Mode", true),
-            ". Make sure your Xbox is powered on and in Developer Mode before continuing."));
+            Loc.T("Mobile.SetupWizard.WelcomeBefore"),
+            (Loc.T("Mobile.SetupWizard.WelcomeHighlight"), true),
+            Loc.T("Mobile.SetupWizard.WelcomeAfter")));
         descCard.Child = descStack;
         content.Children.Add(descCard);
 
@@ -246,7 +246,7 @@ public partial class MobileSetupWizardView : UserControl
             Padding = new Thickness(0),
             Content = new TextBlock
             {
-                Text = "Learn more about Xbox Developer Mode",
+                Text = Loc.T("Mobile.SetupWizard.LearnMore"),
                 FontFamily = BodyFont,
                 FontSize = 13,
                 Foreground = FindBrush("AccentBrush"),
@@ -260,7 +260,7 @@ public partial class MobileSetupWizardView : UserControl
 
         content.Children.Add(new TextBlock
         {
-            Text = "Tap Next to begin.",
+            Text = Loc.T("Mobile.SetupWizard.TapNext"),
             FontFamily = BodyFont,
             FontSize = 13,
             Foreground = FindBrush("TextDimBrush"),
@@ -277,11 +277,11 @@ public partial class MobileSetupWizardView : UserControl
 
         var card = MakeCard();
         var cardContent = new StackPanel { Spacing = 12 };
-        cardContent.Children.Add(MakeFieldLabel("IP Address"));
+        cardContent.Children.Add(MakeFieldLabel(Loc.T("Mobile.SetupWizard.IpAddress")));
         cardContent.Children.Add(_addressBox);
         _addressError = MakeErrorText();
         cardContent.Children.Add(_addressError);
-        cardContent.Children.Add(MakeFieldLabel("Port"));
+        cardContent.Children.Add(MakeFieldLabel(Loc.T("Mobile.SetupWizard.Port")));
         cardContent.Children.Add(_portBox);
         _portError = MakeErrorText();
         cardContent.Children.Add(_portError);
@@ -293,7 +293,7 @@ public partial class MobileSetupWizardView : UserControl
         tipCard.Background = new SolidColorBrush(Color.FromArgb(30, 0x22, 0x9A, 0x3C));
         tipCard.Child = new TextBlock
         {
-            Text = "Find your Xbox IP in Settings > Developer Mode > Network. Both devices must be on the same network.",
+            Text = Loc.T("Mobile.SetupWizard.ConsoleTip"),
             FontFamily = BodyFont,
             FontSize = 12,
             Foreground = FindBrush("TextMutedBrush"),
@@ -310,11 +310,11 @@ public partial class MobileSetupWizardView : UserControl
 
         var card = MakeCard();
         var cardContent = new StackPanel { Spacing = 12 };
-        cardContent.Children.Add(MakeFieldLabel("Username"));
+        cardContent.Children.Add(MakeFieldLabel(Loc.T("Mobile.SetupWizard.Username")));
         cardContent.Children.Add(_usernameBox);
         _usernameError = MakeErrorText();
         cardContent.Children.Add(_usernameError);
-        cardContent.Children.Add(MakeFieldLabel("Password"));
+        cardContent.Children.Add(MakeFieldLabel(Loc.T("Mobile.SetupWizard.Password")));
         cardContent.Children.Add(_passwordBox);
         _passwordError = MakeErrorText();
         cardContent.Children.Add(_passwordError);
@@ -325,7 +325,7 @@ public partial class MobileSetupWizardView : UserControl
         tipCard.Background = new SolidColorBrush(Color.FromArgb(30, 0x22, 0x9A, 0x3C));
         tipCard.Child = new TextBlock
         {
-            Text = "These are the credentials you use to access Xbox Device Portal in your browser.",
+            Text = Loc.T("Mobile.SetupWizard.AuthTip"),
             FontFamily = BodyFont,
             FontSize = 12,
             Foreground = FindBrush("TextMutedBrush"),
@@ -342,20 +342,20 @@ public partial class MobileSetupWizardView : UserControl
 
         var card = MakeCard();
         var cardStack = new StackPanel { Spacing = 10 };
-        (_sumAddress, var row0) = MakeSummaryRow("Address");
+        (_sumAddress, var row0) = MakeSummaryRow(Loc.T("Mobile.SetupWizard.SummaryAddress"));
         cardStack.Children.Add(row0);
-        (_sumPort, var row1) = MakeSummaryRow("Port");
+        (_sumPort, var row1) = MakeSummaryRow(Loc.T("Mobile.SetupWizard.Port"));
         cardStack.Children.Add(row1);
         (_sumHttps, var row2) = MakeSummaryRow("HTTPS");
         cardStack.Children.Add(row2);
-        (_sumUsername, var row3) = MakeSummaryRow("Username");
+        (_sumUsername, var row3) = MakeSummaryRow(Loc.T("Mobile.SetupWizard.Username"));
         cardStack.Children.Add(row3);
         card.Child = cardStack;
         content.Children.Add(card);
 
         var openCheck = new CheckBox
         {
-            Content = "Open connection window after setup",
+            Content = Loc.T("Mobile.SetupWizard.OpenConnectionAfter"),
             FontSize = 13,
             FontFamily = BodyFont,
             Foreground = FindBrush("TextBrush"),
@@ -378,21 +378,21 @@ public partial class MobileSetupWizardView : UserControl
         switch (step)
         {
             case 0:
-                Wizard.SetStepHero("setupwizard-wizard-100.png", "Welcome", "Xbox Developer Mode Setup");
+                Wizard.SetStepHero("setupwizard-wizard-100.png", Loc.T("Mobile.SetupWizard.Step.Welcome"), Loc.T("Mobile.SetupWizard.Hero.WelcomeSubtitle"));
                 Wizard.SetStepContent(0, _step0Content);
                 Wizard.SetFinishMode(false);
                 Wizard.SetNextButtonEnabled(true);
                 break;
             case 1:
-                Wizard.SetStepHero("setupwizard-wizard-100.png", "Xbox Console",
-                    "Enter the IP address of your Xbox in Developer Mode");
+                Wizard.SetStepHero("setupwizard-wizard-100.png", Loc.T("Mobile.SetupWizard.Hero.ConsoleTitle"),
+                    Loc.T("Mobile.SetupWizard.Hero.ConsoleSubtitle"));
                 Wizard.SetStepContent(1, _step1Content);
                 Wizard.SetFinishMode(false);
                 UpdateNextEnabled();
                 break;
             case 2:
-                Wizard.SetStepHero("setupwizard-wizard-100.png", "Authentication",
-                    "Enter the credentials for your Xbox Device Portal");
+                Wizard.SetStepHero("setupwizard-wizard-100.png", Loc.T("Mobile.SetupWizard.Hero.AuthTitle"),
+                    Loc.T("Mobile.SetupWizard.Hero.AuthSubtitle"));
                 Wizard.SetStepContent(2, _step2Content);
                 Wizard.SetFinishMode(false);
                 UpdateNextEnabled();
@@ -400,12 +400,12 @@ public partial class MobileSetupWizardView : UserControl
             case 3:
                 _sumAddress.Text = _addressBox.Text ?? "";
                 _sumPort.Text = _portBox.Text ?? "";
-                _sumHttps.Text = _httpsCheck.IsChecked == true ? "Yes" : "No";
+                _sumHttps.Text = _httpsCheck.IsChecked == true ? Loc.T("Mobile.Common.Yes") : Loc.T("Mobile.Common.No");
                 _sumUsername.Text = _usernameBox.Text ?? "";
-                Wizard.SetStepHero("setupwizard-wizard-100.png", "Ready to Connect",
-                    "Review your settings before saving");
+                Wizard.SetStepHero("setupwizard-wizard-100.png", Loc.T("Mobile.SetupWizard.Hero.ReadyTitle"),
+                    Loc.T("Mobile.SetupWizard.Hero.ReadySubtitle"));
                 Wizard.SetStepContent(3, _step3Content);
-                Wizard.SetFinishMode(true, "Finish");
+                Wizard.SetFinishMode(true, Loc.T("Mobile.Common.Finish"));
                 Wizard.SetNextButtonEnabled(true);
                 break;
         }

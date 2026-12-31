@@ -1,10 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:XBVault.ViewModels"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.DiscordPopup"
         Classes="dialogWindow"
         x:DataType="vm:DiscordPopupViewModel"
-        Title="XBVault - Join Our Community"
+        Title="{loc:Tr Discord.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         WindowStartupLocation="CenterOwner"
         Width="360"
@@ -48,14 +49,14 @@
             PointerPressed="OnTitleBarPointerPressed"
             Background="#2D2D3D">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="Join Our Community"
+        <TextBlock Text="{loc:Tr Discord.Title}"
                    Foreground="White"
                    FontSize="14"
                    FontWeight="Bold"
                    VerticalAlignment="Center"
                    Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Body -->
@@ -69,7 +70,7 @@
                    Stretch="Uniform"
                    VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1"
-                       Text="Choose a server to join for support and discussion:"
+                       Text="{loc:Tr Discord.Subtitle}"
                        FontSize="13"
                        Foreground="{StaticResource TextMutedBrush}"
                        TextWrapping="Wrap"

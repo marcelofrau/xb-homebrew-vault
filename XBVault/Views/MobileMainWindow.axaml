@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:XBVault.ViewModels"
              xmlns:views="using:XBVault.Views"
+             xmlns:loc="using:XBVault.Localization"
              x:Class="XBVault.Views.MobileMainWindow"
              x:DataType="vm:MainViewModel"
              Background="{StaticResource BgBrush}">
@@ -95,7 +96,7 @@
                           ShowBackButton="False">
       <views:MobileTitleBar.RightContent>
         <Button Classes="TabBtn" Width="52" Height="52"
-                ToolTip.Tip="Connection" Click="OnConnectionClick">
+                ToolTip.Tip="{loc:Tr Mobile.Main.ConnectionTooltip}" Click="OnConnectionClick">
           <Image x:Name="ConnectionIcon"
                  Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-connect-32.png"
                  Width="26" Height="26" Stretch="Uniform"/>
@@ -113,14 +114,14 @@
                   <StackPanel Orientation="Horizontal" Spacing="14">
                     <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-bell-20.png"
                            Width="24" Height="24" Stretch="Uniform"/>
-                    <TextBlock Text="Notifications" VerticalAlignment="Center" FontSize="15"/>
+                    <TextBlock Text="{loc:Tr Mobile.Main.MenuNotifications}" VerticalAlignment="Center" FontSize="15"/>
                   </StackPanel>
                 </Button>
                 <Button Classes="HamburgerItem" Click="OnMenuJobs" IsVisible="False">
                   <StackPanel Orientation="Horizontal" Spacing="14">
                     <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-tasks-20.png"
                            Width="24" Height="24" Stretch="Uniform"/>
-                    <TextBlock Text="Jobs" VerticalAlignment="Center" FontSize="15"/>
+                    <TextBlock Text="{loc:Tr Mobile.Main.MenuJobs}" VerticalAlignment="Center" FontSize="15"/>
                   </StackPanel>
                 </Button>
                 <Border Height="1" Background="{StaticResource BorderBrush}" Margin="10,6" IsVisible="False"/>
@@ -128,14 +129,14 @@
                   <StackPanel Orientation="Horizontal" Spacing="14">
                     <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-settings-32.png"
                            Width="24" Height="24" Stretch="Uniform"/>
-                    <TextBlock Text="Settings" VerticalAlignment="Center" FontSize="15"/>
+                    <TextBlock Text="{loc:Tr Mobile.Main.MenuSettings}" VerticalAlignment="Center" FontSize="15"/>
                   </StackPanel>
                 </Button>
                 <Button Classes="HamburgerItem" Click="OnMenuLogs">
                   <StackPanel Orientation="Horizontal" Spacing="14">
                     <Image Source="avares://XBVault/Assets/Views/LogsView/logs-eventlog-20.png"
                            Width="24" Height="24" Stretch="Uniform"/>
-                    <TextBlock Text="Logs" VerticalAlignment="Center" FontSize="15"/>
+                    <TextBlock Text="{loc:Tr Mobile.Main.MenuLogs}" VerticalAlignment="Center" FontSize="15"/>
                   </StackPanel>
                 </Button>
                 <Border Height="1" Background="{StaticResource BorderBrush}" Margin="10,6"/>
@@ -143,7 +144,7 @@
                   <StackPanel Orientation="Horizontal" Spacing="14">
                     <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-about-32.png"
                            Width="24" Height="24" Stretch="Uniform"/>
-                    <TextBlock Text="About" VerticalAlignment="Center" FontSize="15"/>
+                    <TextBlock Text="{loc:Tr Mobile.Main.MenuAbout}" VerticalAlignment="Center" FontSize="15"/>
                   </StackPanel>
                 </Button>
               </StackPanel>
@@ -179,7 +180,7 @@
               <Image x:Name="TabBrowseIcon"
                      Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-browse-32.png"
                      Width="32" Height="32" Stretch="Uniform"/>
-              <TextBlock x:Name="TabBrowseLabel" Text="Browse"
+              <TextBlock x:Name="TabBrowseLabel" Text="{loc:Tr Mobile.Main.TabBrowse}"
                          FontSize="12" FontWeight="SemiBold"
                          FontFamily="{StaticResource BodyFont}"
                          HorizontalAlignment="Center"/>
@@ -191,7 +192,7 @@
               <Image x:Name="TabInstalledIcon"
                      Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-installed-32.png"
                      Width="32" Height="32" Stretch="Uniform"/>
-              <TextBlock x:Name="TabInstalledLabel" Text="Installed"
+              <TextBlock x:Name="TabInstalledLabel" Text="{loc:Tr Mobile.Main.TabInstalled}"
                          FontSize="12" FontWeight="SemiBold"
                          FontFamily="{StaticResource BodyFont}"
                          HorizontalAlignment="Center"/>
@@ -203,7 +204,7 @@
               <Image x:Name="TabFilesIcon"
                      Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-fileexplorer-32.png"
                      Width="32" Height="32" Stretch="Uniform"/>
-              <TextBlock x:Name="TabFilesLabel" Text="Explorer"
+              <TextBlock x:Name="TabFilesLabel" Text="{loc:Tr Mobile.Main.TabExplorer}"
                          FontSize="12" FontWeight="SemiBold"
                          FontFamily="{StaticResource BodyFont}"
                          HorizontalAlignment="Center"/>
@@ -215,7 +216,7 @@
               <Image x:Name="TabToolsIcon"
                      Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-tools-32.png"
                      Width="32" Height="32" Stretch="Uniform"/>
-              <TextBlock x:Name="TabToolsLabel" Text="Tools"
+              <TextBlock x:Name="TabToolsLabel" Text="{loc:Tr Mobile.Main.TabTools}"
                          FontSize="12" FontWeight="SemiBold"
                          FontFamily="{StaticResource BodyFont}"
                          HorizontalAlignment="Center"/>

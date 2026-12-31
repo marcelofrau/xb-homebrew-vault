@@ -97,7 +97,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         else
         {
             UninstallDetailFailed = true;
-            UninstallResultMessage = $"Failed to uninstall \"{pkg.Name}\". Check the connection and try again.";
+            UninstallResultMessage = Loc.F("Browse.UninstallFailed", pkg.Name);
         }
     }
 
@@ -123,10 +123,10 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         {
             Logger.Info("User aborted install");
             _installCts.Cancel();
-            InstallStatus = "Aborted by user";
+            InstallStatus = Loc.T("Browse.InstallAbortedStatus");
             InstallComplete = true;
             InstallSuccess = false;
-            InstallResultMessage = "Install aborted.";
+            InstallResultMessage = Loc.T("Browse.InstallAbortedMessage");
         }
     }
 
@@ -154,8 +154,31 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         _versionChecker = versionChecker;
         _migrationService = migrationService;
         _authService.ConnectionChanged += OnConnectionChanged;
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
         IsConnected = _authService.IsConnected;
         Logger.Debug("BrowseViewModel created");
+    }
+
+    private string _allCategoryLabel = Loc.T("Browse.CategoryAll");
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        var newAll = Loc.T("Browse.CategoryAll");
+        if (Categories.Count > 0 && Categories[0] != newAll)
+        {
+            var wasAll = string.IsNullOrEmpty(SelectedCategory) || SelectedCategory == _allCategoryLabel;
+            _allCategoryLabel = newAll;
+            Categories[0] = newAll;
+            if (wasAll)
+                SelectedCategory = newAll;
+        }
+        else
+        {
+            _allCategoryLabel = newAll;
+        }
+        OnPropertyChanged(nameof(UpdateAllButtonText));
+        OnPropertyChanged(nameof(UpdateAllTooltip));
+        RaiseDetailDerived();
     }
 
     private void OnConnectionChanged(bool connected)
@@ -187,13 +210,13 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     }
 
     public ObservableCollection<CatalogItem> Items { get; } = [];
-    public ObservableCollection<string> Categories { get; } = ["All"];
+    public ObservableCollection<string> Categories { get; } = [Loc.T("Browse.CategoryAll")];
 
     [ObservableProperty]
     private string _searchText = string.Empty;
 
     [ObservableProperty]
-    private string _selectedCategory = "All";
+    private string _selectedCategory = Loc.T("Browse.CategoryAll");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Cursor))]
@@ -208,10 +231,10 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     private int _outdatedCount;
 
     public bool CanUpdateAll => IsConnected && !IsLoading && OutdatedCount > 0;
-    public string UpdateAllButtonText => OutdatedCount > 0 ? $"Update All ({OutdatedCount})" : "Update All";
+    public string UpdateAllButtonText => OutdatedCount > 0 ? Loc.F("Browse.UpdateAllCount", OutdatedCount) : Loc.T("Browse.UpdateAll");
     public string UpdateAllTooltip => OutdatedCount > 0
-        ? $"Update all {OutdatedCount} outdated app(s)"
-        : "All installed apps are up to date";
+        ? Loc.F("Browse.UpdateAllTooltipCount", OutdatedCount)
+        : Loc.T("Browse.UpdateAllTooltipUpToDate");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Cursor))]
@@ -324,7 +347,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string DetailUpdateButtonText => NeedsSelectedMigration ? "Update & migrate data" : "Update";
+    public string DetailUpdateButtonText => NeedsSelectedMigration ? Loc.T("Browse.UpdateAndMigrateData") : Loc.T("Browse.Update");
 
     public string? DetailStatusText
     {
@@ -335,10 +358,10 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             var installedVersion = SelectedInstalledPackage?.Version ?? item.MatchedInstalledPackage?.Version;
             installedVersion = string.IsNullOrWhiteSpace(installedVersion) ? null : installedVersion;
             if (DetailOutdated)
-                return $"Update available — {installedVersion ?? "?"} → {FirstWord(item.Version)}";
+                return Loc.F("Browse.StatusUpdateAvailable", installedVersion ?? "?", FirstWord(item.Version));
             return installedVersion is null
-                ? "Installed"
-                : $"Installed — v{installedVersion}";
+                ? Loc.T("Browse.StatusInstalled")
+                : Loc.F("Browse.StatusInstalledVersion", installedVersion);
         }
     }
 
@@ -699,7 +722,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             Logger.Warn($"Refusing install for Windows tool: {SelectedItem.Name}");
             InstallComplete = true;
             InstallSuccess = false;
-            InstallResultMessage = "This is a Windows tool — not installable on Xbox.";
+            InstallResultMessage = Loc.T("Browse.WindowsToolNotInstallable");
             return;
         }
         if (!await _authService.EnsureConnectedAsync())
@@ -707,7 +730,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             Logger.Info("Xbox not connected — cannot install");
             InstallComplete = true;
             InstallSuccess = false;
-            InstallResultMessage = "Not connected. Connect via sidebar first.";
+            InstallResultMessage = Loc.T("Browse.NotConnectedConnectSidebar");
             return;
         }
 
@@ -722,7 +745,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         InstallResultMessage = null;
         InstallProgress = 0;
         PackageProgress = 0;
-        InstallStatus = "Preparing download...";
+        InstallStatus = Loc.T("Browse.PreparingDownload");
         PackageStatus = "";
         CurrentFile = "";
         Logger.Info($"Install starting: {itemName} from {itemUrl}");
@@ -797,7 +820,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
 
                 result = migration.Success
                     ? InstallResult.Ok()
-                    : InstallResult.Fail(InstallFailureStage.Install, migration.Message ?? "Migration failed.");
+                    : InstallResult.Fail(InstallFailureStage.Install, migration.Message ?? Loc.T("Browse.MigrationFailed"));
             }
             else
             {
@@ -814,7 +837,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             }
             else if (result.Success)
             {
-                InstallStatus = "✓ Complete!";
+                InstallStatus = Loc.T("Browse.InstallComplete");
                 InstallComplete = true;
                 InstallSuccess = true;
                 InstallResultMessage = null;
@@ -823,10 +846,10 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             }
             else
             {
-                InstallStatus = "✗ Install failed";
+                InstallStatus = Loc.T("Browse.InstallFailedStatus");
                 InstallComplete = true;
                 InstallSuccess = false;
-                InstallResultMessage = result.Message ?? "Install failed";
+                InstallResultMessage = result.Message ?? Loc.T("Browse.InstallFailed");
                 InstallProgress = 0;
                 Logger.Error($"Install failed: {itemName} (stage={result.Stage})");
             }
@@ -840,7 +863,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             Logger.Error(ex, $"Install crashed for {itemName}");
             InstallComplete = true;
             InstallSuccess = false;
-            InstallResultMessage = $"Unexpected error: {ex.Message}";
+            InstallResultMessage = Loc.F("Browse.UnexpectedError", ex.Message);
             InstallProgress = 0;
         }
         finally
@@ -859,12 +882,13 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             .OrderBy(c => c)
             .ToList();
 
+        _allCategoryLabel = Loc.T("Browse.CategoryAll");
         Categories.Clear();
-        Categories.Add("All");
+        Categories.Add(_allCategoryLabel);
         foreach (var cat in cats)
             Categories.Add(cat);
 
-        SelectedCategory = "All";
+        SelectedCategory = _allCategoryLabel;
         Logger.Debug($"Categories rebuilt: {Categories.Count - 1} categories loaded");
     }
 
@@ -882,7 +906,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
                 (i.Developer?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false));
         }
 
-        if (SelectedCategory != "All")
+        if (!string.IsNullOrEmpty(SelectedCategory) && SelectedCategory != _allCategoryLabel)
             filtered = filtered.Where(i => i.Category == SelectedCategory);
 
         if (!ShowExperimental)
@@ -1016,6 +1040,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
         _thumbnailCts?.Cancel();
         _thumbnailCts?.Dispose();
         GC.SuppressFinalize(this);

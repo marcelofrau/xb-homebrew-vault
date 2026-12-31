@@ -1,8 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.InputDialog"
         Classes="dialogWindow"
-        Title="Input"
+        Title="{loc:Tr InputDialog.Title}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         WindowStartupLocation="CenterOwner"
         Width="380"
@@ -32,7 +33,7 @@
                    VerticalAlignment="Center"
                    Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <Border Grid.Row="1" BorderThickness="0">
@@ -55,7 +56,7 @@
           <TextBox x:Name="InputTextBox"
                    FontSize="14"
                    Padding="8,6"
-                   PlaceholderText="Type here..."
+                   PlaceholderText="{loc:Tr InputDialog.Placeholder}"
                    KeyDown="OnInputKeyDown"/>
 
           <StackPanel Orientation="Horizontal"
@@ -64,14 +65,14 @@
             <Button Click="OnCancelClick"
                     Padding="12,8"
                     MinWidth="90">
-              <TextBlock Text="Cancel"
+              <TextBlock Text="{loc:Tr Common.Cancel}"
                          VerticalAlignment="Center"
                          HorizontalAlignment="Center"/>
             </Button>
             <Button Click="OnOkClick"
                     Padding="12,8"
                     MinWidth="90">
-              <TextBlock Text="OK"
+              <TextBlock Text="{loc:Tr Common.Ok}"
                          VerticalAlignment="Center"
                          HorizontalAlignment="Center"/>
             </Button>

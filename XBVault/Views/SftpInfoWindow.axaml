@@ -1,8 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:XBVault.Localization"
         x:Class="XBVault.Views.SftpInfoWindow"
         Classes="dialogWindow"
-        Title="XBVault - SFTP Connection"
+        Title="{loc:Tr SftpInfo.WindowTitle}"
         Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
         Width="400"
         SizeToContent="Height"
@@ -26,14 +27,14 @@
             PointerPressed="OnTitleBarPointerPressed"
             Background="{StaticResource TitleGradient}">
         <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
-        <TextBlock Text="SFTP Connection"
+        <TextBlock Text="{loc:Tr SftpInfo.Title}"
                    Foreground="#1A1A1A"
                    FontSize="14"
                    FontWeight="Bold"
                    VerticalAlignment="Center"
                    Margin="12,0"/>
         <Button Grid.Column="1" Classes="WindowClose"
-                Click="OnCloseClick" ToolTip.Tip="Close"/>
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
       </Grid>
 
       <!-- Content -->
@@ -51,7 +52,7 @@
                   Padding="12">
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="70,*,Auto">
-                <TextBlock Text="Host:"
+                <TextBlock Text="{loc:Tr SftpInfo.HostLabel}"
                            FontSize="13"
                            VerticalAlignment="Center"
                            Foreground="{StaticResource TextMutedBrush}"/>
@@ -69,14 +70,14 @@
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <Image Source="avares://XBVault/Assets/Views/SftpInfoWindow/sftpinfo-copy-20.png"
                            Width="14" Height="14" Stretch="Uniform"/>
-                    <TextBlock Text="Copy"
+                    <TextBlock Text="{loc:Tr Common.Copy}"
                                VerticalAlignment="Center"
                                Foreground="{StaticResource TextMutedBrush}"/>
                   </StackPanel>
                 </Button>
               </Grid>
               <Grid ColumnDefinitions="70,*,Auto">
-                <TextBlock Text="Port:"
+                <TextBlock Text="{loc:Tr SftpInfo.PortLabel}"
                            FontSize="13"
                            VerticalAlignment="Center"
                            Foreground="{StaticResource TextMutedBrush}"/>
@@ -93,14 +94,14 @@
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <Image Source="avares://XBVault/Assets/Views/SftpInfoWindow/sftpinfo-copy-20.png"
                            Width="14" Height="14" Stretch="Uniform"/>
-                    <TextBlock Text="Copy"
+                    <TextBlock Text="{loc:Tr Common.Copy}"
                                VerticalAlignment="Center"
                                Foreground="{StaticResource TextMutedBrush}"/>
                   </StackPanel>
                 </Button>
               </Grid>
               <Grid ColumnDefinitions="70,*,Auto">
-                <TextBlock Text="User:"
+                <TextBlock Text="{loc:Tr SftpInfo.UserLabel}"
                            FontSize="13"
                            VerticalAlignment="Center"
                            Foreground="{StaticResource TextMutedBrush}"/>
@@ -118,14 +119,14 @@
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <Image Source="avares://XBVault/Assets/Views/SftpInfoWindow/sftpinfo-copy-20.png"
                            Width="14" Height="14" Stretch="Uniform"/>
-                    <TextBlock Text="Copy"
+                    <TextBlock Text="{loc:Tr Common.Copy}"
                                VerticalAlignment="Center"
                                Foreground="{StaticResource TextMutedBrush}"/>
                   </StackPanel>
                 </Button>
               </Grid>
               <Grid ColumnDefinitions="70,*,Auto">
-                <TextBlock Text="Password:"
+                <TextBlock Text="{loc:Tr SftpInfo.PasswordLabel}"
                            FontSize="13"
                            VerticalAlignment="Center"
                            Foreground="{StaticResource TextMutedBrush}"/>
@@ -143,7 +144,7 @@
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <Image Source="avares://XBVault/Assets/Views/SftpInfoWindow/sftpinfo-copy-20.png"
                            Width="14" Height="14" Stretch="Uniform"/>
-                    <TextBlock Text="Copy"
+                    <TextBlock Text="{loc:Tr Common.Copy}"
                                VerticalAlignment="Center"
                                Foreground="{StaticResource TextMutedBrush}"/>
                   </StackPanel>
@@ -163,11 +164,11 @@
                        Foreground="{StaticResource TextDimBrush}"
                        TextWrapping="Wrap"
                        VerticalAlignment="Center"
-                       Text="Credentials from Xbox Dev Mode SMB endpoint. Use with any SFTP client."/>
+                       Text="{loc:Tr SftpInfo.Hint}"/>
           </Grid>
 
           <!-- Close button -->
-          <Button Content="Close"
+          <Button Content="{loc:Tr Common.Close}"
                   HorizontalAlignment="Left"
                   Padding="16,6"
                   Click="OnCloseClick"/>
