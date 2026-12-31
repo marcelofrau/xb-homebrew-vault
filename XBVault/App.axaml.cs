@@ -26,20 +26,8 @@ public partial class App : Application
         Logger.Init();
         Logger.WriteSessionHeader();
 
-        // Log pre-flight repairs from Program.Main
         if (AppBoot.PreFlightReport is { } report)
-        {
-            if (report.SettingsReset)
-                Logger.Warn($"Pre-flight: settings were corrupted, reset to defaults");
-            if (report.CacheCleared)
-                Logger.Warn("Pre-flight: cache was corrupted or incompatible, cleared");
-            if (report.LogDirUnavailable)
-                Logger.Warn("Pre-flight: log directory unavailable, file logging disabled");
-            foreach (var w in report.Warnings)
-                Logger.Warn($"Pre-flight: {w}");
-            foreach (var e in report.Errors)
-                Logger.Error($"Pre-flight error: {e}");
-        }
+            LogPreFlight(report);
 
         // Initialize localization from saved preference before constructing any views
         LocalizationService.Instance.Initialize(SettingsService.Current.Language);
@@ -90,17 +78,45 @@ public partial class App : Application
         }
         else if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var services = AppServices.Create();
-            services.Initialize();
+            var services = AppServices.Create(deferCacheInfo: true);
+            var monitorCancellation = new CancellationTokenSource();
+            desktop.Exit += (_, _) =>
+            {
+                monitorCancellation.Cancel();
+                monitorCancellation.Dispose();
+                services.Update.Stop();
+                services.BackgroundTasks.Stop();
+                services.Relay.Dispose();
+            };
 
-            var splash = new SplashWindow();
-            desktop.MainWindow = splash;
-            splash.Show();
+            var startHidden = AppBoot.StartedAtLogin || SettingsService.Current.StartDesktopInTray;
+            SplashWindow? splash = null;
+            if (!startHidden)
+            {
+                splash = new SplashWindow();
+                desktop.MainWindow = splash;
+                splash.Show();
+            }
 
-            _ = InitAfterSplashAsync(desktop, splash, services);
+            InitDesktopAsync(desktop, splash, services, monitorCancellation.Token)
+                .FireAndForget("Desktop startup");
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static void LogPreFlight(PreFlightReport report)
+    {
+        if (report.SettingsReset)
+            Logger.Warn("Pre-flight: settings were corrupted, reset to defaults");
+        if (report.CacheCleared)
+            Logger.Warn("Pre-flight: cache was corrupted or incompatible, cleared");
+        if (report.LogDirUnavailable)
+            Logger.Warn("Pre-flight: log directory unavailable, file logging disabled");
+        foreach (var warning in report.Warnings)
+            Logger.Warn($"Pre-flight: {warning}");
+        foreach (var error in report.Errors)
+            Logger.Error($"Pre-flight error: {error}");
     }
 
     private static void SetupGlobalExceptionHandling()
@@ -181,44 +197,56 @@ public partial class App : Application
         }
     }
 
-    private static async Task InitAfterSplashAsync(
+    private async Task InitDesktopAsync(
         IClassicDesktopStyleApplicationLifetime desktop,
-        SplashWindow splash,
-        AppServices services)
+        SplashWindow? splash,
+        AppServices services,
+        CancellationToken ct)
     {
-        // Let the splash render before constructing the main window.
         await Dispatcher.Yield(DispatcherPriority.Background);
-        Logger.Debug("Building main window after splash");
+        if (ct.IsCancellationRequested)
+            return;
 
-        await UIHelpers.RunOnUIAsync(async () =>
+        services.Settings.EnableDesktopStartupSettings();
+        desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+        var tray = new DesktopTray(this, desktop, services.Main, services.Relay, services.Notifications, CreateMainWindow);
+        desktop.Exit += (_, _) => tray.Dispose();
+
+        DesktopXboxConnectionMonitor.RunAsync(services.Auth, services.Main, services.Settings, ct)
+            .FireAndForget("Desktop Xbox connection monitor");
+
+        if (splash is not null)
         {
+            tray.OpenWindow();
+            splash.Close();
+        }
+        AppBoot.ApplyPendingDesktopActivation();
+
+        MainWindow CreateMainWindow()
+        {
+            LogPreFlight(PreFlightChecker.CheckCache());
+            services.Initialize();
+            services.Settings.UpdateCacheInfo();
             var main = new MainWindow
             {
                 DataContext = services.Main
             };
 
-            desktop.MainWindow = main;
-            main.Show();
-            Logger.Debug("Desktop: UI wiring starting");
-
             var ui = new DesktopUiActions(services, main);
             ui.Wire();
 
-            // kick off background loads
-            _ = services.Browse.LoadCatalogCommand.ExecuteAsync(null);
-            // Installed packages loaded only on explicit refresh (manual connect)
+            async void OnFirstOpen(object? sender, EventArgs e)
+            {
+                main.Opened -= OnFirstOpen;
+                await Dispatcher.Yield(DispatcherPriority.Background);
+                _ = services.Browse.LoadCatalogCommand.ExecuteAsync(null);
+                await ui.RunStartupAsync();
+                _ = CheckForUpdatesAsync(main);
+            }
 
-            // File explorer: manual init via Browse button
-
-            splash.Close();
-
-            // First-run wizard, undecryptable-password prompt and autoconnect
-            await ui.RunStartupAsync();
-            Logger.Debug("Desktop: startup sequence complete");
-
-            // Auto-update check
-            _ = CheckForUpdatesAsync(main);
-        });
+            main.Opened += OnFirstOpen;
+            return main;
+        }
     }
 
     private static async Task InitAndroidAfterSplashAsync(
@@ -281,18 +309,6 @@ public partial class App : Application
         }
     }
 
-    internal static async Task NotifyAutoconnectResultAsync(NotificationCenterService notifications, BackgroundTask task)
-    {
-        while (!task.IsFinished)
-            await Task.Delay(100);
-        if (task.IsFailed)
-            notifications.Notify(Loc.T("App.AutoconnectFailedTitle"), Loc.T("App.AutoconnectFailedMessage"),
-                "avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-status-error-20.png");
-        else if (task.Status == BackgroundTaskStatus.Succeeded)
-            notifications.Notify(Loc.T("App.ConnectedTitle"), Loc.T("App.ConnectedMessage"),
-                "avares://XBVault/Assets/Views/FileExplorerView/fileexplorer-status-success-20.png");
-    }
-
     internal static async Task CheckForUpdatesAsync(Window? main = null)
     {
         try
@@ -338,6 +354,9 @@ public partial class App : Application
                 });
                 return;
             }
+
+            if (main is { IsVisible: false })
+                return;
 
             var downloadUrl = GitHubReleaseCheckerService.GetZipDownloadUrl(
                 release, System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier);

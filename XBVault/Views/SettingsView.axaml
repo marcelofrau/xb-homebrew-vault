@@ -477,11 +477,38 @@
                            FontSize="12"
                            Foreground="{StaticResource TextMutedBrush}"
                            TextWrapping="Wrap"/>
+                <TextBlock Text="{loc:Tr DesktopStartup.AutoConnectRequired}"
+                           IsVisible="{Binding StartDesktopAtLogin}" FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
               </StackPanel>
               <CheckBox Grid.Column="1"
-                        IsChecked="{Binding AutoConnect}"
+                         IsChecked="{Binding DesktopAutoConnect}"
+                         IsEnabled="{Binding CanChangeDesktopAutoConnect}"
                         VerticalAlignment="Center"/>
             </Grid>
+
+            <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{loc:Tr DesktopStartup.Login}" FontSize="13"/>
+                <TextBlock Text="{loc:Tr DesktopStartup.LoginDescription}" FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <CheckBox IsChecked="{Binding StartDesktopAtLogin}" Grid.Column="1"
+                        VerticalAlignment="Center"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{loc:Tr DesktopStartup.Tray}" FontSize="13"/>
+                <TextBlock Text="{loc:Tr DesktopStartup.TrayDescription}" FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <CheckBox IsChecked="{Binding StartDesktopInTray}" Grid.Column="1"
+                        VerticalAlignment="Center"/>
+            </Grid>
+
+            <TextBlock IsVisible="{Binding DesktopStartupError}"
+                       Text="{loc:Tr DesktopStartup.Error}" FontSize="12" TextWrapping="Wrap"/>
 
             <!-- Update check interval -->
             <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">

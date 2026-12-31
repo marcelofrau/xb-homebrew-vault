@@ -71,6 +71,24 @@ public class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void DesktopStartup_ForcesAutoconnectWhileSelected()
+    {
+        var cache = new CacheService(Path.Combine(_dir, "cache"));
+        var vm = new SettingsViewModel(new FakeAuth(), cache);
+        vm.AutoConnect = false;
+
+        vm.StartDesktopAtLogin = true;
+        vm.DesktopAutoConnect = false;
+
+        Assert.True(vm.DesktopAutoConnect);
+        Assert.False(vm.CanChangeDesktopAutoConnect);
+
+        vm.StartDesktopAtLogin = false;
+        Assert.True(vm.CanChangeDesktopAutoConnect);
+        Assert.False(vm.DesktopAutoConnect);
+    }
+
+    [Fact]
     public void Validation_FlagsInvalidPortAndAddress_AndTracksUnsavedChanges()
     {
         var cache = new CacheService(Path.Combine(_dir, "cache"));

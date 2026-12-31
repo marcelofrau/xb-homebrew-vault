@@ -1,8 +1,11 @@
+using System.Net;
+using System.Reflection;
 using XBVault.Models;
 using XBVault.Services;
 
 namespace XBVault.Tests;
 
+[Collection("GlobalSettings")]
 public class EnsureConnectedTests
 {
     private sealed class FakeAuth : XboxAuthService
@@ -160,5 +163,58 @@ public class EnsureConnectedTests
         Assert.True(results[0]);
         Assert.True(results[1]);
         Assert.Equal(1, auth.TestAttempts);
+    }
+
+    [Fact]
+    public async Task DesktopProbe_RecoversRelayAndHonorsManualDisconnect()
+    {
+        var savedAutoConnect = SettingsService.Current.AutoConnect;
+        SettingsService.Current.AutoConnect = true;
+        try
+        {
+            using var auth = new XboxAuthService();
+            auth.Configure(BaseUrl, User, Password);
+            var status = HttpStatusCode.ServiceUnavailable;
+            using var portal = new HttpClient(new StubHttpMessageHandler(request =>
+            {
+                Assert.Equal("/api/os/info", request.RequestUri!.AbsolutePath);
+                return new HttpResponseMessage(status);
+            })) { BaseAddress = new Uri(BaseUrl) };
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            using var original = auth.Http;
+            typeof(XboxAuthService).GetField("_http", flags)!.SetValue(auth, portal);
+            using var relay = new CompanionRelayService(auth, preferredTcpPort: 0, udpDiscoveryPort: 0,
+                enablePushRegistration: false);
+
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var ct = timeout.Token;
+            Assert.False(await auth.CheckDesktopConnectionAsync(confirmLoss: false, ct));
+            Assert.False(relay.IsRunning);
+
+            status = HttpStatusCode.OK;
+            Assert.True(await auth.CheckDesktopConnectionAsync(confirmLoss: false, ct));
+            Assert.True(relay.IsRunning);
+            var originalToken = relay.Token;
+
+            status = HttpStatusCode.ServiceUnavailable;
+            Assert.False(await auth.CheckDesktopConnectionAsync(confirmLoss: false, ct));
+            Assert.True(relay.IsRunning);
+            Assert.False(await auth.CheckDesktopConnectionAsync(confirmLoss: true, ct));
+            Assert.False(relay.IsRunning);
+            Assert.True(auth.IsConfigured);
+
+            status = HttpStatusCode.OK;
+            Assert.True(await auth.CheckDesktopConnectionAsync(confirmLoss: false, ct));
+            Assert.True(relay.IsRunning);
+            Assert.NotEqual(originalToken, relay.Token);
+
+            auth.Disconnect();
+            Assert.Null(await auth.CheckDesktopConnectionAsync(confirmLoss: false, ct));
+            Assert.False(relay.IsRunning);
+        }
+        finally
+        {
+            SettingsService.Current.AutoConnect = savedAutoConnect;
+        }
     }
 }

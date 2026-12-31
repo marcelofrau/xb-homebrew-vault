@@ -89,6 +89,19 @@ public class BackgroundTaskService
         _ = RunJobLoopAsync(entry);
     }
 
+    internal void UnregisterJob(string name)
+    {
+        JobEntry? entry;
+        lock (_gate)
+        {
+            if (!_jobs.Remove(name, out entry))
+                return;
+        }
+
+        entry.StopSource.Cancel();
+        RemoveScheduled(entry.ScheduledTask);
+    }
+
     private void RemoveScheduled(BackgroundTask scheduled)
     {
         PostToUi(() => ScheduledJobs.Remove(scheduled));

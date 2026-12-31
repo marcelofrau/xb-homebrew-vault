@@ -20,6 +20,7 @@ public class InstalledAppUpdateService
     private readonly NotificationCenterService _notifications;
     private readonly BackgroundTaskService _backgroundTasks;
     private int _scanInFlight;
+    private bool _started;
 
     public Func<CatalogItem, Task>? OpenUpdateDialogAsync { get; set; }
 
@@ -39,13 +40,18 @@ public class InstalledAppUpdateService
 
     public void Start()
     {
+        if (_started) return;
+        _started = true;
         _authService.ConnectionChanged += OnConnectionChanged;
         _backgroundTasks.RegisterJob(JobName, ReadInterval, RunScanAsync, canCancel: true);
     }
 
     public void Stop()
     {
+        if (!_started) return;
+        _started = false;
         _authService.ConnectionChanged -= OnConnectionChanged;
+        _backgroundTasks.UnregisterJob(JobName);
     }
 
     private static TimeSpan ReadInterval()

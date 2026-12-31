@@ -75,6 +75,12 @@ public static class AppUrls
     public const string XFilesUwp =
         "https://github.com/marcelofrau/x-files-uwp";
 
+    public const string UwpCompanionRepo =
+        "https://github.com/marcelofrau/xb-homebrew-vault-uwp";
+
+    public const string RelayGuide =
+        "https://github.com/marcelofrau/xb-homebrew-vault-uwp/blob/main/docs/relay-guide.md";
+
     public static string GoFileUpload(string server) => string.Format(CultureInfo.InvariantCulture, GoFileUploadFormat, server);
 
     public static string GoFileContents(string server, string contentId) => string.Format(CultureInfo.InvariantCulture, GoFileContentsFormat, server, contentId);

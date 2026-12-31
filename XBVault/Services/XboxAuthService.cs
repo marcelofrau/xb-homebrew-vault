@@ -30,6 +30,7 @@ public class XboxAuthService : IXboxAuthService
     private readonly int _maxResponseBodyLogLength = 2000;
 
     public event Action<bool>? ConnectionChanged;
+    internal event Action? ConnectionConfigurationChanged;
 
     public XboxAuthService()
     {
@@ -50,10 +51,6 @@ public class XboxAuthService : IXboxAuthService
         var auth = Convert.ToBase64String(
             System.Text.Encoding.UTF8.GetBytes($"{username}:{password}"));
 
-        _baseUrl = baseUrl;
-        _username = username;
-        _password = password;
-
         Uri baseUri;
         try
         {
@@ -64,6 +61,11 @@ public class XboxAuthService : IXboxAuthService
             Logger.Error(ex, $"XboxAuthService: invalid baseUrl '{baseUrl}' — skipping configure");
             return;
         }
+
+        var configurationChanged = !MatchesConfiguration(baseUrl, username, password);
+        _baseUrl = baseUrl;
+        _username = username;
+        _password = password;
 
         // Fresh client each call — BaseAddress freezes after first request
         var handler = new HttpClientHandler
@@ -93,10 +95,25 @@ public class XboxAuthService : IXboxAuthService
         oldHandler?.Dispose();
         _configured = true;
         Logger.Debug("XboxAuthService configured");
+        if (configurationChanged)
+        {
+            _lastAutoConnectFailAt = null;
+            _smbPassword = null;
+            if (_connected)
+            {
+                _connected = false;
+                ConnectionChanged?.Invoke(false);
+            }
+            ConnectionConfigurationChanged?.Invoke();
+        }
     }
+
+    internal bool MatchesConfiguration(string baseUrl, string username, string password) =>
+        _configured && _baseUrl == baseUrl && _username == username && _password == password;
 
     public bool IsConfigured => _configured;
     public bool IsConnected => _connected;
+    internal bool CanMonitorConnection => _configured && !_userDisconnected && SettingsService.Current.AutoConnect;
     public string? SmbPassword => _smbPassword;
     public string? Host => _baseUrl is not null ? new Uri(_baseUrl).Host : null;
 
@@ -154,9 +171,12 @@ public class XboxAuthService : IXboxAuthService
 
     public void MarkConnected()
     {
+        var wasManuallyDisconnected = _userDisconnected;
         _connected = true;
         _userDisconnected = false;
         ConnectionChanged?.Invoke(true);
+        if (wasManuallyDisconnected)
+            ConnectionConfigurationChanged?.Invoke();
         Logger.Debug("XboxAuthService marked as connected");
     }
 
@@ -178,6 +198,57 @@ public class XboxAuthService : IXboxAuthService
         };
         _http = new HttpClient(_handler) { Timeout = TimeSpan.FromSeconds(30) };
         _transferHttp = new HttpClient(_handler) { Timeout = Timeout.InfiniteTimeSpan };
+        ConnectionConfigurationChanged?.Invoke();
+    }
+
+    // The desktop monitor reuses the authenticated client and only needs the response status.
+    // Keep an offline console configured so normal requests and the Relay can resume on recovery.
+    internal async Task<bool?> CheckDesktopConnectionAsync(bool confirmLoss, CancellationToken ct)
+    {
+        await _connectLock.WaitAsync(ct);
+        try
+        {
+            if (!CanMonitorConnection)
+                return null;
+
+            var http = _http;
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(5));
+            bool reachable;
+            try
+            {
+                using var response = await http.GetAsync("/api/os/info", HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+                reachable = response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or ObjectDisposedException)
+            {
+                ct.ThrowIfCancellationRequested();
+                reachable = false;
+            }
+
+            ct.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(http, _http) || !CanMonitorConnection)
+                return null;
+
+            if (reachable && !_connected)
+            {
+                _lastAutoConnectFailAt = null;
+                MarkConnected();
+            }
+            else if (!reachable && _connected && confirmLoss)
+            {
+                _connected = false;
+                _csrfToken = null;
+                _smbPassword = null;
+                Logger.Info("Xbox Device Portal is unavailable; waiting to reconnect");
+                ConnectionChanged?.Invoke(false);
+            }
+            return reachable;
+        }
+        finally
+        {
+            _connectLock.Release();
+        }
     }
 
     public virtual async Task<ConnectionTestResult> TestConnectionAsync(CancellationToken ct = default)
@@ -266,6 +337,9 @@ public class XboxAuthService : IXboxAuthService
 
             Configure(_baseUrl, _username, _password);
             var result = await TestConnectionAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            if (_userDisconnected)
+                return false;
             if (result.Success)
             {
                 MarkConnected();
@@ -348,6 +422,44 @@ public class XboxAuthService : IXboxAuthService
         if (!string.IsNullOrEmpty(_csrfToken))
             req.Headers.Add("X-CSRF-Token", _csrfToken);
         return await _http.SendAsync(req);
+    }
+
+    /// <summary>
+    /// Transparent streaming forwarder for <see cref="CompanionRelayService"/>.
+    /// Injects Basic Auth + CSRF token for mutating methods and returns as soon as
+    /// response headers arrive so large uploads and downloads stream without buffering.
+    /// </summary>
+    internal async Task<HttpResponseMessage> RelayForwardAsync(
+        HttpMethod method,
+        string url,
+        HttpContent? content,
+        IReadOnlyDictionary<string, string>? extraHeaders,
+        CancellationToken ct)
+    {
+        var mutating = method == HttpMethod.Post
+            || method == HttpMethod.Put
+            || method == HttpMethod.Delete
+            || method == HttpMethod.Patch;
+        if (mutating)
+            await EnsureCsrfTokenAsync();
+
+        // Build absolute URI from BaseAddress authority + verbatim relative target so
+        // percent-encoded backslashes (%5C) in Xbox WDP filesystem paths are never rewritten.
+        var baseAuthority = TransferHttp.BaseAddress?.GetLeftPart(UriPartial.Authority) ?? string.Empty;
+        var reqUri = !string.IsNullOrEmpty(baseAuthority)
+            ? new Uri(baseAuthority + url)
+            : new Uri(url, UriKind.RelativeOrAbsolute);
+        var req = new HttpRequestMessage(method, reqUri) { Content = content };
+        if (mutating && !string.IsNullOrEmpty(_csrfToken))
+            req.Headers.Add("X-CSRF-Token", _csrfToken);
+
+        if (extraHeaders is not null)
+        {
+            foreach (var (k, v) in extraHeaders)
+                req.Headers.TryAddWithoutValidation(k, v);
+        }
+
+        return await TransferHttp.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
     }
 
     private async Task EnsureCsrfTokenAsync()

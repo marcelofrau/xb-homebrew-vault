@@ -110,6 +110,22 @@
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedRight">
               <StackPanel Width="280" Spacing="2" Margin="6" Background="{StaticResource SurfaceAltBrush}">
+                <Border IsVisible="{Binding IsRelayActive}"
+                        Background="#183A22"
+                        BorderBrush="#46D66E"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,8"
+                        Margin="8,6,8,6">
+                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="#46EE76" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding RelayStatusText}"
+                               Foreground="#C8FCD4"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
                 <Button Classes="HamburgerItem" Click="OnMenuNotifications" IsVisible="False">
                   <StackPanel Orientation="Horizontal" Spacing="14">
                     <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-bell-20.png"

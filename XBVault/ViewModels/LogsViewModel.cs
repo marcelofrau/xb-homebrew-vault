@@ -44,6 +44,7 @@ public partial class LogsViewModel : ObservableObject
         string.IsNullOrEmpty(FilterText) ? "" : Loc.F("Logs.FilterMatches", FilterMatchCount);
 
     private readonly bool _persistSettings;
+    private bool _refreshEnabled = true;
 
     public ObservableCollection<LogEntry> Logs { get; }
     public ObservableCollection<FilteredLogEntry> FilteredLogs { get; } = new();
@@ -59,9 +60,20 @@ public partial class LogsViewModel : ObservableObject
         Logs = entries;
         _persistSettings = persistSettings;
         LogFontSize = ClampLogFontSize(initialFontSize);
-        Logs.CollectionChanged += (_, _) => RebuildFilteredEntries();
+        Logs.CollectionChanged += (_, _) =>
+        {
+            if (_refreshEnabled)
+                RebuildFilteredEntries();
+        };
         LocalizationService.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(FilterMatchText));
         RebuildFilteredEntries();
+    }
+
+    internal void SetRefreshEnabled(bool enabled)
+    {
+        _refreshEnabled = enabled;
+        if (enabled)
+            RebuildFilteredEntries();
     }
 
     partial void OnLogFontSizeChanged(double value)

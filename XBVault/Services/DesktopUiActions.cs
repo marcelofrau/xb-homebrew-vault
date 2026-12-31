@@ -1,4 +1,5 @@
 #nullable enable
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using System;
@@ -38,12 +39,7 @@ public sealed class DesktopUiActions
         _main.BindNotifications(_s.Notifications);
         _main.SetTaskCenter(_s.TaskCenter);
 
-        _main.Closed += (_, _) =>
-        {
-            _main.UnbindNotifications();
-            _s.Update.Stop();
-            _s.BackgroundTasks.Stop();
-        };
+        _main.Closed += (_, _) => _main.UnbindNotifications();
 
         _s.Settings.UiScaleChanged = () => _main.ApplyUiScale();
         _s.Settings.ShowLogsAction = () => _s.Main.SelectedTab = 6;
@@ -65,7 +61,6 @@ public sealed class DesktopUiActions
                     _s.Browse.SelectedItem = catalogItem;
                     return Task.CompletedTask;
                 };
-        _s.Update.Start();
         _s.Browse.OnCatalogLoaded = () =>
         {
             if (_s.Installed is not null)
@@ -74,7 +69,7 @@ public sealed class DesktopUiActions
 
         _s.Main.OnTabChanged = tab =>
         {
-            if (tab == 1)
+            if (tab == 1 && IsForeground)
             {
                 _s.Installed.StartPolling();
                 if (Auth.IsConnected)
@@ -150,7 +145,8 @@ public sealed class DesktopUiActions
         Logger.Debug("Creating SettingsView");
         var settingsView = new SettingsView { DataContext = _s.Settings };
         Logger.Debug("Creating LogsView");
-        var logsView = new LogsView { DataContext = new LogsViewModel() };
+        var logs = new LogsViewModel();
+        var logsView = new LogsView { DataContext = logs };
 
         _main.ViewCarousel.Items.Add(browseView);
         _main.ViewCarousel.Items.Add(installedView);
@@ -159,9 +155,48 @@ public sealed class DesktopUiActions
         _main.ViewCarousel.Items.Add(inspectorView);
         _main.ViewCarousel.Items.Add(settingsView);
         _main.ViewCarousel.Items.Add(logsView);
+
+        var wasForeground = false;
+        void UpdateForeground()
+        {
+            var foreground = IsForeground;
+            if (foreground == wasForeground)
+                return;
+
+            wasForeground = foreground;
+            logs.SetRefreshEnabled(foreground);
+            _s.Browse.SetConnectionRefreshEnabled(foreground);
+            if (foreground)
+            {
+                _s.Update.Start();
+                _ = _s.Update.ScanAsync();
+                if (_s.Main.IsInstalledActive)
+                {
+                    _s.Installed.StartPolling();
+                    if (Auth.IsConnected)
+                        _ = _s.Installed.RefreshPackagesCommand.ExecuteAsync(null);
+                }
+            }
+            else
+            {
+                _s.Installed.StopPolling();
+                _s.Update.Stop();
+            }
+        }
+
+        _main.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Visual.IsVisibleProperty || e.Property == Window.WindowStateProperty)
+                UpdateForeground();
+        };
+        logs.SetRefreshEnabled(false);
+        _s.Browse.SetConnectionRefreshEnabled(false);
+        UpdateForeground();
     }
 
-    /// <summary>First-run wizard, undecryptable-password reconfig prompt and autoconnect.</summary>
+    private bool IsForeground => _main.IsVisible && _main.WindowState != WindowState.Minimized;
+
+    /// <summary>First-run wizard and undecryptable-password reconfiguration prompt.</summary>
     public async Task RunStartupAsync()
     {
         if (!SettingsService.Current.XboxConnection.IsConfigured)
@@ -194,18 +229,6 @@ public sealed class DesktopUiActions
             await pwin.ShowDialog(_main);
             if (pvm.Confirmed && _s.Settings.ReconfigureCredentialsRequested is not null)
                 await _s.Settings.ReconfigureCredentialsRequested();
-        }
-
-        if (SettingsService.Current.AutoConnect && Auth.IsConfigured && !Auth.IsConnected)
-        {
-            var connectTask = _s.BackgroundTasks.RunAsync(Loc.T("Ui.ConnectingToXbox"),
-                async (task, ct) =>
-                {
-                    var ok = await Auth.EnsureConnectedAsync(ct);
-                    if (!ok)
-                        throw new InvalidOperationException(Loc.T("Ui.AutoconnectError"));
-                });
-            _ = App.NotifyAutoconnectResultAsync(_s.Notifications, connectTask);
         }
     }
 
@@ -296,7 +319,7 @@ public sealed class DesktopUiActions
         var exitConfirmed = false;
         _main.Closing += async (_, e) =>
         {
-            if (exitConfirmed) return;
+            if (exitConfirmed || !_main.IsVisible || e.CloseReason == WindowCloseReason.OSShutdown) return;
             e.Cancel = true;
             var confirmVm = new ConfirmViewModel(
                 Loc.T("Ui.ExitTitle"),

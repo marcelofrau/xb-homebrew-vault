@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.0.0] — 2026-12-31
+
+### Added
+
+- **Companion Relay Mode (Desktop & Android)** — connecting to an Xbox in Developer Mode now automatically starts `CompanionRelayService` (cross-platform raw `TcpListener` on port `8766` + `UdpClient` discovery on port `8767`, zero admin/netsh permissions required on Windows and identical support on macOS, Linux, and Android)
+- **Zero-config LAN auto-pairing with XB Homebrew Vault (UWP)** — pushes registration directly to the Xbox UWP app (`POST /api/relay/register`) and responds to `xbv-discover` UDP broadcasts so the console app pairs automatically within seconds and unlocks full Install, Update, Self-Update, Uninstall, Install from URL, and Install from USB directly from the TV
+- **Full streaming LAN Device Portal bridge (ready for XB Homebrew Vault UWP & X-Files)** — per-session 128-bit random `X-Relay-Token` validated in constant time, full Device Portal API forwarding (packages, launch, User Folders / `/api/filesystem/*`, `/ext/smb/*`, system/network/process APIs) with zero-buffering streaming uploads & downloads (`ResponseHeadersRead`), open-proxy protection, and automatic unregister/shutdown on disconnect or exit
+- **Live Relay status indicator (EN / PT-BR / ES)** — emerald `Relay ready` / `Relay paired` badge in the Desktop status bar (with tooltip showing the LAN Relay URL) and Android hamburger menu, plus multilingual user pairing documentation in `docs/relay-guide.md`
+- **Silent desktop startup at sign-in** — opt in under Application settings to run XBVault in the Windows or Linux system tray or macOS menu bar. This keeps Autoconnect enabled. If the configured Xbox goes offline, XBVault waits for it and restores the Relay when it returns. While in the tray, XBVault defers opening the desktop interface and pauses catalog badge refreshes, package polling, and scheduled update checks.
+
+---
+
 ## [2.4.0] — 2026-12-31
 
 ### Added

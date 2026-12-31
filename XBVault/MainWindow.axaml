@@ -744,7 +744,7 @@
 
         <!-- Status Bar -->
         <Border Grid.Row="1" Background="#151515" Padding="12,0">
-          <Grid ColumnDefinitions="Auto,Auto,*">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,*">
             <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-status-notconfigured-16.png"
                    Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
                    IsVisible="{Binding IsNotConfigured}"/>
@@ -761,7 +761,26 @@
                         FontSize="11"
                         VerticalAlignment="Center"
                         Margin="6,0,0,0"/>
-            <TextBlock Grid.Column="2"
+            <Border Grid.Column="2"
+                    IsVisible="{Binding IsRelayActive}"
+                    Background="#183A22"
+                    BorderBrush="#46D66E"
+                    BorderThickness="1"
+                    CornerRadius="9"
+                    Padding="8,1"
+                    Margin="12,0,0,0"
+                    VerticalAlignment="Center"
+                    ToolTip.Tip="{Binding RelayStatusTooltip}">
+              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <Ellipse Width="6" Height="6" Fill="#46EE76" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding RelayStatusText}"
+                           Foreground="#C8FCD4"
+                           FontSize="10"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+            <TextBlock Grid.Column="3"
                         x:Name="VersionText"
                         Foreground="#555"
                         FontSize="11"

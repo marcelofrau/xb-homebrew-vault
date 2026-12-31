@@ -40,7 +40,8 @@ public partial class SettingsViewModel : ObservableObject
     // Called to reopen the setup wizard when a stored password cannot be decrypted
     public Func<Task>? ReconfigureCredentialsRequested { get; set; }
 
-    public SettingsViewModel(IXboxAuthService authService, CacheService cacheService, LocalizationService? localization = null)
+    public SettingsViewModel(IXboxAuthService authService, CacheService cacheService, LocalizationService? localization = null,
+        bool loadCacheInfo = true)
     {
         _authService = authService;
         _cacheService = cacheService;
@@ -54,7 +55,8 @@ public partial class SettingsViewModel : ObservableObject
         _localization.LanguageChanged += OnLanguageChanged;
         LoadSettings();
         CaptureSnapshot();
-        UpdateCacheInfo();
+        if (loadCacheInfo)
+            UpdateCacheInfo();
         Logger.Debug("SettingsViewModel initialized");
     }
 
@@ -124,6 +126,7 @@ public partial class SettingsViewModel : ObservableObject
         _savedAutoConnect = AutoConnect;
         _savedUpdateCheckIntervalMinutes = UpdateCheckIntervalMinutes;
         _savedLanguage = SelectedLanguage?.Code ?? LocalizationService.AutoLanguageCode;
+        _savedStartDesktopInTray = StartDesktopInTray;
         HasUnsavedChanges = false;
         Logger.Debug("Dirty snapshot captured");
     }
@@ -134,7 +137,7 @@ public partial class SettingsViewModel : ObservableObject
         if (e.PropertyName is nameof(Address) or nameof(Port) or nameof(Username)
             or nameof(Password) or nameof(UseHttps) or nameof(SelectedLogLevel)
             or nameof(UiScalePercent) or nameof(AutoConnect) or nameof(UpdateCheckIntervalMinutes)
-            or nameof(SelectedLanguage))
+            or nameof(SelectedLanguage) or nameof(StartDesktopAtLogin) or nameof(StartDesktopInTray))
         {
             RefreshDirtyState();
         }
@@ -151,6 +154,8 @@ public partial class SettingsViewModel : ObservableObject
             || SelectedLogLevel != _savedLogLevel
             || UiScalePercent != _savedUiScalePercent
             || AutoConnect != _savedAutoConnect
+            || StartDesktopAtLogin != _registeredAtLogin
+            || StartDesktopInTray != _savedStartDesktopInTray
             || UpdateCheckIntervalMinutes != _savedUpdateCheckIntervalMinutes
             || !string.Equals(currentLanguage, _savedLanguage, StringComparison.OrdinalIgnoreCase);
         if (dirty != HasUnsavedChanges)
@@ -269,11 +274,12 @@ public partial class SettingsViewModel : ObservableObject
     private int _uiScalePercent = 100;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DesktopAutoConnect))]
     private bool _autoConnect;
 
     partial void OnAutoConnectChanged(bool value)
     {
-        SettingsService.Current.AutoConnect = value;
+        ApplyAutoConnectPreference(value);
         Logger.Info($"Auto-connect set to {value}");
     }
 
@@ -326,6 +332,7 @@ public partial class SettingsViewModel : ObservableObject
     private void LoadSettings()
     {
         LoadFrom(SettingsService.Current);
+        LoadDesktopLoginRegistration();
     }
 
     private void LoadFrom(AppSettings settings)
@@ -342,6 +349,8 @@ public partial class SettingsViewModel : ObservableObject
             UseHttps = conn.UseHttps;
             SelectedLogLevel = settings.MinLogLevel;
             AutoConnect = settings.AutoConnect;
+            StartDesktopAtLogin = false;
+            StartDesktopInTray = _desktopStartupSettingsEnabled && settings.StartDesktopInTray;
             UpdateCheckIntervalMinutes = settings.UpdateCheckIntervalMinutes;
 
             var langCode = string.IsNullOrWhiteSpace(settings.Language)
@@ -435,7 +444,7 @@ public partial class SettingsViewModel : ObservableObject
             && portVal >= 1 && portVal <= 65535;
     }
 
-    private void UpdateCacheInfo()
+    internal void UpdateCacheInfo()
     {
         CacheSizeBytes = _cacheService.GetCacheSizeBytes();
         CacheSizeText = FormatBytes(CacheSizeBytes);
@@ -514,13 +523,20 @@ public partial class SettingsViewModel : ObservableObject
             settings.XboxConnection.UseHttps = UseHttps;
 
             var baseUrl = $"{(UseHttps ? "https" : "http")}://{Address}:{Port}";
-            _authService.Configure(baseUrl, Username, Password);
+            if (_authService is not XboxAuthService auth || !auth.MatchesConfiguration(baseUrl, Username, Password))
+                _authService.Configure(baseUrl, Username, Password);
             Logger.Info($"Connection settings saved: {Address}:{Port} (HTTPS={UseHttps})");
         }
 
+        if (!ApplyDesktopLoginRegistration(StartDesktopAtLogin))
+            return;
+
+        if (_desktopStartupSettingsEnabled)
+            settings.StartDesktopInTray = StartDesktopInTray;
         settings.MinLogLevel = SelectedLogLevel;
         settings.UiScale = UiScalePercent / 100.0;
-        settings.AutoConnect = AutoConnect;
+        AutoConnect = DesktopAutoConnect;
+        ApplyAutoConnectPreference(AutoConnect);
         settings.UpdateCheckIntervalMinutes = UpdateCheckIntervalMinutes;
         settings.Language = SelectedLanguage?.Code ?? LocalizationService.AutoLanguageCode;
 
@@ -691,8 +707,12 @@ public partial class SettingsViewModel : ObservableObject
             if (!ok) return;
         }
         Logger.Info("ResetSettings called");
+        if (!ApplyDesktopLoginRegistration(false))
+            return;
+
         SettingsService.Reset();
         LoadSettings();
+        DesktopAutoConnectPolicyChanged?.Invoke();
         CaptureSnapshot();
         _localization.SetLanguage(SettingsService.Current.Language);
         SavedNotificationText = Loc.T("Settings.Notification.ResetDone");

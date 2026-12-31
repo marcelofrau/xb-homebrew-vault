@@ -52,6 +52,7 @@ Browse and install from the full [Emulation Revival](https://emulationrevival.gi
 | 🔗 | **QR Connect** | Share and receive your Xbox connection as a QR code |
 | ⬆️ | **Sideload Wizard** | Install `.appx`/`.msix`/`.zip` from local files or indirect share links (GoFile, Google Drive, OneDrive) |
 | 🔄 | **Smart Update Detection** | Version overrides resolve Xbox-manifest vs catalog version drift; 10+ matching strategies find updates without false positives |
+| 📡 | **Companion Relay Mode (v3.0)** | Auto-pairs with [XB Homebrew Vault (UWP)](https://github.com/marcelofrau/xb-homebrew-vault-uwp) on your Xbox over LAN so you can install, update, and uninstall directly from the TV ([Pairing Guide](docs/relay-guide.md)) |
 
 ---
 

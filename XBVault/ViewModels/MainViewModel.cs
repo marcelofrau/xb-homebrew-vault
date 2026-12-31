@@ -9,16 +9,21 @@ namespace XBVault.ViewModels;
 public partial class MainViewModel : ObservableObject
 {
     private readonly IXboxAuthService _authService;
+    private readonly CompanionRelayService? _relayService;
 
     private static readonly string[] TabNames = ["Browse", "Installed", "FileExplorer", "Tools", "Inspector", "Settings", "Logs"];
 
-    public MainViewModel(IXboxAuthService authService)
+    public MainViewModel(IXboxAuthService authService, CompanionRelayService? relayService = null)
     {
         _authService = authService;
+        _relayService = relayService;
         _authService.ConnectionChanged += OnConnectionChanged;
+        if (_relayService is not null)
+            _relayService.StateChanged += OnRelayStateChanged;
         LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
         Logger.Debug("MainViewModel initialized");
         UpdateConnectionStatus();
+        UpdateRelayStatus();
     }
 
     private string _connectionStatusKey = "Main.StatusNotConfigured";
@@ -26,13 +31,43 @@ public partial class MainViewModel : ObservableObject
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         ConnectionStatusText = Loc.T(_connectionStatusKey);
+        UpdateRelayStatus();
+    }
+
+    private void OnRelayStateChanged()
+    {
+        void Apply() => UpdateRelayStatus();
+        if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+            Apply();
+        else
+            Avalonia.Threading.Dispatcher.UIThread.Post(Apply);
+    }
+
+    private void UpdateRelayStatus()
+    {
+        if (_relayService is null || !_relayService.IsRunning)
+        {
+            IsRelayActive = false;
+            IsRelayPaired = false;
+            RelayStatusText = string.Empty;
+            RelayStatusTooltip = Loc.T("Relay.TooltipOffline");
+            return;
+        }
+
+        IsRelayActive = true;
+        IsRelayPaired = _relayService.XboxPaired;
+        RelayStatusText = _relayService.XboxPaired
+            ? Loc.T("Relay.BadgePaired")
+            : Loc.T("Relay.BadgeReady");
+        RelayStatusTooltip = _relayService.XboxPaired
+            ? Loc.F("Relay.TooltipPaired", _relayService.RelayUrl)
+            : Loc.F("Relay.TooltipReady", _relayService.RelayUrl);
     }
 
     private void OnConnectionChanged(bool connected)
     {
         IsXboxConnected = connected;
-        _connectionStatusKey = connected ? "Main.StatusConnected" : "Main.StatusDisconnected";
-        ConnectionStatusText = Loc.T(_connectionStatusKey);
+        UpdateConnectionStatus();
     }
 
     public Action? ShowAboutAction { get; set; }
@@ -56,6 +91,23 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isConnecting;
+
+    [ObservableProperty]
+    private bool _isSearchingXbox;
+
+    partial void OnIsSearchingXboxChanged(bool value) => UpdateConnectionStatus();
+
+    [ObservableProperty]
+    private bool _isRelayActive;
+
+    [ObservableProperty]
+    private bool _isRelayPaired;
+
+    [ObservableProperty]
+    private string _relayStatusText = string.Empty;
+
+    [ObservableProperty]
+    private string _relayStatusTooltip = string.Empty;
 
     public bool IsNotConfigured => !IsXboxConnected && !SettingsService.Current.XboxConnection.IsConfigured;
     public bool IsDisconnected => !IsXboxConnected && SettingsService.Current.XboxConnection.IsConfigured;
@@ -113,10 +165,15 @@ public partial class MainViewModel : ObservableObject
 
     public void UpdateConnectionStatus()
     {
-        if (_authService.IsConfigured)
+        if (_authService.IsConnected)
         {
             IsXboxConnected = true;
             _connectionStatusKey = "Main.StatusConnected";
+        }
+        else if (IsSearchingXbox)
+        {
+            IsXboxConnected = false;
+            _connectionStatusKey = "DesktopStartup.SearchingXbox";
         }
         else if (SettingsService.Current.XboxConnection.IsConfigured)
         {

@@ -363,14 +363,18 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
-        if (WindowState == WindowState.Normal)
+        base.OnClosing(e);
+        if (!e.Cancel && IsVisible && WindowState == WindowState.Normal)
         {
             var (designWidth, designHeight) = WindowFitHelper.GetDesignSize(this);
             WindowSettingsService.SaveMainWindowSize(designWidth, designHeight);
         }
+    }
 
-        base.OnClosing(e);
+    protected override void OnClosed(EventArgs e)
+    {
+        LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
+        base.OnClosed(e);
     }
 
     private void OnMinimizeClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

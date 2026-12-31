@@ -13,6 +13,8 @@ public sealed class AppServices
 {
     public XboxAuthService Auth { get; }
 
+    public CompanionRelayService Relay { get; }
+
     public XboxPackageService Package { get; }
 
     public XboxSystemService System { get; }
@@ -65,6 +67,7 @@ public sealed class AppServices
 
     private AppServices(
         XboxAuthService auth,
+        CompanionRelayService relay,
         XboxPackageService package,
         XboxSystemService system,
         XboxNetworkService network,
@@ -92,6 +95,7 @@ public sealed class AppServices
         TaskCenterViewModel taskCenter)
     {
         Auth = auth;
+        Relay = relay;
         Package = package;
         System = system;
         Network = network;
@@ -119,9 +123,10 @@ public sealed class AppServices
         TaskCenter = taskCenter;
     }
 
-    public static AppServices Create()
+    public static AppServices Create(bool deferCacheInfo = false)
     {
         var authService = new XboxAuthService();
+        var relayService = new CompanionRelayService(authService);
         var packageService = new XboxPackageService(authService);
         var systemService = new XboxSystemService(authService);
         var networkService = new XboxNetworkService(authService);
@@ -141,17 +146,17 @@ public sealed class AppServices
         var notificationCenter = new NotificationCenterService();
         var taskCenterViewModel = new TaskCenterViewModel(backgroundTaskService);
 
-        var mainViewModel = new MainViewModel(authService);
+        var mainViewModel = new MainViewModel(authService, relayService);
         var browseViewModel = new BrowseViewModel(installService, authService, packageService, catalogService, overrideService, versionChecker, migrationService);
         var installedViewModel = new InstalledViewModel(authService, packageService);
         var fileExplorerViewModel = new FileExplorerViewModel(authService, sftpService, sftpTransferService, portalService);
         var toolsViewModel = new ToolsViewModel(authService, systemService);
-        var settingsViewModel = new SettingsViewModel(authService, cacheService);
+        var settingsViewModel = new SettingsViewModel(authService, cacheService, loadCacheInfo: !deferCacheInfo);
 
         var updateService = new InstalledAppUpdateService(authService, packageService, versionChecker, notificationCenter, backgroundTaskService);
 
         return new AppServices(
-            authService, packageService, systemService, networkService, processService, performanceService,
+            authService, relayService, packageService, systemService, networkService, processService, performanceService,
             cacheService, localOverride, installService, migrationService, sftpService, sftpTransferService, portalService,
             catalogService, overrideService, versionChecker, backgroundTaskService, notificationCenter,
             updateService, mainViewModel, browseViewModel, installedViewModel, fileExplorerViewModel,

@@ -30,16 +30,24 @@ public static class PreFlightChecker
     private static readonly string CacheDir = Path.Combine(LocalAppDataDir, "cache");
     private static readonly string LogDir = Path.Combine(AppDataDir, "logs");
 
-    public static PreFlightReport Run() => Run(SettingsPath, CacheDir, LogDir);
+    public static PreFlightReport Run(bool includeCache = true) => Run(SettingsPath, CacheDir, LogDir, includeCache);
 
-    internal static PreFlightReport Run(string settingsPath, string cacheDir, string logDir)
+    internal static PreFlightReport Run(string settingsPath, string cacheDir, string logDir, bool includeCache = true)
     {
         var report = new PreFlightReport();
 
         CheckSettings(report, settingsPath);
-        CheckCache(report, cacheDir);
+        if (includeCache)
+            CheckCache(report, cacheDir);
         CheckLogDir(report, logDir);
 
+        return report;
+    }
+
+    internal static PreFlightReport CheckCache()
+    {
+        var report = new PreFlightReport();
+        CheckCache(report, CacheDir);
         return report;
     }
 

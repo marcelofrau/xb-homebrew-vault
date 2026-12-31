@@ -160,6 +160,15 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     }
 
     private string _allCategoryLabel = Loc.T("Browse.CategoryAll");
+    private bool _connectionRefreshEnabled = true;
+    private bool _pendingConnectionRefresh;
+
+    internal void SetConnectionRefreshEnabled(bool enabled)
+    {
+        _connectionRefreshEnabled = enabled;
+        if (enabled && _pendingConnectionRefresh)
+            OnConnectionChanged(_authService.IsConnected);
+    }
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
@@ -184,6 +193,10 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
     private void OnConnectionChanged(bool connected)
     {
         IsConnected = connected;
+        _pendingConnectionRefresh = !_connectionRefreshEnabled;
+        if (_pendingConnectionRefresh)
+            return;
+
         async Task Work()
         {
             if (connected && _allItems.Count > 0)
