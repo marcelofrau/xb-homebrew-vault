@@ -5,6 +5,7 @@ using XBVault.ViewModels;
 
 namespace XBVault.Tests;
 
+[Collection("GlobalSettings")]
 public class MainAndTaskCenterViewModelTests
 {
     private sealed class FakeAuth : IXboxAuthService
@@ -70,40 +71,57 @@ public class MainAndTaskCenterViewModelTests
     [Fact]
     public async Task MainViewModel_ConnectDisconnectAndExceptionRecovery()
     {
-        var auth = new FakeAuth { IsConfigured = false };
-        var vm = new MainViewModel(auth);
+        var conn = SettingsService.Current.XboxConnection;
+        var origAddress = conn.Address;
+        var origUser = conn.Username;
+        var origPass = conn.EncryptedPassword;
+        try
+        {
+            conn.Address = "192.168.0.1";
+            conn.Username = "xbox";
+            conn.EncryptedPassword = CryptoService.Obfuscate("pass");
 
-        var aboutOpened = false;
-        vm.ShowAboutAction = () => aboutOpened = true;
-        vm.OpenAboutCommand.Execute(null);
-        Assert.True(aboutOpened);
+            var auth = new FakeAuth { IsConfigured = true };
+            var vm = new MainViewModel(auth);
 
-        // Connect succeeds
-        vm.ShowConnectAction = () => Task.FromResult(true);
-        await vm.ConnectCommand.ExecuteAsync(null);
-        Assert.True(vm.IsXboxConnected);
-        Assert.False(vm.IsConnecting);
-        Assert.Equal("Connected", vm.ConnectionStatusText);
-        Assert.Equal(1, auth.MarkConnectedCalls);
+            var aboutOpened = false;
+            vm.ShowAboutAction = () => aboutOpened = true;
+            vm.OpenAboutCommand.Execute(null);
+            Assert.True(aboutOpened);
 
-        // Disconnect clears state
-        vm.DisconnectCommand.Execute(null);
-        Assert.Equal(1, auth.DisconnectCalls);
-        Assert.False(vm.IsXboxConnected);
+            // Connect succeeds
+            vm.ShowConnectAction = () => Task.FromResult(true);
+            await vm.ConnectCommand.ExecuteAsync(null);
+            Assert.True(vm.IsXboxConnected);
+            Assert.False(vm.IsConnecting);
+            Assert.Equal("Connected", vm.ConnectionStatusText);
+            Assert.Equal(1, auth.MarkConnectedCalls);
 
-        // ConnectionChanged event updates status
-        auth.RaiseConnectionChanged(true);
-        Assert.True(vm.IsXboxConnected);
-        Assert.Equal("Connected", vm.ConnectionStatusText);
-        auth.RaiseConnectionChanged(false);
-        Assert.False(vm.IsXboxConnected);
-        Assert.Equal("Disconnected", vm.ConnectionStatusText);
+            // Disconnect clears state
+            vm.DisconnectCommand.Execute(null);
+            Assert.Equal(1, auth.DisconnectCalls);
+            Assert.False(vm.IsXboxConnected);
 
-        // Regression: exception in ShowConnectAction must still clear IsConnecting via finally
-        vm.ShowConnectAction = () => Task.FromException<bool>(new InvalidOperationException("dialog crashed"));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => vm.ConnectCommand.ExecuteAsync(null));
-        Assert.False(vm.IsConnecting);
-        Assert.True(vm.CanConnect);
+            // ConnectionChanged event updates status
+            auth.RaiseConnectionChanged(true);
+            Assert.True(vm.IsXboxConnected);
+            Assert.Equal("Connected", vm.ConnectionStatusText);
+            auth.RaiseConnectionChanged(false);
+            Assert.False(vm.IsXboxConnected);
+            Assert.Equal("Disconnected", vm.ConnectionStatusText);
+
+            // Regression: exception in ShowConnectAction must still clear IsConnecting via finally
+            vm.ShowConnectAction = () => Task.FromException<bool>(new InvalidOperationException("dialog crashed"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => vm.ConnectCommand.ExecuteAsync(null));
+            Assert.False(vm.IsConnecting);
+            Assert.True(vm.CanConnect);
+        }
+        finally
+        {
+            conn.Address = origAddress;
+            conn.Username = origUser;
+            conn.EncryptedPassword = origPass;
+        }
     }
 
     [Fact]
@@ -135,6 +153,10 @@ public class MainAndTaskCenterViewModelTests
         var scheduled = Assert.Single(vm.Scheduled);
         Assert.True(vm.RunNow(scheduled));
         await jobRan.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var settleDeadline = DateTime.UtcNow.AddSeconds(5);
+        while (vm.ActiveCount > 0 && DateTime.UtcNow < settleDeadline)
+            await Task.Delay(10);
+        Assert.Equal(0, vm.ActiveCount);
 
         // Running task updates ActiveCount and Cancel cancels it
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
