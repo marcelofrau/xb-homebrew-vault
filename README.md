@@ -41,7 +41,7 @@ Browse and install from the full [Emulation Revival](https://emulationrevival.gi
 | ⬇️ | **Custom Install Wizard** | Install `.appx`/`.msix`/`.zip` from local files or URLs — analysis, dependency check, dual progress bars |
 | 🛠️ | **Dev Tools** | Screenshot capture, system info, process manager, network info, real-time CPU/GPU/RAM chart |
 | 💾 | **USB Permission Wizard** | Prepare a USB drive for Xbox Dev Mode — auto-detect drives, apply NTFS permissions via icacls |
-| 🔗 | **First-Run Setup Wizard** | Guided 3-step setup for first-time users — enter IP, credentials, test connection |
+| 🔗 | **First-Run Setup Wizard** | Guided 5-step setup for first-time users — enter IP, credentials, Relay Mode options, connect, and 1-click Xbox TV app install |
 | 📁 | **File Explorer** | ✅ Browse, upload/download, delete, create folders over SSH/SFTP with dual-pane tree + list view |
 | 🌙 | **Blades Theme** | Xbox 360-inspired dark theme with green accents |
 | 🔐 | **Secure Credentials** | Obfuscated local storage — no cloud, no accounts, no telemetry |
@@ -52,7 +52,7 @@ Browse and install from the full [Emulation Revival](https://emulationrevival.gi
 | 🔗 | **QR Connect** | Share and receive your Xbox connection as a QR code |
 | ⬆️ | **Sideload Wizard** | Install `.appx`/`.msix`/`.zip` from local files or indirect share links (GoFile, Google Drive, OneDrive) |
 | 🔄 | **Smart Update Detection** | Version overrides resolve Xbox-manifest vs catalog version drift; 10+ matching strategies find updates without false positives |
-| 📡 | **Companion Relay Mode (v3.0)** | Auto-pairs with [XB Homebrew Vault (UWP)](https://github.com/marcelofrau/xb-homebrew-vault-uwp) on your Xbox over LAN so you can install, update, and uninstall directly from the TV ([Pairing Guide](docs/relay-guide.md)) |
+| 📡 | **Install apps from your TV (v3.0)** | [XB Homebrew Vault for Xbox](https://github.com/marcelofrau/xb-homebrew-vault-uwp) connects to the PC or Android app on your home network so you can install, update, and remove apps with your controller ([Setup guide](docs/relay-guide.md)) |
 
 ---
 

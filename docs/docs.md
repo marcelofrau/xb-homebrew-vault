@@ -19,6 +19,7 @@ Everything you need to understand, build, and contribute to XB Homebrew Vault.
 | [Roadmap](roadmap) | Version history, shipped features, and what's planned next |
 | [Inspector](inspector) | XRay TCP agent discovery, Lua REPL, live log streaming — Xbox diagnostics built-in |
 | [Mobile Guide](mobile) | End-user guide for the Android app — APK install, QR connect, sideload, file explorer, logs |
+| [Install apps from your TV](relay-guide) | Connect the Xbox app to your PC or Android (English, Português, Español) |
 
 ---
 

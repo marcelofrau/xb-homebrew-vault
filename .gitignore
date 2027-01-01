@@ -24,6 +24,8 @@ Thumbs.db
 # Temp
 [Tt]emp/
 [Ll]ogs/
+.sandbox/
+.env
 
 # AI agent workspace dirs
 .opencode/
