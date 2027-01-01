@@ -54,8 +54,14 @@ public partial class CatalogItem : ObservableObject
     public string VersionDisplay => HasKnownVersion ? $"v{Version}" : Loc.T("CatalogItem.VersionUnknown");
 
     [JsonIgnore]
-    public bool IsWindowsTool => (DownloadUrl?.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ?? false)
-                              || Downloads.Any(d => d.Url.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
+    public bool IsXbVaultCompanion =>
+        Id.Equals("xb-homebrew-vault", StringComparison.OrdinalIgnoreCase)
+        || (AppId?.Equals("xbHomebrewVault", StringComparison.OrdinalIgnoreCase) ?? false);
+
+    [JsonIgnore]
+    public bool IsWindowsTool => !IsXbVaultCompanion
+                              && ((DownloadUrl?.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ?? false)
+                                  || Downloads.Any(d => d.Url.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)));
 
     [JsonIgnore]
     public bool HasContributors => Contributors.Count > 0;
@@ -68,7 +74,7 @@ public partial class CatalogItem : ObservableObject
                          || !string.IsNullOrEmpty(Url);
 
     [JsonIgnore]
-    public bool HasMultipleDownloads => Downloads.Count > 1;
+    public bool HasMultipleDownloads => !IsXbVaultCompanion && Downloads.Count > 1;
 
     [JsonIgnore]
     public DownloadAsset? MainDownload => Downloads.FirstOrDefault(d => d.DownloadType == DownloadType.MainPackage)

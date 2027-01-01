@@ -97,6 +97,18 @@
         </Grid>
 
         <!-- Not connected banner -->
+        <Border IsVisible="{Binding ShowXboxCompanionBanner}"
+                Background="#14291A"
+                BorderBrush="#2D6A3E"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="14,10">
+          <TextBlock Text="{loc:Tr ItemDetail.XboxCompanionBanner}"
+                     FontSize="12.5"
+                     Foreground="#C8FCD4"
+                     TextWrapping="Wrap"/>
+        </Border>
+
         <Border IsVisible="{Binding ShowConnectButton}"
                 Background="#2A7F8C8D"
                 BorderBrush="#557F8C8D"

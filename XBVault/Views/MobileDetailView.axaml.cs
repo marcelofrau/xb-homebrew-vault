@@ -47,6 +47,12 @@ public partial class MobileDetailView : UserControl
         if (DataContext is not BrowseViewModel vm) return;
         if (vm.SelectedItem is null) return;
 
+        if (vm.SelectedItem.IsXbVaultCompanion)
+        {
+            vm.InstallSelectedCommand.Execute(null);
+            return;
+        }
+
         var installable = vm.SelectedItem.Downloads
             .Where(d => d.DownloadType == DownloadType.MainPackage || d.DownloadType == DownloadType.Unknown)
             .ToList();

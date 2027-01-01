@@ -41,6 +41,18 @@ public partial class MainWindow : Window
         var size = WindowSettingsService.GetMainWindowSize();
         Width = size.Width;
         Height = size.Height;
+        var settings = SettingsService.Current;
+        if (settings.MainWindowWidth <= 0 && settings.MainWindowHeight <= 0
+            && Screens.Primary is { } screen)
+        {
+            var workWidth = screen.WorkingArea.Width / screen.Scaling;
+            var workHeight = screen.WorkingArea.Height / screen.Scaling;
+            var layout = WindowSettingsService.GetInitialMainWindowLayout(workWidth, workHeight, screen.Bounds.Height);
+            Width = layout.Size.Width;
+            Height = layout.Size.Height;
+            if (layout.Maximized)
+                WindowState = WindowState.Maximized;
+        }
         VersionText.Text = BuildInfo.DisplayVersion;
         UpdateWindowStateIcons();
         AddHandler(InputElement.KeyDownEvent, OnMainWindowKeyDown, RoutingStrategies.Tunnel);

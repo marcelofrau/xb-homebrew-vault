@@ -88,6 +88,18 @@
                              TextWrapping="Wrap"/>
                 </Border>
 
+                <Border IsVisible="{Binding ShowXboxCompanionBanner}"
+                        Background="#14291A"
+                        BorderBrush="#2D6A3E"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,8">
+                  <TextBlock Text="{loc:Tr ItemDetail.XboxCompanionBanner}"
+                             FontSize="12"
+                             Foreground="#C8FCD4"
+                             TextWrapping="Wrap"/>
+                </Border>
+
                 <!-- Not connected banner -->
                 <Border IsVisible="{Binding ShowConnectButton}"
                         Background="#2A7F8C8D"

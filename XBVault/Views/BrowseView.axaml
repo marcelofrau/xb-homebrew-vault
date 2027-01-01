@@ -4,6 +4,7 @@
              xmlns:models="using:XBVault.Models"
              xmlns:controls="using:XBVault.Controls"
              xmlns:loc="using:XBVault.Localization"
+             xmlns:services="using:XBVault.Services"
 
              x:Class="XBVault.Views.BrowseView"
              Cursor="{Binding Cursor}" x:DataType="vm:BrowseViewModel">
@@ -189,21 +190,21 @@
                     IsVisible="{Binding HasItems}">
         <ItemsRepeater ItemsSource="{Binding Items}">
           <ItemsRepeater.Layout>
-            <UniformGridLayout MinItemWidth="240"
-                               MinItemHeight="220"
-                               MinColumnSpacing="16"
-                               MinRowSpacing="16" />
+            <UniformGridLayout MinItemWidth="{x:Static services:WindowSettingsService.BrowseCardWidth}"
+                               MinItemHeight="{x:Static services:WindowSettingsService.BrowseCardHeight}"
+                               MinColumnSpacing="{x:Static services:WindowSettingsService.BrowseCardGap}"
+                               MinRowSpacing="{x:Static services:WindowSettingsService.BrowseCardGap}" />
           </ItemsRepeater.Layout>
           <ItemsRepeater.ItemTemplate>
             <DataTemplate x:DataType="models:CatalogItem">
               <controls:PackageCard Padding="0"
-                                    MinHeight="220"
+                                    Height="{x:Static services:WindowSettingsService.BrowseCardHeight}"
                                     Cursor="Hand"
                                     IsSelected="{Binding IsSelected}"
                                     PointerPressed="OnItemPointerPressed">
                 <Grid RowDefinitions="Auto,*">
                   <Border CornerRadius="8,8,0,0"
-                          Height="130"
+                          Height="110"
                           Background="{StaticResource SurfaceAltBrush}"
                           HorizontalAlignment="Stretch">
                     <Grid>
@@ -234,16 +235,19 @@
                     <TextBlock Text="{Binding Name}"
                                FontSize="14"
                                FontWeight="SemiBold"
-                               TextWrapping="Wrap"/>
+                               TextWrapping="Wrap"
+                               MaxLines="2"
+                               TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding Description}"
                                FontSize="11"
                                Foreground="{StaticResource TextMutedBrush}"
                                TextWrapping="Wrap"
-                               MaxHeight="36"/>
+                               MaxLines="2"
+                               TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding Category}"
                                FontSize="10"
                                Foreground="{StaticResource AccentBrush}"
-                               TextWrapping="Wrap"/>
+                               TextTrimming="CharacterEllipsis"/>
                   </StackPanel>
                 </Grid>
               </controls:PackageCard>

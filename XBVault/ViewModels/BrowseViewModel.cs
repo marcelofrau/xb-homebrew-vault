@@ -362,6 +362,11 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
 
     public string DetailUpdateButtonText => NeedsSelectedMigration ? Loc.T("Browse.UpdateAndMigrateData") : Loc.T("Browse.Update");
 
+    private string? _cachedLatestXboxVaultVersion;
+    private bool _xboxVaultVersionChecked;
+
+    public bool ShowXboxCompanionBanner => SelectedItem?.IsXbVaultCompanion == true;
+
     public string? DetailStatusText
     {
         get
@@ -371,7 +376,12 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             var installedVersion = SelectedInstalledPackage?.Version ?? item.MatchedInstalledPackage?.Version;
             installedVersion = string.IsNullOrWhiteSpace(installedVersion) ? null : installedVersion;
             if (DetailOutdated)
-                return Loc.F("Browse.StatusUpdateAvailable", installedVersion ?? "?", FirstWord(item.Version));
+            {
+                var latestVersion = item.IsXbVaultCompanion && !string.IsNullOrWhiteSpace(_cachedLatestXboxVaultVersion)
+                    ? _cachedLatestXboxVaultVersion
+                    : FirstWord(item.Version);
+                return Loc.F("Browse.StatusUpdateAvailable", installedVersion ?? "?", latestVersion);
+            }
             return installedVersion is null
                 ? Loc.T("Browse.StatusInstalled")
                 : Loc.F("Browse.StatusInstalledVersion", installedVersion);
@@ -468,6 +478,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         SelectedInstalledPackage = null;
         SubscribeSelectedItemBadges(value);
         OnPropertyChanged(nameof(ShowWindowsToolBanner));
+        OnPropertyChanged(nameof(ShowXboxCompanionBanner));
         OnPropertyChanged(nameof(CanInstallXboxItem));
         RaiseDetailDerived();
         Logger.Info($"Item selected: [{value.Category}] {value.Name} v{value.Version}");
@@ -556,9 +567,39 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
             // so a stale leftover never makes the catalog item look outdated.
             var resolved = _versionChecker.ResolveInstalledPackages(packages);
             var summary = CatalogBadgeUpdater.Apply(_allItems, resolved);
-            OutdatedCount = summary.Outdated;
+            var outdated = summary.Outdated;
 
-            Logger.Info($"Badge update: {summary.Matched} installed, {summary.Outdated} outdated of {_allItems.Count} catalog items");
+            // Special handling: the catalog lists the PC version of XB Homebrew Vault,
+            // so match it against the native Xbox app (XBHomebrewVault.Uwp) and compare
+            // against the latest xb-homebrew-vault-uwp GitHub release instead of the PC version.
+            var vaultCatalogItem = _allItems.FirstOrDefault(i => i.IsXbVaultCompanion);
+            if (vaultCatalogItem is not null)
+            {
+                var xboxVaultPkg = XboxAppInstallerViewModel.FindInstalledXboxVault(packages);
+                if (xboxVaultPkg is not null)
+                {
+                    if (!_xboxVaultVersionChecked)
+                    {
+                        _xboxVaultVersionChecked = true;
+                        _cachedLatestXboxVaultVersion = await XboxAppInstallerViewModel.FetchLatestUwpReleaseTagAsync(CancellationToken.None);
+                    }
+
+                    var wasOutdated = vaultCatalogItem.IsOutdatedOnXbox;
+                    var isOutdated = !string.IsNullOrEmpty(_cachedLatestXboxVaultVersion)
+                        && VersionComparison.IsNewer(_cachedLatestXboxVaultVersion, xboxVaultPkg.Version);
+
+                    vaultCatalogItem.MatchedInstalledPackage = xboxVaultPkg;
+                    vaultCatalogItem.IsInstalledOnXbox = true;
+                    vaultCatalogItem.IsOutdatedOnXbox = isOutdated;
+
+                    if (isOutdated && !wasOutdated) outdated++;
+                    else if (!isOutdated && wasOutdated) outdated = Math.Max(0, outdated - 1);
+                }
+            }
+
+            OutdatedCount = outdated;
+
+            Logger.Info($"Badge update: {summary.Matched} installed, {outdated} outdated of {_allItems.Count} catalog items");
         }
         catch (Exception ex)
         {
@@ -748,7 +789,7 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         }
 
         var itemName = SelectedItem.Name;
-        var itemUrl = downloadUrl ?? "?";
+        var itemUrl = SelectedItem.IsXbVaultCompanion ? AppUrls.UwpCompanionReleasesLatest : (downloadUrl ?? "?");
 
         _installCts?.Dispose();
         _installCts = new CancellationTokenSource();
@@ -758,13 +799,31 @@ public partial class BrowseViewModel : ObservableObject, IDisposable
         InstallResultMessage = null;
         InstallProgress = 0;
         PackageProgress = 0;
-        InstallStatus = Loc.T("Browse.PreparingDownload");
+        InstallStatus = SelectedItem.IsXbVaultCompanion
+            ? Loc.T("RelayWizard.InstallResolving")
+            : Loc.T("Browse.PreparingDownload");
         PackageStatus = "";
         CurrentFile = "";
         Logger.Info($"Install starting: {itemName} from {itemUrl}");
 
         try
         {
+            var ct = _installCts.Token;
+            if (SelectedItem.IsXbVaultCompanion)
+            {
+                var (resolvedUrl, resolvedFileName) = await UrlResolverService.ResolveAsync(AppUrls.UwpCompanionReleasesLatest, ct);
+                if (string.IsNullOrWhiteSpace(resolvedUrl))
+                {
+                    InstallComplete = true;
+                    InstallSuccess = false;
+                    InstallResultMessage = Loc.T("RelayWizard.InstallResolveFailed");
+                    return;
+                }
+                downloadUrl = resolvedUrl;
+                if (!string.IsNullOrWhiteSpace(resolvedFileName))
+                    CurrentFile = resolvedFileName;
+                Logger.Info($"Resolved Xbox companion release URL: {resolvedUrl}");
+            }
             var progress = new Progress<InstallProgressInfo>(info =>
             {
                 InstallProgress = info.Total;
