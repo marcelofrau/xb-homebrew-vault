@@ -222,7 +222,7 @@ public static partial class UrlResolverService
         Logger.Warn($"UrlResolverService: GitHub API returned {(int)latestResp.StatusCode}, trying HTML redirect fallback");
         var webLatest = $"https://github.com/{Uri.EscapeDataString(target.Owner)}/{Uri.EscapeDataString(target.Repo)}/releases/latest";
         using var redirectReq = new HttpRequestMessage(HttpMethod.Get, webLatest);
-        redirectReq.Headers.Add("User-Agent", $"XBVault/{BuildInfo.Version}");
+        redirectReq.Headers.TryAddWithoutValidation("User-Agent", BuildUserAgent());
         using var redirectResp = await client.SendAsync(redirectReq, HttpCompletionOption.ResponseHeadersRead, ct);
         var location = redirectResp.Headers.Location?.ToString()
             ?? redirectResp.RequestMessage?.RequestUri?.ToString();
@@ -241,9 +241,16 @@ public static partial class UrlResolverService
     private static Task<HttpResponseMessage> SendGitHubApiRequestAsync(string apiUrl, HttpClient client, CancellationToken ct)
     {
         var req = new HttpRequestMessage(HttpMethod.Get, apiUrl);
-        req.Headers.Add("User-Agent", $"XBVault/{BuildInfo.Version}");
+        req.Headers.TryAddWithoutValidation("User-Agent", BuildUserAgent());
         req.Headers.Add("Accept", "application/vnd.github+json");
         return client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+    }
+
+    private static string BuildUserAgent()
+    {
+        var raw = BuildInfo.DisplayVersion.TrimStart('v', 'V');
+        var clean = new string(raw.Where(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_').ToArray());
+        return string.IsNullOrEmpty(clean) ? "XBVault/3.0" : $"XBVault/{clean}";
     }
 
     private static async Task<List<GitHubReleaseAsset>> FetchGitHubExpandedAssetsHtmlAsync(
@@ -255,7 +262,7 @@ public static partial class UrlResolverService
     {
         var url = AppUrls.GitHubExpandedAssets(owner, repo, tag);
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        req.Headers.Add("User-Agent", $"XBVault/{BuildInfo.Version}");
+        req.Headers.TryAddWithoutValidation("User-Agent", BuildUserAgent());
         using var resp = await client.SendAsync(req, ct);
         if (!resp.IsSuccessStatusCode)
             throw new InvalidOperationException($"GitHub release assets page returned HTTP {(int)resp.StatusCode}.");

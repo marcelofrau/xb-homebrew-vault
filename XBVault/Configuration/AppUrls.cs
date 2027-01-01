@@ -78,6 +78,12 @@ public static class AppUrls
     public const string UwpCompanionRepo =
         "https://github.com/marcelofrau/xb-homebrew-vault-uwp";
 
+    public const string UwpCompanionReleasesLatest =
+        "https://github.com/marcelofrau/xb-homebrew-vault-uwp/releases/latest";
+
+    public const string UwpCompanionReleaseApiLatest =
+        "https://api.github.com/repos/marcelofrau/xb-homebrew-vault-uwp/releases/latest";
+
     public const string RelayGuide =
         "https://github.com/marcelofrau/xb-homebrew-vault-uwp/blob/main/docs/relay-guide.md";
 

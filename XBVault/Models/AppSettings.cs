@@ -22,5 +22,6 @@ public class AppSettings
     public double MainWindowWidth { get; set; }
     public double MainWindowHeight { get; set; }
     public bool WizardCompleted { get; set; }
+    public bool RelayOnboardingCompleted { get; set; }
     public string Language { get; set; } = "auto";
 }

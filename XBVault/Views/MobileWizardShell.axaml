@@ -57,10 +57,12 @@
         <!-- Step indicator pills + compact step summary (keyboard-open) -->
         <Border x:Name="StepIndicatorBorder" Padding="16,10">
           <StackPanel>
-            <StackPanel x:Name="StepIndicatorPanel"
-                        Orientation="Horizontal"
-                        Spacing="0"
-                        HorizontalAlignment="Center"/>
+            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center">
+              <StackPanel x:Name="StepIndicatorPanel"
+                          Orientation="Horizontal"
+                          Spacing="0"
+                          HorizontalAlignment="Center"/>
+            </Viewbox>
             <TextBlock x:Name="StepCompactText"
                        FontSize="12" FontWeight="Bold"
                        Foreground="{StaticResource AccentBrush}"

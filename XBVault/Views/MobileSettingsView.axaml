@@ -239,6 +239,18 @@
                         SelectedValue="{Binding UpdateCheckIntervalMinutes}"
                         FontSize="14" MinWidth="90"/>
             </Grid>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{loc:Tr RelayWizard.SettingsTitle}" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{loc:Tr RelayWizard.SettingsDesc}" FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <Button Grid.Column="1" Command="{Binding OpenRelayOnboardingCommand}"
+                      Padding="14,8" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Tr RelayWizard.SettingsBtn}" FontSize="13" VerticalAlignment="Center"/>
+              </Button>
+            </Grid>
           </StackPanel>
         </Border>
 

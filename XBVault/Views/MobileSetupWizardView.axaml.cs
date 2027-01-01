@@ -1,12 +1,14 @@
 using System;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using XBVault.Services;
 using XBVault.ViewModels;
@@ -16,40 +18,66 @@ namespace XBVault.Views;
 public partial class MobileSetupWizardView : UserControl
 {
     private SetupWizardViewModel? _vm;
-    private readonly TextBox _addressBox;
-    private readonly TextBox _portBox;
-    private readonly CheckBox _httpsCheck;
-    private readonly TextBox _usernameBox;
-    private readonly TextBox _passwordBox;
+    private TextBox _addressBox = null!;
+    private TextBox _portBox = null!;
+    private CheckBox _httpsCheck = null!;
+    private TextBox _usernameBox = null!;
+    private TextBox _passwordBox = null!;
     private TextBlock _addressError = null!;
     private TextBlock _portError = null!;
     private TextBlock _usernameError = null!;
     private TextBlock _passwordError = null!;
 
-    private readonly StackPanel _step0Content;
-    private readonly StackPanel _step1Content;
-    private readonly StackPanel _step2Content;
-    private readonly StackPanel _step3Content;
-    private TextBlock _sumAddress = null!;
-    private TextBlock _sumPort = null!;
-    private TextBlock _sumHttps = null!;
-    private TextBlock _sumUsername = null!;
+    private StackPanel _step0Content = null!;
+    private StackPanel _step1Content = null!;
+    private StackPanel _step2Content = null!;
+    private StackPanel _step3Content = null!;
+    private StackPanel _step4Content = null!;
+    private TextBlock _summaryPill = null!;
+    private TextBlock _xboxHeadline = null!;
+    private TextBlock _xboxDesc = null!;
+    private StackPanel _progressPanel = null!;
+    private ProgressBar _progressBar = null!;
+    private ProgressBar _fileProgressBar = null!;
+    private TextBlock _progressLabel = null!;
+    private TextBlock _progressPct = null!;
+    private TextBlock _currentFileLabel = null!;
+    private Border _errorBox = null!;
+    private TextBlock _errorText = null!;
+    private Button _installBtn = null!;
+    private TextBlock _installBtnText = null!;
+    private Button _launchBtn = null!;
+    private TextBlock _launchStatus = null!;
 
     private static readonly FontFamily TitleFont = FontFamily.Parse("avares://XBVault/Assets/Fonts/Oxanium-700.ttf#Oxanium");
     private static readonly FontFamily BodyFont = FontFamily.Parse("avares://XBVault/Assets/Fonts/Oxanium-400.ttf#Oxanium");
-    private static readonly Uri AssetsBase = new("avares://XBVault/Assets/Views/SetupWizardWindow/");
+    private static readonly Lazy<Bitmap> PowerOnIllustration = new(() => LoadIllustration("setupwizard-power-on-xbox.png"));
+    private static readonly Lazy<Bitmap> ConsoleIllustration = new(() => LoadIllustration("setupwizard-console-address.png"));
+    private static readonly Lazy<Bitmap> RelayIllustration = new(() => LoadIllustration("setupwizard-relay-connection.png"));
+
+    private static Bitmap LoadIllustration(string fileName)
+    {
+        using var stream = AssetLoader.Open(new Uri(
+            $"avares://XBVault/Assets/Views/SetupWizardWindow/{fileName}"));
+        return new Bitmap(stream);
+    }
 
     private static IBrush FindBrush(string name) => (IBrush)Application.Current!.FindResource(name)!;
 
     public MobileSetupWizardView()
     {
         InitializeComponent();
+    }
 
+    private void BuildLocalizedContent(SetupWizardViewModel vm)
+    {
         _addressBox = MakeTextBox(Loc.T("Mobile.SetupWizard.AddressPlaceholder"));
+        _addressBox.Text = vm.Address ?? "";
         _addressBox.TextChanged += (_, _) => UpdateNextEnabled();
         _addressBox.TextChanged += (_, _) => ValidateAddress();
 
         _portBox = MakeTextBox("11443");
+        _portBox.Text = vm.Port;
         _portBox.TextChanged += (_, _) => UpdateNextEnabled();
         _portBox.TextChanged += (_, _) => ValidatePort();
         _portBox.TextChanged += OnPortTextChanged;
@@ -61,17 +89,18 @@ public partial class MobileSetupWizardView : UserControl
             FontSize = 14,
             FontFamily = BodyFont,
             Foreground = FindBrush("TextBrush"),
-            IsChecked = true,
-            Margin = new Thickness(0, 4, 0, 0)
+            IsChecked = vm.UseHttps
         };
 
         _usernameBox = MakeTextBox(Loc.T("Mobile.SetupWizard.UsernamePlaceholder"));
+        _usernameBox.Text = vm.Username ?? "";
         _usernameBox.TextChanged += (_, _) => UpdateNextEnabled();
         _usernameBox.TextChanged += (_, _) => ValidateUsername();
 
         _passwordBox = new TextBox
         {
             PlaceholderText = Loc.T("Mobile.SetupWizard.Password"),
+            Text = vm.Password ?? "",
             FontSize = 15,
             FontFamily = BodyFont,
             PasswordChar = '*',
@@ -80,33 +109,82 @@ public partial class MobileSetupWizardView : UserControl
         _passwordBox.TextChanged += (_, _) => UpdateNextEnabled();
         _passwordBox.TextChanged += (_, _) => ValidatePassword();
 
-        _step0Content = BuildStep0();
+        _step0Content = BuildStep0(vm);
         _step1Content = BuildStep1();
         _step2Content = BuildStep2();
-        _step3Content = BuildStep3();
+        _step3Content = BuildStep3Relay();
+        _step4Content = BuildStep4Ready();
+
+        Wizard.InitSteps(
+            Loc.T("Mobile.SetupWizard.Title"),
+            [
+                Loc.T("Mobile.SetupWizard.Step.Welcome"),
+                Loc.T("Mobile.SetupWizard.Step.Console"),
+                Loc.T("Mobile.SetupWizard.Step.Auth"),
+                Loc.T("Mobile.SetupWizard.Step.Relay"),
+                Loc.T("RelayWizard.Step.XboxApp")
+            ],
+            stepIcons:
+            [
+                new("avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step0-20.png",
+                    "avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step0-disabled-20.png"),
+                new("avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step1-20.png",
+                    "avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step1-disabled-20.png"),
+                new("avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step2-20.png",
+                    "avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step2-disabled-20.png"),
+                new("avares://XBVault/Assets/Views/MainWindow/mainwindow-connect-32.png",
+                    "avares://XBVault/Assets/Views/MainWindow/mainwindow-connect-32.png",
+                    InactiveOpacity: 0.35),
+                new("avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step3-20.png",
+                    "avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step3-disabled-20.png")
+            ]);
+        Wizard.SetWizardTitle(Loc.T("Mobile.SetupWizard.Title"));
+
+        _httpsCheck.PropertyChanged += (_, _) => UpdateNextEnabled();
+
+        NavigateToStep(vm.CurrentStep);
     }
 
     public void SetViewModel(SetupWizardViewModel vm)
     {
         _vm = vm;
-
+        if (_vm.Installer is not null)
+            _vm.Installer.PropertyChanged += OnInstallerPropertyChanged;
         Wizard.BackRequested += OnWizardBack;
         Wizard.CancelRequested += OnWizardCancel;
         Wizard.StepChanged += OnWizardStepChanged;
         Wizard.FinishClicked += OnWizardFinish;
+        BuildLocalizedContent(vm);
+    }
 
-        _addressBox.Text = vm.Address ?? "";
-        _portBox.Text = vm.Port ?? "11443";
-        _httpsCheck.IsChecked = vm.UseHttps;
-        _usernameBox.Text = vm.Username ?? "";
-        _passwordBox.Text = vm.Password ?? "";
+    private void OnInstallerPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(SyncInstallerUi);
+    }
 
-        Wizard.InitSteps(Loc.T("Mobile.SetupWizard.Title"), [Loc.T("Mobile.SetupWizard.Step.Welcome"), Loc.T("Mobile.SetupWizard.Step.Console"), Loc.T("Mobile.SetupWizard.Step.Auth"), Loc.T("Mobile.SetupWizard.Step.Ready")]);
-        Wizard.SetWizardTitle(Loc.T("Mobile.SetupWizard.Title"));
-
-        _httpsCheck.PropertyChanged += (_, _) => UpdateNextEnabled();
-
-        NavigateToStep(0);
+    private void SyncInstallerUi()
+    {
+        var inst = _vm?.Installer;
+        if (inst is null) return;
+        _xboxHeadline.Text = inst.Headline;
+        _xboxDesc.Text = inst.Description;
+        _progressPanel.IsVisible = inst.ShowProgressPanel;
+        _progressBar.Value = inst.OverallProgress;
+        _progressPct.Text = inst.OverallProgressText;
+        _fileProgressBar.Value = inst.FileProgress;
+        _fileProgressBar.IsIndeterminate = inst.IsFileProgressIndeterminate;
+        _progressLabel.Text = inst.InstallStatusText;
+        _currentFileLabel.Text = inst.CurrentFile;
+        _currentFileLabel.IsVisible = !string.IsNullOrEmpty(inst.CurrentFile);
+        _errorBox.IsVisible = inst.ShowInstallError;
+        _errorText.Text = inst.ErrorMessage;
+        _installBtn.IsVisible = inst.ShowInstallAction;
+        _installBtnText.Text = inst.InstallButtonText;
+        _launchBtn.IsVisible = inst.ShowLaunchAction;
+        _launchStatus.Text = inst.LaunchStatusMessage;
+        _launchStatus.IsVisible = !string.IsNullOrEmpty(inst.LaunchStatusMessage);
+        if (_vm is { IsReadyStep: true })
+            Wizard.SetNextButtonEnabled(_vm.CanFinish);
     }
 
     // ── Field validation ──────────────────────────────────────────────
@@ -199,7 +277,7 @@ public partial class MobileSetupWizardView : UserControl
     }
 
     // ── Build step content once ──────────────────────────────────────
-    private StackPanel BuildStep0()
+    private StackPanel BuildStep0(SetupWizardViewModel vm)
     {
         var content = new StackPanel
         {
@@ -209,14 +287,25 @@ public partial class MobileSetupWizardView : UserControl
             Margin = new Thickness(0, 8, 0, 0)
         };
 
-        content.Children.Add(new Image
+        var languagePrompt = Loc.T("SetupWizard.LanguagePrompt");
+        content.Children.Add(MakeFieldLabel(languagePrompt));
+        var languages = new ComboBox
         {
-            Source = LoadImage("setupwizard-welcome-48.png"),
-            Width = 72,
-            Height = 72,
-            Stretch = Stretch.Uniform,
-            HorizontalAlignment = HorizontalAlignment.Center
-        });
+            ItemsSource = vm.Languages,
+            SelectedItem = vm.SelectedLanguage,
+            HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        AutomationProperties.SetName(languages, languagePrompt);
+        languages.SelectionChanged += (_, _) =>
+        {
+            if (languages.SelectedItem is not XBVault.Localization.LanguageInfo language || language == vm.SelectedLanguage)
+                return;
+
+            SyncToVm();
+            vm.SelectedLanguage = language;
+            BuildLocalizedContent(vm);
+        };
+        content.Children.Add(languages);
 
         content.Children.Add(new TextBlock
         {
@@ -229,14 +318,28 @@ public partial class MobileSetupWizardView : UserControl
             TextAlignment = TextAlignment.Center
         });
 
-        var descCard = MakeCard();
-        var descStack = new StackPanel { Spacing = 8 };
-        descStack.Children.Add(MakeRichText(
-            Loc.T("Mobile.SetupWizard.WelcomeBefore"),
-            (Loc.T("Mobile.SetupWizard.WelcomeHighlight"), true),
-            Loc.T("Mobile.SetupWizard.WelcomeAfter")));
-        descCard.Child = descStack;
-        content.Children.Add(descCard);
+        content.Children.Add(new TextBlock
+        {
+            Text = Loc.T("SetupWizard.PowerOnXbox"),
+            FontFamily = TitleFont,
+            FontSize = 20,
+            FontWeight = FontWeight.Bold,
+            Foreground = FindBrush("AccentBrush"),
+            TextAlignment = TextAlignment.Center,
+            TextWrapping = TextWrapping.Wrap
+        });
+
+        content.Children.Add(FrameIllustration(PowerOnIllustration.Value));
+
+        content.Children.Add(new TextBlock
+        {
+            Text = Loc.T("SetupWizard.OpenDeveloperMode"),
+            FontFamily = BodyFont,
+            FontSize = 14,
+            Foreground = FindBrush("TextMutedBrush"),
+            TextAlignment = TextAlignment.Center,
+            TextWrapping = TextWrapping.Wrap
+        });
 
         var learnMoreBtn = new Button
         {
@@ -256,18 +359,6 @@ public partial class MobileSetupWizardView : UserControl
         learnMoreBtn.Click += OnDevModeLinkClick;
         content.Children.Add(learnMoreBtn);
 
-        content.Children.Add(MakeSeparator());
-
-        content.Children.Add(new TextBlock
-        {
-            Text = Loc.T("Mobile.SetupWizard.TapNext"),
-            FontFamily = BodyFont,
-            FontSize = 13,
-            Foreground = FindBrush("TextDimBrush"),
-            FontStyle = FontStyle.Italic,
-            HorizontalAlignment = HorizontalAlignment.Center
-        });
-
         return content;
     }
 
@@ -275,9 +366,18 @@ public partial class MobileSetupWizardView : UserControl
     {
         var content = new StackPanel { Spacing = 12, Margin = new Thickness(0, 4, 0, 0) };
 
+        content.Children.Add(FrameIllustration(ConsoleIllustration.Value));
+
         var card = MakeCard();
         var cardContent = new StackPanel { Spacing = 12 };
-        cardContent.Children.Add(MakeFieldLabel(Loc.T("Mobile.SetupWizard.IpAddress")));
+        var addressHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
+        var addressLabel = MakeFieldLabel(Loc.T("Mobile.SetupWizard.IpAddress"));
+        addressLabel.VerticalAlignment = VerticalAlignment.Center;
+        addressLabel.Margin = default;
+        addressHeader.Children.Add(addressLabel);
+        Grid.SetColumn(_httpsCheck, 1);
+        addressHeader.Children.Add(_httpsCheck);
+        cardContent.Children.Add(addressHeader);
         cardContent.Children.Add(_addressBox);
         _addressError = MakeErrorText();
         cardContent.Children.Add(_addressError);
@@ -285,7 +385,6 @@ public partial class MobileSetupWizardView : UserControl
         cardContent.Children.Add(_portBox);
         _portError = MakeErrorText();
         cardContent.Children.Add(_portError);
-        cardContent.Children.Add(_httpsCheck);
         card.Child = cardContent;
         content.Children.Add(card);
 
@@ -293,7 +392,7 @@ public partial class MobileSetupWizardView : UserControl
         tipCard.Background = new SolidColorBrush(Color.FromArgb(30, 0x22, 0x9A, 0x3C));
         tipCard.Child = new TextBlock
         {
-            Text = Loc.T("Mobile.SetupWizard.ConsoleTip"),
+            Text = Loc.T("SetupWizard.ConsoleDesc"),
             FontFamily = BodyFont,
             FontSize = 12,
             Foreground = FindBrush("TextMutedBrush"),
@@ -336,34 +435,141 @@ public partial class MobileSetupWizardView : UserControl
         return content;
     }
 
-    private StackPanel BuildStep3()
+    private StackPanel BuildStep3Relay()
     {
         var content = new StackPanel { Spacing = 12, Margin = new Thickness(0, 4, 0, 0) };
 
+        content.Children.Add(new TextBlock
+        {
+            Text = Loc.T("RelayWizard.RelayBody"),
+            FontFamily = BodyFont,
+            FontSize = 13.5,
+            Foreground = FindBrush("TextMutedBrush"),
+            TextWrapping = TextWrapping.Wrap
+        });
+
+        content.Children.Add(FrameIllustration(RelayIllustration.Value));
+
+        var guideBtn = new Button
+        {
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Padding = new Thickness(0),
+            Content = new TextBlock
+            {
+                Text = Loc.T("RelayWizard.OpenOnlineGuide"),
+                FontFamily = BodyFont,
+                FontSize = 13,
+                Foreground = FindBrush("AccentBrush"),
+                TextDecorations = TextDecorations.Underline
+            }
+        };
+        guideBtn.Click += (_, _) => _vm?.OpenGuideUrlCommand.Execute(null);
+        content.Children.Add(guideBtn);
+
+        return content;
+    }
+
+    private StackPanel BuildStep4Ready()
+    {
+        var content = new StackPanel { Spacing = 12, Margin = new Thickness(0, 4, 0, 0) };
+
+        content.Children.Add(new TextBlock
+        {
+            Text = Loc.T("RelayWizard.XboxAppIntro"),
+            FontFamily = BodyFont,
+            FontSize = 13.5,
+            Foreground = FindBrush("TextMutedBrush"),
+            TextWrapping = TextWrapping.Wrap
+        });
+
+        _summaryPill = new TextBlock
+        {
+            FontFamily = BodyFont,
+            FontSize = 12,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = FindBrush("TextMutedBrush"),
+            TextTrimming = TextTrimming.CharacterEllipsis
+        };
+        var pillCard = MakeCard();
+        pillCard.Padding = new Thickness(12, 8);
+        pillCard.Child = _summaryPill;
+        content.Children.Add(pillCard);
+
+        _xboxHeadline = new TextBlock { FontFamily = TitleFont, FontSize = 15.5, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap };
+        _xboxDesc = new TextBlock { FontFamily = BodyFont, FontSize = 13, Foreground = FindBrush("TextMutedBrush"), TextWrapping = TextWrapping.Wrap };
+
+        _progressBar = new ProgressBar { Minimum = 0, Maximum = 100, Height = 8, Foreground = FindBrush("AccentBrush") };
+        _fileProgressBar = new ProgressBar { Minimum = 0, Maximum = 100, Height = 4, Foreground = new SolidColorBrush(Color.Parse("#6B8F2A")), IsIndeterminate = true };
+        _progressLabel = new TextBlock { FontFamily = BodyFont, FontSize = 12.5, FontWeight = FontWeight.SemiBold, Foreground = FindBrush("AccentBrush"), TextTrimming = TextTrimming.CharacterEllipsis };
+        _progressPct = new TextBlock { FontFamily = TitleFont, FontSize = 12.5, FontWeight = FontWeight.Bold, Foreground = FindBrush("TextMutedBrush"), Margin = new Thickness(8, 0, 0, 0) };
+        var progressHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        progressHeader.Children.Add(_progressLabel);
+        Grid.SetColumn(_progressPct, 1);
+        progressHeader.Children.Add(_progressPct);
+        _currentFileLabel = new TextBlock { FontFamily = BodyFont, FontSize = 11.5, Foreground = FindBrush("TextDimBrush"), TextTrimming = TextTrimming.CharacterEllipsis, IsVisible = false };
+        _progressPanel = new StackPanel { Spacing = 6, IsVisible = false, Children = { progressHeader, _progressBar, _fileProgressBar, _currentFileLabel } };
+
+        _errorText = new TextBlock { FontFamily = BodyFont, FontSize = 12.5, Foreground = new SolidColorBrush(Color.Parse("#FFCAC4")), TextWrapping = TextWrapping.Wrap };
+        _errorBox = new Border
+        {
+            Background = new SolidColorBrush(Color.Parse("#3B1818")),
+            BorderBrush = new SolidColorBrush(Color.Parse("#D9534F")),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(12, 10),
+            IsVisible = false,
+            Child = _errorText
+        };
+
+        _installBtnText = new TextBlock { FontFamily = BodyFont, FontSize = 14, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center };
+        _installBtn = new Button
+        {
+            Classes = { "Accent" },
+            Padding = new Thickness(18, 12),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            IsVisible = false,
+            Content = _installBtnText
+        };
+        _installBtn.Click += (_, _) => _vm?.Installer?.InstallOrUpdateCommand.Execute(null);
+
+        _launchBtn = new Button
+        {
+            Padding = new Thickness(18, 12),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            IsVisible = false,
+            Content = new TextBlock { Text = Loc.T("RelayWizard.LaunchXboxAppBtn"), FontFamily = BodyFont, FontSize = 14, FontWeight = FontWeight.SemiBold }
+        };
+        _launchBtn.Click += (_, _) => _vm?.Installer?.LaunchXboxAppCommand.Execute(null);
+
+        _launchStatus = new TextBlock
+        {
+            FontFamily = BodyFont,
+            FontSize = 12.5,
+            Foreground = new SolidColorBrush(Color.Parse("#C8FCD4")),
+            TextWrapping = TextWrapping.Wrap,
+            IsVisible = false
+        };
+
         var card = MakeCard();
-        var cardStack = new StackPanel { Spacing = 10 };
-        (_sumAddress, var row0) = MakeSummaryRow(Loc.T("Mobile.SetupWizard.SummaryAddress"));
-        cardStack.Children.Add(row0);
-        (_sumPort, var row1) = MakeSummaryRow(Loc.T("Mobile.SetupWizard.Port"));
-        cardStack.Children.Add(row1);
-        (_sumHttps, var row2) = MakeSummaryRow("HTTPS");
-        cardStack.Children.Add(row2);
-        (_sumUsername, var row3) = MakeSummaryRow(Loc.T("Mobile.SetupWizard.Username"));
-        cardStack.Children.Add(row3);
-        card.Child = cardStack;
+        card.Child = new StackPanel
+        {
+            Spacing = 12,
+            Children = { _xboxHeadline, _xboxDesc, _progressPanel, _errorBox, _installBtn, _launchBtn, _launchStatus }
+        };
         content.Children.Add(card);
 
-        var openCheck = new CheckBox
+        content.Children.Add(new TextBlock
         {
-            Content = Loc.T("Mobile.SetupWizard.OpenConnectionAfter"),
-            FontSize = 13,
+            Text = Loc.T("RelayWizard.LaterHint"),
             FontFamily = BodyFont,
-            Foreground = FindBrush("TextBrush"),
-            IsChecked = true,
-            Margin = new Thickness(0, 4, 0, 0)
-        };
-        openCheck.PropertyChanged += (_, _) => { if (_vm is not null) _vm.OpenConnectionAfter = openCheck.IsChecked ?? true; };
-        content.Children.Add(openCheck);
+            FontSize = 12,
+            Foreground = FindBrush("TextDimBrush"),
+            TextWrapping = TextWrapping.Wrap
+        });
 
         return content;
     }
@@ -398,15 +604,20 @@ public partial class MobileSetupWizardView : UserControl
                 UpdateNextEnabled();
                 break;
             case 3:
-                _sumAddress.Text = _addressBox.Text ?? "";
-                _sumPort.Text = _portBox.Text ?? "";
-                _sumHttps.Text = _httpsCheck.IsChecked == true ? Loc.T("Mobile.Common.Yes") : Loc.T("Mobile.Common.No");
-                _sumUsername.Text = _usernameBox.Text ?? "";
-                Wizard.SetStepHero("setupwizard-wizard-100.png", Loc.T("Mobile.SetupWizard.Hero.ReadyTitle"),
-                    Loc.T("Mobile.SetupWizard.Hero.ReadySubtitle"));
+                Wizard.SetStepHero("setupwizard-wizard-100.png", Loc.T("RelayWizard.RelayHeading"),
+                    Loc.T("Mobile.SetupWizard.Hero.RelaySubtitle"));
                 Wizard.SetStepContent(3, _step3Content);
-                Wizard.SetFinishMode(true, Loc.T("Mobile.Common.Finish"));
+                Wizard.SetFinishMode(false);
                 Wizard.SetNextButtonEnabled(true);
+                break;
+            case 4:
+                _summaryPill.Text = _vm.ConnectionSummary;
+                Wizard.SetStepHero("mainwindow-xbox-80.png", Loc.T("RelayWizard.XboxAppHeading"),
+                    Loc.T("RelayWizard.Step.XboxApp"), folderOverride: "MainWindow");
+                Wizard.SetStepContent(4, _step4Content);
+                Wizard.SetFinishMode(true, Loc.T("Mobile.Common.Finish"));
+                SyncInstallerUi();
+                _ = _vm.BeginXboxInstallStepAsync();
                 break;
         }
     }
@@ -431,7 +642,7 @@ public partial class MobileSetupWizardView : UserControl
 
     private void OnWizardStepChanged(object? sender, int step)
     {
-        if (_vm is null) return;
+        if (_vm is null || _vm.IsInstalling) return;
         _vm.CurrentStep = step;
         NavigateToStep(step);
     }
@@ -444,7 +655,7 @@ public partial class MobileSetupWizardView : UserControl
 
     private void OnWizardBack(object? sender, EventArgs e)
     {
-        if (_vm is null) return;
+        if (_vm is null || _vm.IsInstalling) return;
         SyncToVm();
         if (_vm.CurrentStep > 0)
         {
@@ -459,8 +670,9 @@ public partial class MobileSetupWizardView : UserControl
 
     private void OnWizardFinish(object? sender, EventArgs e)
     {
+        if (_vm is null || _vm.IsInstalling) return;
         SyncToVm();
-        _vm?.FinishCommand.Execute(null);
+        _vm.FinishCommand.Execute(null);
         CloseRequested?.Invoke(this, EventArgs.Empty);
     }
 
@@ -473,12 +685,21 @@ public partial class MobileSetupWizardView : UserControl
 
     // ── UI helpers ───────────────────────────────────────────────────
 
-    private static Avalonia.Media.Imaging.Bitmap LoadImage(string fileName)
+    private static Border FrameIllustration(Bitmap bitmap) => new()
     {
-        var uri = new Uri($"{AssetsBase}{fileName}");
-        var stream = AssetLoader.Open(uri);
-        return new Avalonia.Media.Imaging.Bitmap(stream);
-    }
+        BorderBrush = FindBrush("CardBorderBrush"),
+        BorderThickness = new Thickness(1),
+        Padding = new Thickness(3),
+        CornerRadius = new CornerRadius(6),
+        HorizontalAlignment = HorizontalAlignment.Center,
+        Child = new Image
+        {
+            Source = bitmap,
+            MaxWidth = 336,
+            MaxHeight = 189,
+            Stretch = Stretch.Uniform
+        }
+    };
 
     private static Border MakeCard() => new()
     {
@@ -507,13 +728,6 @@ public partial class MobileSetupWizardView : UserControl
         Margin = new Thickness(0, 2, 0, 0),
         CornerRadius = new CornerRadius(8),
         Padding = new Thickness(12, 10)
-    };
-
-    private static Border MakeSeparator() => new()
-    {
-        Height = 1,
-        Background = FindBrush("BorderBrush"),
-        Margin = new Thickness(0, 4, 0, 4)
     };
 
     private static (TextBlock Value, StackPanel Row) MakeSummaryRow(string label)
@@ -565,28 +779,4 @@ public partial class MobileSetupWizardView : UserControl
         Margin = new Thickness(0, -8, 0, 0)
     };
 
-    private static TextBlock MakeRichText(string before, (string text, bool bold) highlight, string after)
-    {
-        var tb = new TextBlock
-        {
-            FontFamily = BodyFont,
-            FontSize = 13,
-            TextWrapping = TextWrapping.Wrap,
-            Foreground = FindBrush("TextMutedBrush")
-        };
-        tb.Inlines!.Add(new Avalonia.Controls.Documents.Run(before)
-        {
-            Foreground = FindBrush("TextMutedBrush")
-        });
-        tb.Inlines.Add(new Avalonia.Controls.Documents.Run(highlight.text)
-        {
-            FontWeight = FontWeight.Bold,
-            Foreground = FindBrush("TextBrush")
-        });
-        tb.Inlines.Add(new Avalonia.Controls.Documents.Run(after)
-        {
-            Foreground = FindBrush("TextMutedBrush")
-        });
-        return tb;
-    }
 }

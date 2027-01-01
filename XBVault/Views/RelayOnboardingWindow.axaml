@@ -1,0 +1,374 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:XBVault.ViewModels"
+        xmlns:loc="using:XBVault.Localization"
+        x:Class="XBVault.Views.RelayOnboardingWindow"
+        Classes="dialogWindow"
+        x:DataType="vm:RelayOnboardingViewModel"
+        Title="{loc:Tr RelayWizard.WindowTitle}"
+        Icon="avares://XBVault/Assets/Views/MainWindow/mainwindow-app.png"
+        Width="680" Height="610"
+        MinWidth="680" MinHeight="610"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowDecorations="None"
+        Background="{StaticResource SurfaceBrush}">
+
+  <Window.Styles>
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+    </Style>
+  </Window.Styles>
+
+  <Border BorderBrush="#447F3E" BorderThickness="2" Margin="1">
+    <Grid RowDefinitions="32,*" ColumnDefinitions="172,*">
+
+      <!-- Title Bar -->
+      <Grid Grid.ColumnSpan="2" Height="32"
+            PointerPressed="OnTitleBarPointerPressed"
+            Background="{StaticResource TitleGradient}">
+        <Grid.ColumnDefinitions>*,Auto</Grid.ColumnDefinitions>
+        <TextBlock Text="{loc:Tr RelayWizard.Title}"
+                   Foreground="#1A1A1A"
+                   FontSize="14"
+                   FontWeight="Bold"
+                   VerticalAlignment="Center"
+                   Margin="12,0"/>
+        <Button Grid.Column="1" Classes="WindowClose"
+                Click="OnCloseClick" ToolTip.Tip="{loc:Tr Common.Close}"/>
+      </Grid>
+
+      <!-- Left Panel: Blades wizard sidebar -->
+      <Border Grid.Row="1" Grid.Column="0">
+        <Border.Background>
+          <ImageBrush Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-sidebarbg.png"
+                      Stretch="UniformToFill"/>
+        </Border.Background>
+        <Grid RowDefinitions="Auto,*,Auto" Margin="0,20,0,16">
+
+          <StackPanel HorizontalAlignment="Center" Spacing="4">
+            <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-xbox-80.png"
+                   Width="72" Height="72"
+                   Stretch="Uniform"
+                   HorizontalAlignment="Center"/>
+            <Border Background="#1E4624"
+                    BorderBrush="#46D66E"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="10,2"
+                    HorizontalAlignment="Center"
+                    Margin="0,4,0,0">
+              <TextBlock Text="v3.0"
+                         FontSize="11"
+                         FontWeight="Bold"
+                         Foreground="#C8FCD4"/>
+            </Border>
+            <TextBlock Text="{loc:Tr RelayWizard.SidebarTitle}"
+                       FontSize="12" FontWeight="Bold"
+                       Foreground="{StaticResource AccentBrush}"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"
+                       Margin="8,2,8,0"/>
+          </StackPanel>
+
+          <!-- 3-Step Indicators -->
+          <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="18" Margin="20,0">
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="10">
+              <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step0-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsWelcomeStep}"/>
+              <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step0-disabled-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsWelcomeStep, Converter={StaticResource BoolInverse}}"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr RelayWizard.Step.WhatsNew}"
+                         FontSize="12" FontWeight="Bold"
+                         VerticalAlignment="Center"
+                         Foreground="{Binding IsWelcomeStep, Converter={StaticResource StepLabelFg}}"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="10">
+              <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-connect-32.png"
+                     Width="20" Height="20" Stretch="Uniform"
+                     IsVisible="{Binding IsRelayStep}"/>
+              <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-connect-32.png"
+                     Width="20" Height="20" Stretch="Uniform"
+                     Opacity="0.35"
+                     IsVisible="{Binding IsRelayStep, Converter={StaticResource BoolInverse}}"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr RelayWizard.Step.RelayMode}"
+                         FontSize="12" FontWeight="Bold"
+                         VerticalAlignment="Center"
+                         Foreground="{Binding IsRelayStep, Converter={StaticResource StepLabelFg}}"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="10">
+              <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step1-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsInstallStep}"/>
+              <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-step1-disabled-20.png"
+                     Width="20" Height="20" Stretch="None"
+                     IsVisible="{Binding IsInstallStep, Converter={StaticResource BoolInverse}}"/>
+              <TextBlock Grid.Column="1" Text="{loc:Tr RelayWizard.Step.XboxApp}"
+                         FontSize="12" FontWeight="Bold"
+                         VerticalAlignment="Center"
+                         Foreground="{Binding IsInstallStep, Converter={StaticResource StepLabelFg}}"/>
+            </Grid>
+          </StackPanel>
+
+          <TextBlock Grid.Row="2"
+                     Text="XB Homebrew Vault"
+                     FontSize="10"
+                     Foreground="#447F3E"
+                     HorizontalAlignment="Center"
+                     Opacity="0.6"/>
+        </Grid>
+      </Border>
+
+      <!-- Right Panel: Wizard Content -->
+      <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource SurfaceBrush}">
+        <Grid RowDefinitions="*,Auto" Margin="24,18,24,18">
+
+          <!-- STEP 0: What's New in v3.0 -->
+          <ScrollViewer IsVisible="{Binding IsWelcomeStep}" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+              <StackPanel Spacing="2" HorizontalAlignment="Center">
+                <TextBlock Text="{loc:Tr RelayWizard.WelcomeHeading}"
+                           FontSize="18" FontWeight="Bold"
+                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                <TextBlock Text="{loc:Tr RelayWizard.WelcomeSubtitle}"
+                           FontSize="13" FontWeight="SemiBold"
+                           Foreground="{StaticResource AccentBrush}"
+                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+              </StackPanel>
+
+              <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                      Padding="3" CornerRadius="6" HorizontalAlignment="Center">
+                <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-power-on-xbox.png"
+                       Width="352" Height="198" Stretch="Uniform"/>
+              </Border>
+
+              <TextBlock Text="{loc:Tr RelayWizard.Benefit1Desc}"
+                         FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                         HorizontalAlignment="Center" TextAlignment="Center"
+                         MaxWidth="420" TextWrapping="Wrap"/>
+
+              <!-- Next step highlight -->
+              <Border Background="#14291A" BorderBrush="#2D6A3E" BorderThickness="1"
+                      CornerRadius="6" Padding="12,9">
+                <TextBlock Text="{loc:Tr RelayWizard.ReassuranceNote}"
+                           FontSize="11.5" Foreground="#C8FCD4" TextWrapping="Wrap"
+                           TextAlignment="Center"/>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- STEP 1: How Relay Mode Works -->
+          <ScrollViewer IsVisible="{Binding IsRelayStep}" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{loc:Tr RelayWizard.RelayHeading}" FontSize="17" FontWeight="Bold"/>
+              <TextBlock Text="{loc:Tr RelayWizard.RelayBody}"
+                         FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
+
+              <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                      Padding="3" CornerRadius="6" HorizontalAlignment="Center">
+                <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-relay-connection.png"
+                       Width="352" Height="198" Stretch="Uniform"/>
+              </Border>
+
+              <!-- Desktop convenience toggle -->
+              <Border IsVisible="{Binding IsDesktopPlatform}"
+                      Background="{StaticResource SurfaceAltBrush}"
+                      BorderBrush="{StaticResource BorderBrush}"
+                      BorderThickness="1" CornerRadius="8" Padding="12,9">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{loc:Tr RelayWizard.DesktopConvenienceTitle}"
+                             FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                  <CheckBox x:Name="StartAtLoginCheckBox"
+                            IsChecked="{Binding StartAtLogin}"
+                            FontSize="12" Foreground="{StaticResource TextBrush}">
+                    <TextBlock Text="{loc:Tr RelayWizard.ToggleStartAtLogin}" TextWrapping="Wrap"/>
+                  </CheckBox>
+                  <TextBlock Text="{loc:Tr RelayWizard.StartAtLoginHint}" FontSize="12"
+                             Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+
+              <!-- Gentle Windows Firewall notice (only visible if explicit block rule detected) -->
+              <Border IsVisible="{Binding IsFirewallWarningVisible}"
+                      Background="#3A2810" BorderBrush="#E0A030" BorderThickness="1"
+                      CornerRadius="6" Padding="12,9">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <TextBlock Text="{loc:Tr RelayWizard.FirewallNotice}"
+                             FontSize="11.5" Foreground="#FFE6B0" TextWrapping="Wrap"
+                             VerticalAlignment="Center"/>
+                  <Button Grid.Column="1" Command="{Binding OpenFirewallSettingsCommand}"
+                          Padding="10,5" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Tr RelayWizard.OpenFirewallBtn}" FontSize="11.5"/>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <Button Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0"
+                      HorizontalAlignment="Left" Command="{Binding OpenGuideUrlCommand}">
+                <TextBlock Text="{loc:Tr RelayWizard.OpenOnlineGuide}"
+                           FontSize="11.5" Foreground="{StaticResource AccentBrush}"
+                           TextDecorations="Underline"/>
+              </Button>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- STEP 2: Detect & Install XB Homebrew Vault on Xbox -->
+          <ScrollViewer IsVisible="{Binding IsInstallStep}" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="14">
+              <TextBlock Text="{loc:Tr RelayWizard.XboxAppHeading}" FontSize="17" FontWeight="Bold"/>
+              <TextBlock Text="{loc:Tr RelayWizard.XboxAppIntro}"
+                         FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
+
+              <Border Background="{StaticResource SurfaceAltBrush}"
+                      BorderBrush="{StaticResource BorderBrush}"
+                      BorderThickness="1" CornerRadius="8" Padding="16,14">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Grid Width="36" Height="36" VerticalAlignment="Top">
+                      <Image Source="avares://XBVault/Assets/Views/MainWindow/mainwindow-xbox-80.png"
+                             Width="34" Height="34" Stretch="Uniform"
+                             IsVisible="{Binding ShowProgressPanel}"/>
+                      <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-success-100.png"
+                             Width="34" Height="34" Stretch="Uniform"
+                             IsVisible="{Binding IsSuccess}"/>
+                      <Image Source="avares://XBVault/Assets/Views/CustomInstallWindow/custominstall-failure-100.png"
+                             Width="34" Height="34" Stretch="Uniform"
+                             IsVisible="{Binding ShowInstallError}"/>
+                    </Grid>
+                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding XboxAppHeadline}"
+                                 FontSize="14.5" FontWeight="Bold" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding XboxAppDescription}"
+                                 FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Grid>
+
+                  <!-- Two-tier progress panel while connecting / checking / installing -->
+                  <StackPanel IsVisible="{Binding ShowProgressPanel}" Spacing="6" Margin="0,4,0,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding InstallStatusText}"
+                                 FontSize="11.5" FontWeight="SemiBold"
+                                 Foreground="{StaticResource AccentBrush}"
+                                 TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Grid.Column="1" Text="{Binding OverallProgressText}"
+                                 FontSize="11.5" FontWeight="Bold"
+                                 Foreground="{StaticResource TextMutedBrush}"
+                                 Margin="8,0,0,0"/>
+                    </Grid>
+                    <ProgressBar Minimum="0" Maximum="100"
+                                 Value="{Binding InstallProgress}"
+                                 Height="8"
+                                 Foreground="{StaticResource AccentBrush}"/>
+                    <ProgressBar Minimum="0" Maximum="100"
+                                 Value="{Binding FileProgress}"
+                                 IsIndeterminate="{Binding IsFileProgressIndeterminate}"
+                                 Height="4"
+                                 Foreground="#6B8F2A"/>
+                    <TextBlock Text="{Binding CurrentFile}"
+                               IsVisible="{Binding CurrentFile, Converter={StaticResource StringNotEmpty}}"
+                               FontSize="11" Foreground="{StaticResource TextDimBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+
+                  <!-- Error box if install failed -->
+                  <Border IsVisible="{Binding ShowInstallError}"
+                          Background="#3B1818" BorderBrush="#D9534F" BorderThickness="1"
+                          CornerRadius="6" Padding="10,8">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               FontSize="11.5" Foreground="#FFCAC4" TextWrapping="Wrap"/>
+                  </Border>
+
+                  <!-- Action buttons -->
+                  <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                    <Button Classes="Accent"
+                            Padding="18,9"
+                            IsVisible="{Binding ShowInstallAction}"
+                            Command="{Binding InstallOrUpdateCommand}">
+                      <TextBlock Text="{Binding InstallButtonText}"
+                                 FontSize="12.5" FontWeight="SemiBold"/>
+                    </Button>
+
+                    <Button Padding="16,9"
+                            IsVisible="{Binding ShowLaunchAction}"
+                            Command="{Binding LaunchXboxAppCommand}">
+                      <TextBlock Text="{loc:Tr RelayWizard.LaunchXboxAppBtn}"
+                                 FontSize="12.5" FontWeight="SemiBold"/>
+                    </Button>
+                  </StackPanel>
+
+                  <TextBlock Text="{Binding LaunchStatusMessage}"
+                             IsVisible="{Binding LaunchStatusMessage, Converter={StaticResource StringNotEmpty}}"
+                             FontSize="11.5" Foreground="#C8FCD4" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+
+              <TextBlock Text="{loc:Tr RelayWizard.LaterHint}"
+                         FontSize="11.5" Foreground="{StaticResource TextDimBrush}"
+                         TextWrapping="Wrap"/>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Footer Buttons -->
+          <Grid Grid.Row="1" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Padding="14,8"
+                    HorizontalAlignment="Left"
+                    Command="{Binding SkipCommand}">
+              <TextBlock Text="{loc:Tr RelayWizard.SkipForNow}"
+                         FontSize="12" VerticalAlignment="Center"/>
+            </Button>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Button Padding="16,8"
+                      Command="{Binding GoBackCommand}"
+                      IsEnabled="{Binding CanGoBack}"
+                      IsVisible="{Binding CanGoBack}">
+                <TextBlock Text="{loc:Tr Common.Back}"
+                           FontSize="13" VerticalAlignment="Center"/>
+              </Button>
+
+              <Button x:Name="NextButton"
+                      Classes="Accent"
+                      Padding="20,8"
+                      Command="{Binding GoNextCommand}"
+                      IsVisible="{Binding IsInstallStep, Converter={StaticResource BoolInverse}}"
+                      IsEnabled="{Binding CanGoNext}">
+                <TextBlock Text="{loc:Tr Common.Next}"
+                           FontSize="13" FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+              </Button>
+
+              <Button x:Name="FinishButton"
+                      Classes="Accent"
+                      Padding="20,8"
+                      Command="{Binding FinishCommand}"
+                      IsVisible="{Binding IsInstallStep}"
+                      IsEnabled="{Binding CanFinish}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                  <Image Source="avares://XBVault/Assets/Views/SetupWizardWindow/setupwizard-wizard-48.png"
+                         Width="18" Height="18" Stretch="Uniform"/>
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Common.Finish}"
+                             FontSize="13" FontWeight="SemiBold"
+                             VerticalAlignment="Center"/>
+                </Grid>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+        </Grid>
+      </Border>
+
+    </Grid>
+  </Border>
+
+</Window>

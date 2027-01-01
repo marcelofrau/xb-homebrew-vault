@@ -29,6 +29,9 @@ public sealed class MobileUiActions
     private readonly MobileMainWindow _main;
     private bool _detailOpen;
     private int _detailOverlayDepth;
+    private bool _relayOnboardingOpen;
+    private bool _connectOverlayOpen;
+    private bool _setupWizardOpen;
 
     private static readonly string[] ScreenshotPatterns = ["*.png"];
     private static readonly string[] PackagePatterns = ["*.appx", "*.msix", "*.appxbundle", "*.msixbundle", "*.zip"];
@@ -61,6 +64,8 @@ public sealed class MobileUiActions
 
         WireShell();
         WireSettingsActions();
+        _s.Settings.ShowRelayOnboardingAction = () => ShowMobileRelayOnboarding(initialStep: 0);
+        Auth.ConnectionChanged += OnXboxConnectionChangedForRelayOnboarding;
         WireBrowseDetail();
         WireInstalledActions();
         WireFileExplorerActions();
@@ -120,29 +125,28 @@ public sealed class MobileUiActions
         if (!SettingsService.Current.WizardCompleted && !SettingsService.Current.XboxConnection.IsConfigured)
         {
             Logger.Info("Android: Settings not configured, showing setup wizard");
-            var wizardVm = new SetupWizardViewModel(Auth);
+            var wizardVm = new SetupWizardViewModel(Auth, Package, _s.Install, isDesktop: false)
+            {
+                SettingsChanged = _s.Settings.RefreshFromStorage
+            };
             var wizardView = new MobileSetupWizardView();
             wizardView.SetViewModel(wizardVm);
-            wizardVm.CloseAction = () => _main.CloseOverlay();
-            wizardView.CloseRequested += async (_, _) =>
+            _setupWizardOpen = true;
+            wizardView.CloseRequested += (_, _) =>
             {
+                _setupWizardOpen = false;
                 _main.CloseOverlay();
+                if (Auth.IsConnected)
+                {
+                    _s.Main.IsXboxConnected = true;
+                    _s.Main.ConnectionStatusText = Loc.T("Ui.Connected");
+                }
                 if (wizardVm.WasCompleted)
                 {
                     Logger.Info("Android: Setup wizard completed");
-                    if (wizardVm.OpenConnectionAfter && _s.Main.ShowConnectAction is not null)
-                    {
-                        var connected = await _s.Main.ShowConnectAction();
-                        if (connected)
-                        {
-                            await Auth.FetchSmbPasswordAsync();
-                            _s.Main.IsXboxConnected = true;
-                            Auth.MarkConnected();
-                            _s.Main.ConnectionStatusText = Loc.T("Ui.Connected");
-                        }
-                    }
                     _s.Main.UpdateConnectionStatus();
                 }
+                wizardVm.Dispose();
             };
             _main.ShowOverlay(wizardView);
         }
@@ -167,6 +171,62 @@ public sealed class MobileUiActions
             if (confirmed && _s.Settings.ReconfigureCredentialsRequested is not null)
                 _ = _s.Settings.ReconfigureCredentialsRequested();
         }
+
+        if (SettingsService.Current.XboxConnection.IsConfigured
+            && !_setupWizardOpen
+            && !_connectOverlayOpen
+            && !SettingsService.Current.RelayOnboardingCompleted)
+        {
+            ShowMobileRelayOnboarding(initialStep: 0);
+        }
+    }
+
+    private void OnXboxConnectionChangedForRelayOnboarding(bool connected)
+    {
+        if (!connected || _relayOnboardingOpen || _connectOverlayOpen || _setupWizardOpen
+            || SettingsService.Current.RelayOnboardingCompleted)
+            return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!_connectOverlayOpen && !_relayOnboardingOpen && !_setupWizardOpen && Auth.IsConnected
+                && !SettingsService.Current.RelayOnboardingCompleted)
+                ShowMobileRelayOnboarding();
+        });
+    }
+
+    private void ShowMobileRelayOnboarding(int? initialStep = null)
+    {
+        if (_relayOnboardingOpen) return;
+        _relayOnboardingOpen = true;
+        var step = initialStep ?? 0;
+        var vm = new RelayOnboardingViewModel(Auth, Package, _s.Install, _s.Relay, isDesktop: false, initialStep: step);
+        var view = new MobileRelayOnboardingView();
+        var cleanedUp = false;
+        void Cleanup()
+        {
+            if (cleanedUp) return;
+            cleanedUp = true;
+            _relayOnboardingOpen = false;
+            if (!SettingsService.Current.RelayOnboardingCompleted)
+            {
+                SettingsService.Current.RelayOnboardingCompleted = true;
+                SettingsService.Save();
+            }
+            if (Auth.IsConnected)
+            {
+                _s.Main.IsXboxConnected = true;
+                _s.Main.ConnectionStatusText = Loc.T("Ui.Connected");
+                _s.Main.UpdateConnectionStatus();
+            }
+            vm.Dispose();
+        }
+        view.SetViewModel(vm);
+        view.CloseRequested += (_, _) =>
+        {
+            if (cleanedUp) return;
+            _main.CloseOverlay();
+        };
+        _main.ShowOverlay(view, onBack: Cleanup);
     }
 
     private void WireTools()
@@ -348,20 +408,30 @@ public sealed class MobileUiActions
         var tcs = new TaskCompletionSource<bool>();
         var connVm = new ConnectionViewModel(Auth, Network);
         var connView = new MobileConnectionView { DataContext = connVm };
+        var closed = false;
+        void OnOverlayClosed()
+        {
+            if (closed) return;
+            closed = true;
+            _connectOverlayOpen = false;
+            if (connVm.IsRunning)
+                connVm.CancelCommand.Execute(null);
+            tcs.TrySetResult(connVm.IsSuccess);
+            if (connVm.IsSuccess && Auth.IsConnected && !SettingsService.Current.RelayOnboardingCompleted)
+                Dispatcher.UIThread.Post(() => ShowMobileRelayOnboarding());
+        }
         connVm.Completed += success =>
         {
             Logger.Info($"Android: Connection completed: success={success}");
-            tcs.SetResult(success);
+            tcs.TrySetResult(success);
         };
         connView.SetOnBack(() =>
         {
-            if (connVm.IsRunning)
-                connVm.CancelCommand.Execute(null);
+            if (closed) return;
             _main.CloseOverlay();
-            if (!tcs.Task.IsCompleted)
-                tcs.SetResult(false);
         });
-        _main.ShowOverlay(connView);
+        _connectOverlayOpen = true;
+        _main.ShowOverlay(connView, onBack: OnOverlayClosed);
         _ = connVm.ConnectCommand.ExecuteAsync(null);
         return await tcs.Task;
     }
@@ -392,15 +462,25 @@ public sealed class MobileUiActions
         {
             Dispatcher.UIThread.Post(() =>
             {
-                var wizardVm = new SetupWizardViewModel(Auth);
+                var wizardVm = new SetupWizardViewModel(Auth, Package, _s.Install, isDesktop: false)
+                {
+                    SettingsChanged = _s.Settings.RefreshFromStorage
+                };
                 var wizardView = new MobileSetupWizardView();
                 wizardView.SetViewModel(wizardVm);
-                wizardVm.CloseAction = () => _main.CloseOverlay();
-                wizardView.CloseRequested += async (_, _) =>
+                _setupWizardOpen = true;
+                wizardView.CloseRequested += (_, _) =>
                 {
+                    _setupWizardOpen = false;
                     _main.CloseOverlay();
+                    if (Auth.IsConnected)
+                    {
+                        _s.Main.IsXboxConnected = true;
+                        _s.Main.ConnectionStatusText = Loc.T("Ui.Connected");
+                    }
                     if (wizardVm.WasCompleted)
                         _s.Settings.RefreshFromStorage();
+                    wizardVm.Dispose();
                 };
                 _main.ShowOverlay(wizardView);
             });
@@ -499,29 +579,7 @@ public sealed class MobileUiActions
 
     private void WireInstalledActions()
     {
-        _s.Installed.ShowConnectAction = async () =>
-        {
-            Logger.Info("Android: InstalledView ShowConnectAction — opening MobileConnectionView");
-            var tcs = new TaskCompletionSource<bool>();
-            var connVm = new ConnectionViewModel(Auth, Network);
-            var connView = new MobileConnectionView { DataContext = connVm };
-            connVm.Completed += success =>
-            {
-                Logger.Info($"Android: Connection completed: success={success}");
-                tcs.SetResult(success);
-            };
-            connView.SetOnBack(() =>
-            {
-                if (connVm.IsRunning)
-                    connVm.CancelCommand.Execute(null);
-                _main.CloseOverlay();
-                if (!tcs.Task.IsCompleted)
-                    tcs.SetResult(false);
-            });
-            _main.ShowOverlay(connView);
-            _ = connVm.ConnectCommand.ExecuteAsync(null);
-            return await tcs.Task;
-        };
+        _s.Installed.ShowConnectAction = ShowConnectDialogAsync;
 
         _s.Installed.ShowErrorAction = ShowInfoDialogAsync;
         _s.Installed.ShowErrorWithConnectAction = async (title, description, details, connectAction) =>
@@ -725,22 +783,7 @@ public sealed class MobileUiActions
             await Task.CompletedTask;
         };
 
-        _s.FileExplorer.ShowConnectAction = async () =>
-        {
-            var tcs = new TaskCompletionSource<bool>();
-            var connVm = new ConnectionViewModel(Auth, Network);
-            var connView = new MobileConnectionView { DataContext = connVm };
-            connVm.Completed += success => tcs.SetResult(success);
-            connView.SetOnBack(() =>
-            {
-                if (connVm.IsRunning) connVm.CancelCommand.Execute(null);
-                _main.CloseOverlay();
-                if (!tcs.Task.IsCompleted) tcs.SetResult(false);
-            });
-            _main.ShowOverlay(connView);
-            _ = connVm.ConnectCommand.ExecuteAsync(null);
-            return await tcs.Task;
-        };
+        _s.FileExplorer.ShowConnectAction = ShowConnectDialogAsync;
 
         _s.FileExplorer.ShowErrorDialog = (title, description, details) =>
         {

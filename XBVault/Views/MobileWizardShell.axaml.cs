@@ -147,7 +147,20 @@ public partial class MobileWizardShell : UserControl
         return new Avalonia.Media.Imaging.Bitmap(stream);
     }
 
-    public void InitSteps(string title, IReadOnlyList<string> stepLabels, string imagePrefix = "setupwizard-step", string imageFolder = "SetupWizardWindow")
+    private static Avalonia.Media.Imaging.Bitmap LoadImageUri(string uriString)
+    {
+        var stream = AssetLoader.Open(new Uri(uriString));
+        return new Avalonia.Media.Imaging.Bitmap(stream);
+    }
+
+    public readonly record struct StepIconSpec(string ActiveUri, string InactiveUri, double InactiveOpacity = 1.0);
+
+    public void InitSteps(
+        string title,
+        IReadOnlyList<string> stepLabels,
+        string imagePrefix = "setupwizard-step",
+        string imageFolder = "SetupWizardWindow",
+        IReadOnlyList<StepIconSpec>? stepIcons = null)
     {
         TitleBar.Title = title;
         _totalSteps = stepLabels.Count;
@@ -170,20 +183,26 @@ public partial class MobileWizardShell : UserControl
                 StepIndicatorPanel.Children.Add(connector);
             }
 
+            var hasCustomIcon = stepIcons is not null && i < stepIcons.Count;
             var activeImg = new Image
             {
-                Source = LoadImage($"{imagePrefix}{i}-20.png", imageFolder),
+                Source = hasCustomIcon
+                    ? LoadImageUri(stepIcons![i].ActiveUri)
+                    : LoadImage($"{imagePrefix}{i}-20.png", imageFolder),
                 Width = 20,
                 Height = 20,
-                Stretch = Stretch.None,
+                Stretch = hasCustomIcon ? Stretch.Uniform : Stretch.None,
                 VerticalAlignment = VerticalAlignment.Center
             };
             var inactiveImg = new Image
             {
-                Source = LoadImage($"{imagePrefix}{i}-disabled-20.png", imageFolder),
+                Source = hasCustomIcon
+                    ? LoadImageUri(stepIcons![i].InactiveUri)
+                    : LoadImage($"{imagePrefix}{i}-disabled-20.png", imageFolder),
                 Width = 20,
                 Height = 20,
-                Stretch = Stretch.None,
+                Stretch = hasCustomIcon ? Stretch.Uniform : Stretch.None,
+                Opacity = hasCustomIcon ? stepIcons![i].InactiveOpacity : 1.0,
                 VerticalAlignment = VerticalAlignment.Center,
                 IsVisible = false
             };

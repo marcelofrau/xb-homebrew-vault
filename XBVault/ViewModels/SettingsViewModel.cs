@@ -752,6 +752,16 @@ public partial class SettingsViewModel : ObservableObject
     // Invoked by the GoToLogs command to switch to the Logs screen
     public Action? ShowLogsAction { get; set; }
 
+    // Invoked by the OpenRelayOnboarding command to open the v3.0 Companion Relay guide & Xbox app installer
+    public Action? ShowRelayOnboardingAction { get; set; }
+
+    [RelayCommand]
+    private void OpenRelayOnboarding()
+    {
+        Logger.Info("OpenRelayOnboarding called");
+        ShowRelayOnboardingAction?.Invoke();
+    }
+
     [RelayCommand]
     private void OpenLogsFolder()
     {

@@ -22,6 +22,9 @@ public sealed class DesktopUiActions
 {
     private readonly AppServices _s;
     private readonly MainWindow _main;
+    private bool _relayOnboardingOpen;
+    private bool _connectDialogOpen;
+    private bool _setupWizardOpen;
 
     public DesktopUiActions(AppServices services, MainWindow main)
     {
@@ -43,6 +46,8 @@ public sealed class DesktopUiActions
 
         _s.Settings.UiScaleChanged = () => _main.ApplyUiScale();
         _s.Settings.ShowLogsAction = () => _s.Main.SelectedTab = 6;
+        _s.Settings.ShowRelayOnboardingAction = () => _ = ShowRelayOnboardingAsync();
+        Auth.ConnectionChanged += OnXboxConnectionChangedForRelayOnboarding;
 
         WireBrowseDetail();
         WireMainShell();
@@ -176,6 +181,8 @@ public sealed class DesktopUiActions
                     if (Auth.IsConnected)
                         _ = _s.Installed.RefreshPackagesCommand.ExecuteAsync(null);
                 }
+                if (Auth.IsConnected && !SettingsService.Current.RelayOnboardingCompleted)
+                    _ = TryAutoShowRelayOnboardingAsync();
             }
             else
             {
@@ -201,20 +208,26 @@ public sealed class DesktopUiActions
     {
         if (!SettingsService.Current.XboxConnection.IsConfigured)
         {
-            var wizardVm = new SetupWizardViewModel(Auth);
+            using var wizardVm = new SetupWizardViewModel(Auth, Package, _s.Install, isDesktop: true)
+            {
+                SettingsChanged = _s.Settings.RefreshFromStorage
+            };
             var wizardWin = new SetupWizardWindow { DataContext = wizardVm };
             wizardVm.CloseAction = () => wizardWin.Close();
-            await wizardWin.ShowDialog(_main);
-            if (wizardVm.WasCompleted && wizardVm.OpenConnectionAfter && _s.Main.ShowConnectAction is not null)
+            _setupWizardOpen = true;
+            try
             {
-                var connected = await _s.Main.ShowConnectAction();
-                if (connected)
-                {
-                    await Auth.FetchSmbPasswordAsync();
-                    _s.Main.IsXboxConnected = true;
-                    Auth.MarkConnected();
-                    _s.Main.ConnectionStatusText = Loc.T("Ui.Connected");
-                }
+                await wizardWin.ShowDialog(_main);
+            }
+            finally
+            {
+                _setupWizardOpen = false;
+            }
+
+            if (Auth.IsConnected)
+            {
+                _s.Main.IsXboxConnected = true;
+                _s.Main.ConnectionStatusText = Loc.T("Ui.Connected");
             }
         }
 
@@ -229,6 +242,56 @@ public sealed class DesktopUiActions
             await pwin.ShowDialog(_main);
             if (pvm.Confirmed && _s.Settings.ReconfigureCredentialsRequested is not null)
                 await _s.Settings.ReconfigureCredentialsRequested();
+        }
+
+        if (SettingsService.Current.XboxConnection.IsConfigured
+            && !SettingsService.Current.RelayOnboardingCompleted)
+        {
+            await ShowRelayOnboardingAsync(initialStep: 0);
+        }
+    }
+
+    private void OnXboxConnectionChangedForRelayOnboarding(bool connected)
+    {
+        if (!connected || _setupWizardOpen || SettingsService.Current.RelayOnboardingCompleted) return;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = TryAutoShowRelayOnboardingAsync());
+    }
+
+    private async Task TryAutoShowRelayOnboardingAsync()
+    {
+        if (_relayOnboardingOpen || _connectDialogOpen || _setupWizardOpen || !IsForeground || !Auth.IsConnected
+            || SettingsService.Current.RelayOnboardingCompleted)
+            return;
+
+        // Brief pause so the Connect dialog finishes closing cleanly first.
+        await Task.Delay(350);
+        if (_relayOnboardingOpen || _connectDialogOpen || _setupWizardOpen || !IsForeground || !Auth.IsConnected
+            || SettingsService.Current.RelayOnboardingCompleted)
+            return;
+
+        await ShowRelayOnboardingAsync(initialStep: 0);
+    }
+
+    private async Task ShowRelayOnboardingAsync(int initialStep = 0)
+    {
+        if (_relayOnboardingOpen) return;
+        _relayOnboardingOpen = true;
+        try
+        {
+            using var vm = new RelayOnboardingViewModel(Auth, Package, _s.Install, _s.Relay, isDesktop: true, initialStep: initialStep);
+            vm.DesktopStartupSettingsChanged = () => _s.Settings.RefreshFromStorage();
+            var win = new RelayOnboardingWindow { DataContext = vm };
+            vm.CloseAction = () => win.Close();
+            await win.ShowDialog(_main);
+            if (Auth.IsConnected)
+            {
+                _s.Main.IsXboxConnected = true;
+                _s.Main.ConnectionStatusText = Loc.T("Ui.Connected");
+            }
+        }
+        finally
+        {
+            _relayOnboardingOpen = false;
         }
     }
 
@@ -274,7 +337,15 @@ public sealed class DesktopUiActions
             var connVm = new ConnectionViewModel(Auth, Network) { AutoStartOnOpen = _s.Main.AutoStartNextConnect };
             _s.Main.AutoStartNextConnect = false;
             var connWindow = new ConnectionWindow { DataContext = connVm };
-            await connWindow.ShowDialog(_main);
+            _connectDialogOpen = true;
+            try
+            {
+                await connWindow.ShowDialog(_main);
+            }
+            finally
+            {
+                _connectDialogOpen = false;
+            }
 
             if (!connVm.IsSuccess && !connVm.IsCancelled)
             {
@@ -285,6 +356,10 @@ public sealed class DesktopUiActions
                     ErrorDialogType.Warn);
                 await errDlg.ShowDialog(_main);
             }
+            else if (connVm.IsSuccess && Auth.IsConnected && !SettingsService.Current.RelayOnboardingCompleted)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = TryAutoShowRelayOnboardingAsync());
+            }
 
             return connVm.IsSuccess;
         };
@@ -294,7 +369,19 @@ public sealed class DesktopUiActions
     {
         var connVm = new ConnectionViewModel(Auth, Network);
         var connWindow = new ConnectionWindow { DataContext = connVm };
-        await connWindow.ShowDialog(_main);
+        _connectDialogOpen = true;
+        try
+        {
+            await connWindow.ShowDialog(_main);
+        }
+        finally
+        {
+            _connectDialogOpen = false;
+        }
+
+        if (connVm.IsSuccess && Auth.IsConnected && !SettingsService.Current.RelayOnboardingCompleted)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = TryAutoShowRelayOnboardingAsync());
+
         return connVm.IsSuccess;
     }
 
@@ -763,11 +850,27 @@ public sealed class DesktopUiActions
 
     private async Task ReconfigureCredentialsAsync()
     {
-        var wizardVm = new SetupWizardViewModel(Auth);
+        using var wizardVm = new SetupWizardViewModel(Auth, Package, _s.Install, isDesktop: true)
+        {
+            SettingsChanged = _s.Settings.RefreshFromStorage
+        };
         var wizardWin = new SetupWizardWindow { DataContext = wizardVm };
         wizardVm.CloseAction = () => wizardWin.Close();
-        await wizardWin.ShowDialog(_main);
+        _setupWizardOpen = true;
+        try
+        {
+            await wizardWin.ShowDialog(_main);
+        }
+        finally
+        {
+            _setupWizardOpen = false;
+        }
         if (wizardVm.WasCompleted)
             _s.Settings.RefreshFromStorage();
+        if (Auth.IsConnected)
+        {
+            _s.Main.IsXboxConnected = true;
+            _s.Main.ConnectionStatusText = Loc.T("Ui.Connected");
+        }
     }
 }

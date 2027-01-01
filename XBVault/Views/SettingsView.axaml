@@ -510,6 +510,28 @@
             <TextBlock IsVisible="{Binding DesktopStartupError}"
                        Text="{loc:Tr DesktopStartup.Error}" FontSize="12" TextWrapping="Wrap"/>
 
+            <Separator Background="{StaticResource BorderBrush}" Height="1"/>
+
+            <!-- v3.0 Companion Relay & Xbox TV App guide -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{loc:Tr RelayWizard.SettingsTitle}"
+                           FontSize="13"/>
+                <TextBlock Text="{loc:Tr RelayWizard.SettingsDesc}"
+                           FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           TextWrapping="Wrap"/>
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Command="{Binding OpenRelayOnboardingCommand}"
+                      Padding="12,6"
+                      VerticalAlignment="Center">
+                <TextBlock Text="{loc:Tr RelayWizard.SettingsBtn}"
+                           FontSize="12"
+                           VerticalAlignment="Center"/>
+              </Button>
+            </Grid>
+
             <!-- Update check interval -->
             <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
               <StackPanel Spacing="4">

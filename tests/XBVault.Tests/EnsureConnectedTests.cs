@@ -179,7 +179,8 @@ public class EnsureConnectedTests
             {
                 Assert.Equal("/api/os/info", request.RequestUri!.AbsolutePath);
                 return new HttpResponseMessage(status);
-            })) { BaseAddress = new Uri(BaseUrl) };
+            }))
+            { BaseAddress = new Uri(BaseUrl) };
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             using var original = auth.Http;
             typeof(XboxAuthService).GetField("_http", flags)!.SetValue(auth, portal);
